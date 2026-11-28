@@ -147,9 +147,9 @@ TVS (geçici gerilim bastırıcı) diyot normal çalışmada neredeyse hiç akı
 
 ### Örnek: 24 V endüstriyel DC giriş
 
-24 V’luk hat sahada 30 V’a çıkabiliyor. VRWM = 30 V olan bir TVS seçilir (ör. SMBJ30A); bu sınıf bir parçanın tepe akımındaki kıskaç gerilimi yaklaşık **48 V**’tur (veri sayfasına bakın). Kaba bir kural olarak standart TVS’lerde VC, VRWM’nin yaklaşık 1,6 katı veya biraz fazlasıdır. Bu yüzden TVS’den sonra gelen regülatör ve kondansatörler en az 50 V’a, tercihen 60 V’a dayanmalıdır. Aralıkları da unutmayın: dış katmanda 31–50 V bölgesi için IPC-2221 en az 0,6 mm ister.
+24 V’luk hat sahada 30 V’a çıkabiliyor. VRWM = 30 V olan bir TVS seçilir (ör. SMBJ30A); bu sınıf bir parçanın tepe akımındaki kıskaç gerilimi yaklaşık **48 V**’tur (veri sayfasına bakın). Kaba bir kural olarak standart TVS’lerde VC, VRWM’nin yaklaşık 1,6 katı veya biraz fazlasıdır. Bu yüzden TVS’den sonra gelen regülatör ve kondansatörler en az 50 V’a, tercihen 60 V’a dayanmalıdır. Aralıkları da unutmayın: dış katmanda 31–50 V bölgesi için IPC-2221 en az 0,64 mm ister.
 
-[[calc:protection?mode=tvs&ev=custom&vl=30&vabs=60&vrwm=30&vbr=33.3&vc=48.4&ipp=12.4&ipk=12.4|TVS kıskaç gerilimi ve 60 V’a kalan pay]] [[calc:spacing?V=48&cat=B2|48 V için dış katman aralığı]]
+[[calc:protection?mode=tvs&ev=custom&vl=30&vabs=60&vrwm=30&vbr=33.3&vc=48.4&ipp=12.4&ipk=12.4|TVS kıskaç gerilimi ve 60 V’a kalan pay]] [[calc:spacing?V=48&loc=ext|48 V için dış katman aralığı]]
 
 ### Örnek: USB 2.0 portu
 
@@ -307,9 +307,9 @@ A TVS (transient voltage suppressor) diode draws almost no current in normal ope
 
 ### Example: a 24 V industrial DC input
 
-The 24 V line can reach 30 V in the field. A TVS with VRWM = 30 V is chosen (e.g. SMBJ30A); the clamping voltage of a part of this class at its peak current is about **48 V** (check the datasheet). As a rough rule, standard TVS parts clamp at about 1.6 times VRWM or a little more. So the regulator and capacitors after the TVS must withstand at least 50 V, preferably 60 V. Don’t forget spacing either: on an outer layer IPC-2221 asks for at least 0.6 mm in the 31–50 V range.
+The 24 V line can reach 30 V in the field. A TVS with VRWM = 30 V is chosen (e.g. SMBJ30A); the clamping voltage of a part of this class at its peak current is about **48 V** (check the datasheet). As a rough rule, standard TVS parts clamp at about 1.6 times VRWM or a little more. So the regulator and capacitors after the TVS must withstand at least 50 V, preferably 60 V. Don’t forget spacing either: on an outer layer IPC-2221 asks for at least 0.64 mm in the 31–50 V range.
 
-[[calc:protection?mode=tvs&ev=custom&vl=30&vabs=60&vrwm=30&vbr=33.3&vc=48.4&ipp=12.4&ipk=12.4|TVS clamping voltage and the margin to 60 V]] [[calc:spacing?V=48&cat=B2|Outer-layer spacing for 48 V]]
+[[calc:protection?mode=tvs&ev=custom&vl=30&vabs=60&vrwm=30&vbr=33.3&vc=48.4&ipp=12.4&ipk=12.4|TVS clamping voltage and the margin to 60 V]] [[calc:spacing?V=48&loc=ext|Outer-layer spacing for 48 V]]
 
 ### Example: a USB 2.0 port
 

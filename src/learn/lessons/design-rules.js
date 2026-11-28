@@ -13,9 +13,9 @@ const S = {
       ['Arayüz standardı', 'uzunluk eşleme, skew'],
     ],
     cats: ['Dökümler ve düzlemler', 'Maske, pasta, serigrafi', 'Kart varsayılanları', 'Via tipleri', 'Açıklık matrisi', 'Net sınıfları'],
-    mxCap: 'Örnek kartın açıklık matrisi (mm). Çoğu sınıf çifti varsayılan 0,2 mm’yi kullanır; 24 V sınıfı her şeye 0,6 mm, USB çifti diğer izlere 0,76 mm ister ve iki sınıf karşılaştığında büyük olan değer geçerlidir. Çiftin kendi içindeki 0,2 mm’lik boşluğu empedans belirler.',
+    mxCap: 'Örnek kartın açıklık matrisi (mm). Çoğu sınıf çifti varsayılan 0,2 mm’yi kullanır; 24 V sınıfı her şeye 0,64 mm, USB çifti diğer izlere 0,76 mm ister ve iki sınıf karşılaştığında büyük olan değer geçerlidir. Çiftin kendi içindeki 0,2 mm’lik boşluğu empedans belirler.',
     classes: ['Varsayılan', 'Güç', 'USB çifti', '24 V'],
-    vals: ['0,2', '0,6', '0,76'],
+    vals: ['0,2', '0,64', '0,76'],
     inPair: 'çift içi',
     legDef: 'varsayılan açıklık',
     legBig: 'sınıf kuralı: daha büyük',
@@ -31,9 +31,9 @@ const S = {
       ['Interface standard', 'length matching, skew'],
     ],
     cats: ['Zones and planes', 'Mask, paste, silkscreen', 'Board defaults', 'Via types', 'Clearance matrix', 'Net classes'],
-    mxCap: 'Clearance matrix of the example board (mm). Most class pairs use the default 0.2 mm; the 24 V class needs 0.6 mm to everything, the USB pair 0.76 mm to other traces, and where two classes meet the larger value applies. The 0.2 mm gap inside the pair is set by the impedance.',
+    mxCap: 'Clearance matrix of the example board (mm). Most class pairs use the default 0.2 mm; the 24 V class needs 0.64 mm to everything, the USB pair 0.76 mm to other traces, and where two classes meet the larger value applies. The 0.2 mm gap inside the pair is set by the impedance.',
     classes: ['Default', 'Power', 'USB pair', '24 V'],
-    vals: ['0.2', '0.6', '0.76'],
+    vals: ['0.2', '0.64', '0.76'],
     inPair: 'in the pair',
     legDef: 'default clearance',
     legBig: 'class rule: larger value',
@@ -155,16 +155,16 @@ Net sınıfı (net class), genişlik, açıklık ve via kurallarını paylaşan 
 |---|---|---|---|---|---|
 | Varsayılan | sinyaller, GND | 0,2 mm | 0,2 mm | 0,3 / 0,6 mm | üretici sınırı 0,09 mm × 2 |
 | Güç | 5 V, 3,3 V | 1,0 mm | 0,2 mm | 2 × 0,4 / 0,8 mm | iz hesaplayıcısı, 2 A |
-| 24 V | 24 V, valf çıkışı | 0,3 mm | 0,6 mm | 0,3 / 0,6 mm | aralık hesaplayıcısı, 31–50 V; genişlik 1 A için (yükün iki katı) |
+| 24 V | 24 V, valf çıkışı | 0,3 mm | 0,64 mm | 0,3 / 0,6 mm | aralık hesaplayıcısı, 31–50 V; genişlik 1 A için (yükün iki katı) |
 | USB çifti | D+, D− | 0,30 mm, boşluk 0,20 mm | 0,76 mm | 0,3 / 0,6 mm | empedans hesaplayıcısı; arayüz kılavuzu |
 
 **Güç.** 1 oz bakırda 2 A ve 10 °C artış için hesaplayıcı **0,97 mm** ister; sınıfa 1,0 mm yazıyoruz.
 
 [[calc:trace?I=2&dT=10&L=50|2 A’lik hat: gereken genişlik]]
 
-**24 V.** 24 V’un kendisi IPC-2221 tablosunun 16–30 V satırına düşer: dış katmanda 0,1 mm, yani varsayılandan az. Ama bu satır 30 V’ta biter; besleme toleransı ve endüktif yükün kapanma darbesi neti bunun üstüne çıkarır. Bu yüzden sınıfı bir sonraki satır, 31–50 V belirler: **0,6 mm**. Anma gerilimini değil, iletkenler arasında görülebilecek en yüksek gerilimi kullanın.
+**24 V.** 24 V’un kendisi IPC-2221 tablosunun 16–30 V satırına düşer: dış katmanda 0,1 mm, yani varsayılandan az. Ama bu satır 30 V’ta biter; besleme toleransı ve endüktif yükün kapanma darbesi neti bunun üstüne çıkarır. Bu yüzden sınıfı bir sonraki satır, 31–50 V belirler: **0,64 mm**. Anma gerilimini değil, iletkenler arasında görülebilecek en yüksek gerilimi kullanın.
 
-[[calc:spacing?V=50&cat=B2|31–50 V satırı]]
+[[calc:spacing?V=50&loc=ext|31–50 V satırı]]
 
 **USB.** L1’de, düzlemin üstünde 90 Ω için 0,20 mm boşlukla **0,30 mm**’lik izler gerekir. Başka bir katmanda sayılar değişir: empedans sınıfı, katman başına bir değer kümesidir. Hedefi üreticiye de bildirin; genişliği kendi çözücüsüyle ince ayarlar.
 
@@ -181,8 +181,8 @@ Tek bir açıklık değeri yetmez: varsayılan değer net çiftlerinin çoğunu 
 - **Bakır–kart kenarı:** tipik 0,25–0,5 mm; yoksa freze toleransı bakırı açığa çıkarır ya da keser.
 - **Delik–delik, bakır–delik:** iki delik arasındaki laminat delmeye dayanmalıdır (IPC-2221: 0,5 mm); bakır, padi olmayan deliklerden üreticinin delik–bakır mesafesi kadar uzak durur; montaj deliğinde vida başına da yer gerekir.
 
-> [!QUIZ] 24 V sınıfından bir iz (açıklık 0,6 mm) önce Varsayılan sınıftan 3,3 V’luk bir sinyalin (0,2 mm), sonra GND dökümünün yanından geçiyor. Hangi açıklık geçerlidir?
-> İkisinde de 0,6 mm: gerilim, 24 V neti ile yanındaki bakır arasındadır; bu yüzden büyük olan sınıf değeri uygulanır ve GND bir istisna değildir. Aracınız bunu kendiliğinden yapmıyorsa "24 V sınıfı ile tüm netler" için açık bir kural ekleyin ve netin yanına bir iz çizerek deneyin.
+> [!QUIZ] 24 V sınıfından bir iz (açıklık 0,64 mm) önce Varsayılan sınıftan 3,3 V’luk bir sinyalin (0,2 mm), sonra GND dökümünün yanından geçiyor. Hangi açıklık geçerlidir?
+> İkisinde de 0,64 mm: gerilim, 24 V neti ile yanındaki bakır arasındadır; bu yüzden büyük olan sınıf değeri uygulanır ve GND bir istisna değildir. Aracınız bunu kendiliğinden yapmıyorsa "24 V sınıfı ile tüm netler" için açık bir kural ekleyin ve netin yanına bir iz çizerek deneyin.
 
 ## Via tipleri
 
@@ -271,7 +271,7 @@ Güç genişliği düzlemsiz, yani güvenli taraftaki ayarla hesaplandı; 0,21 m
 
 KiCad kullanıyorsanız kart geneli sınırları ve net sınıflarını Custom Rules metnine araç çevirir. Açıklıkları dosyaya kural olarak yazmaz; Board Setup’a elle girilecek değerler olarak listeler.
 
-[[calc:kicadrules?tw=0.2&twi=0.2&cl=0.2&cli=0.2&vh=0.3&vd=0.6&ring=0.15&edge=0.3&nc=3&c1n=Power&c1k=power&c1w=1&c1c=0.2&c2n=USB&c2k=diff&c2w=0.3&c2g=0.2&c2c=0.76&c2u=5&c2s=1.27&c3n=HV24&c3k=power&c3l=any&c3w=0.3&c3c=0.6|Örnek kartın kuralları: KiCad kural dosyası]]
+[[calc:kicadrules?tw=0.2&twi=0.2&cl=0.2&cli=0.2&vh=0.3&vd=0.6&ring=0.15&edge=0.3&nc=3&c1n=Power&c1k=power&c1w=1&c1c=0.2&c2n=USB&c2k=diff&c2w=0.3&c2g=0.2&c2c=0.76&c2u=5&c2s=1.27&c3n=HV24&c3k=power&c3l=any&c3w=0.3&c3c=0.64|Örnek kartın kuralları: KiCad kural dosyası]]
 
 Araç USB sınıfında bir uyarı verir: çiftin boşluğu (0,2 mm), sınıfın açıklığından (0,76 mm) küçüktür. Çiftin iki izi farklı netlerdir; boşluk sınıf açıklığının altındaysa DRC çiftin kendisini hata olarak bildirir. Sınıfın açıklığını 0,2 mm’de tutun; diğer netlere bırakılan 0,76 mm sınıftan sınıfa bir kuraldır ve Custom Rules’a ayrıca yazılır.
 
@@ -335,16 +335,16 @@ The classes of the example board (1.6 mm, four layers, 1 oz outer copper; 0.21 m
 |---|---|---|---|---|---|
 | Default | signals, GND | 0.2 mm | 0.2 mm | 0.3 / 0.6 mm | fabricator minimum 0.09 mm × 2 |
 | Power | 5 V, 3.3 V | 1.0 mm | 0.2 mm | 2 × 0.4 / 0.8 mm | trace calculator, 2 A |
-| 24 V | 24 V, valve output | 0.3 mm | 0.6 mm | 0.3 / 0.6 mm | spacing calculator, 31–50 V; width for 1 A, twice the load |
+| 24 V | 24 V, valve output | 0.3 mm | 0.64 mm | 0.3 / 0.6 mm | spacing calculator, 31–50 V; width for 1 A, twice the load |
 | USB pair | D+, D− | 0.30 mm, gap 0.20 mm | 0.76 mm | 0.3 / 0.6 mm | impedance calculator; interface guideline |
 
 **Power.** For 2 A and a 10 °C rise in 1 oz copper the calculator asks for **0.97 mm**; the class gets 1.0 mm.
 
 [[calc:trace?I=2&dT=10&L=50|2 A rail: required width]]
 
-**24 V.** 24 V itself falls into the 16–30 V row of the IPC-2221 table: 0.1 mm on an outer layer, less than the default. But that row ends at 30 V, and supply tolerance and the turn-off spike of the inductive load take this net above it. The class is therefore set by the next row, 31–50 V: **0.6 mm**. Use the highest voltage that can appear between the conductors, not the nominal one.
+**24 V.** 24 V itself falls into the 16–30 V row of the IPC-2221 table: 0.1 mm on an outer layer, less than the default. But that row ends at 30 V, and supply tolerance and the turn-off spike of the inductive load take this net above it. The class is therefore set by the next row, 31–50 V: **0.64 mm**. Use the highest voltage that can appear between the conductors, not the nominal one.
 
-[[calc:spacing?V=50&cat=B2|The 31–50 V row]]
+[[calc:spacing?V=50&loc=ext|The 31–50 V row]]
 
 **USB.** On L1, above the plane, 90 Ω needs **0.30 mm** traces with a 0.20 mm gap. On another layer the numbers differ: an impedance class is a set of values per layer. Give the fabricator the target as well; it fine-tunes the width with its own solver.
 
@@ -361,8 +361,8 @@ One clearance value is not enough: the default covers most net pairs, and the ex
 - **Copper to board edge:** typically 0.25–0.5 mm; otherwise the routing tolerance exposes or cuts the copper.
 - **Hole to hole, copper to hole:** the laminate between two holes must survive drilling (IPC-2221: 0.5 mm); copper keeps the fabricator’s hole-to-copper distance from holes without a pad, and a mounting hole needs room for the screw head.
 
-> [!QUIZ] A 24 V-class trace (clearance 0.6 mm) passes a 3.3 V signal of the Default class (0.2 mm), then the GND pour. Which clearance applies?
-> 0.6 mm in both cases: the voltage is between the 24 V net and the copper next to it, so the larger class value applies and GND is no exception. If your tool does not do this by itself, add an explicit rule "24 V class to all nets" and test it with a trace next to the 24 V net.
+> [!QUIZ] A 24 V-class trace (clearance 0.64 mm) passes a 3.3 V signal of the Default class (0.2 mm), then the GND pour. Which clearance applies?
+> 0.64 mm in both cases: the voltage is between the 24 V net and the copper next to it, so the larger class value applies and GND is no exception. If your tool does not do this by itself, add an explicit rule "24 V class to all nets" and test it with a trace next to the 24 V net.
 
 ## Via types
 
@@ -451,7 +451,7 @@ Before the first real trace, break every rule once on purpose (a 24 V trace next
 
 If you use KiCad, the tool turns the board-wide limits and the net classes into Custom Rules text. It does not write clearances as rules; it lists them as values to enter by hand in Board Setup.
 
-[[calc:kicadrules?tw=0.2&twi=0.2&cl=0.2&cli=0.2&vh=0.3&vd=0.6&ring=0.15&edge=0.3&nc=3&c1n=Power&c1k=power&c1w=1&c1c=0.2&c2n=USB&c2k=diff&c2w=0.3&c2g=0.2&c2c=0.76&c2u=5&c2s=1.27&c3n=HV24&c3k=power&c3l=any&c3w=0.3&c3c=0.6|The example board’s rules as a KiCad rule file]]
+[[calc:kicadrules?tw=0.2&twi=0.2&cl=0.2&cli=0.2&vh=0.3&vd=0.6&ring=0.15&edge=0.3&nc=3&c1n=Power&c1k=power&c1w=1&c1c=0.2&c2n=USB&c2k=diff&c2w=0.3&c2g=0.2&c2c=0.76&c2u=5&c2s=1.27&c3n=HV24&c3k=power&c3l=any&c3w=0.3&c3c=0.64|The example board’s rules as a KiCad rule file]]
 
 The tool raises one warning, on the USB class: the gap of the pair (0.2 mm) is smaller than the class clearance (0.76 mm). The two traces of a pair are different nets, so a gap below the class clearance makes the DRC report the pair itself. Keep the class clearance at 0.2 mm; the 0.76 mm to other nets is a class-to-class rule and goes into Custom Rules separately.
 

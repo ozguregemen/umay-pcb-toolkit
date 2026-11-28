@@ -41,7 +41,7 @@ Bu belge, Umay PCB Toolkit'i yaygın PCB ve elektronik hesaplayıcılarıyla kar
 | Pad ve halka (IPC-2221/2222/6012) | ✓ | ✓ | ◐ | ◐ |
 | Pad arası iz geçişi (BGA) | ✓ **yeni** | ✓ | ✗ | ✗ |
 | SMD pad boyutu (IPC-7351 yöntemi: Z, G, X) | ✓ **yeni** (çip, gull-wing, QFN/DFN) | ◐ (yalnız BGA land çapı) | ✗ | — (incelenmedi) |
-| İletken aralığı (IPC-2221) + ters çözüm | ✓ | ✓ | ✓ | ✓ |
+| İletken aralığı (IPC-2221 Tablo 6-1) + ters çözüm | ✓ IPC-2221C ve 2221B, iki değer yan yana | ✓ (2221C) | ✓ (2221C) | ✓ |
 | Eritme akımı | ✓ | ✓ | ✓ | ✗ |
 | Karışma | ✓ | ◐ (desteklenmiyor) | ✗ | ✓ |
 | PDN hedef empedansı + empedans grafiği | ✓ | ◐ | ✗ | ✓ |
@@ -102,6 +102,5 @@ Bu belge, Umay PCB Toolkit'i yaygın PCB ve elektronik hesaplayıcılarıyla kar
 | Diferansiyel via empedansı, S-parametre / Touchstone çıktısı | Sayısal modelleme gerektirir |
 | Galvanik korozyon tablosu | Faydalı ama daha düşük öncelikli |
 | Malzeme kütüphanesi (Dk/Df frekansa göre) | Üretici verileri lisans ve doğrulama ister; şimdilik hazır değer çipleri var |
-| IPC-2221C aralık tablosu | Saturn 8.44 sürümünde tablosunu IPC-2221C'ye güncelledi; Umay IPC-2221B değerlerini kullanır ve bunu sayfada belirtir. Yeni tablo için standardın kendisi gerekir |
 | BGA land çapı (top çapından) | Saturn'de var; Umay yalnızca pratik kuralı not olarak verir. Doğrulanmış tablo gerekir |
 | Gömülü direnç hesabı, matkap çapı ve vida dişi tabloları | Saturn'de var; küçük işler, henüz yapılmadı |

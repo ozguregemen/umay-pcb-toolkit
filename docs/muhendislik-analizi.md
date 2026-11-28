@@ -43,7 +43,7 @@ Bu belge, Umay PCB Toolkit'in hesap mantığının nasıl denetlendiğini, eski 
 |---|---|---|
 | İz genişliği (IPC-2152) | Temel grafiğin kapalı form uydurması `A = (117,555·ΔT^−0,913 + 1,15)·I^(0,84·ΔT^−0,108 + 1,159)` (J. Olson, smps.us) × bakır kalınlığı, kart kalınlığı ve düzlem mesafesi düzeltmeleri; genişlik, akım ve ΔT yönünde çözüm | 10 A / 20 °C → 513 mil² (grafik ≈ 500); 1 oz düzeltmesi 0,84; gidiş-dönüş testleri |
 | İz genişliği (IPC-2221) | `I = k·ΔT^0.44·A^0.725`, k = 0,048 / 0,024 | 1 A, 10 °C, 1 oz → 11,83 mil |
-| İletken aralığı | IPC-2221B Tablo 6-1, > 500 V doğrusal kural, ters çözüm | Tablo değerleri, gidiş-dönüş testi |
+| İletken aralığı | IPC-2221C ve IPC-2221B Tablo 6-1, > 500 V doğrusal kural, ters çözüm | Tablo değerleri, iki revizyonun farkları, gidiş-dönüş testi, eski bağlantıların çevirisi |
 | Via | DC direnç, IPC-2221 kapasite, ısıl direnç, Johnson L/C | Johnson kitabındaki 1,2 nH ve 0,5 pF örnekleri |
 | Pad ve halka | IPC-2221B `a + 2b + c`, IPC-2222 bacak boşluğu, IPC-6012 sınıf kontrolleri | Elle hesap |
 | Eritme akımı | Onderdonk (adyabatik), Preece (sürekli) | Elle hesap |
@@ -66,7 +66,7 @@ Bu belge, Umay PCB Toolkit'in hesap mantığının nasıl denetlendiğini, eski 
 - Tüm sonuçlar mühendislik tahminidir; IPC standartları ücretlidir ve tablo değerleri güvenilir ikincil kaynaklardan doğrulanmıştır. Kritik tasarımlarda standardın kendisini ve üreticinin kabiliyet tablosunu esas alın.
 - IPC-2152'nin kapalı form uydurması grafiklerin okunmasına dayanır; grafik doğruluğu ±%10 mertebesindedir. Isıl iletkenlik düzeltmesi, kaynaklar arasında yön konusunda çelişki olduğu için eklenmedi. Zorlamalı hava, irtifa ve konformal kaplama IPC-2152'de sayısallaştırılmadığı için hesaplanmaz.
 - IPC-6012'de Sınıf 2 için iletken aralığı azalma sınırı kaynaklar arasında çelişkilidir (%20 / %30); IPC kuralları sayfasında böyle belirtilir. IPC-6012F (2024 sonrası tasarımlar) en küçük dielektrik kalınlığını 90 µm'den 65 µm'ye indirmiştir.
-- IPC-2221C (2023) Tablo 6-1'i değiştirmiştir (yeni B5 sütunu, farklı > 500 V adımı); uygulama IPC-2221B değerlerini kullanır.
+- İletken aralığı aracı IPC-2221 Tablo 6-1'in iki revizyonunu taşır. IPC-2221B değerleri ikincil kaynaklardan doğrulanmıştır. IPC-2221C (Aralık 2023) değerleri tek bir kaynaktan, KiCad PCB Calculator'ın kaynak kodundaki aktarımdan alınmıştır; hiçbiri standardın kendi metniyle karşılaştırılmamıştır. İki revizyon iç katmanda ve kaplamasız dış katmanda aynıdır (31–150 V'ta 0,6 yerine 0,64 mm dışında), kaplamalı kategorilerde ve bacak kategorilerinin numaralarında ayrışır. Revizyon seçicisinden önce yapılmış bağlantılar ve kayıtlı hesaplar (`cat=…`) aynı kategoriyle ve IPC-2221B'de açılır.
 - Diferansiyel empedans ve karışma formülleri hızlı tahmin içindir; sıkı kuplajda ve hassas toleranslarda alan çözücü kullanın.
 - İletken kaybı yüzey pürüzlülüğünü içermez.
 - IPC-2221 Tablo 6-1 fonksiyonel yalıtım içindir; şebeke bağlantılı devrelerde IEC 62368-1 / IEC 60664-1 güvenlik mesafeleri geçerlidir.

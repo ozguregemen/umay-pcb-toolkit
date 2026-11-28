@@ -68,7 +68,17 @@ function defaultRaw(f) {
   return String(f.default);
 }
 
-function initialState(page, params) {
+function initialState(page, given) {
+  // A page whose fields changed can translate the parameters of links and saved
+  // calculations made for its earlier form: legacy(copy) returns the new ones.
+  let params = given;
+  if (typeof page.legacy === 'function') {
+    try {
+      params = page.legacy(new URLSearchParams(given)) ?? given;
+    } catch {
+      params = given;
+    }
+  }
   const raw = {};
   const units = {};
   for (const f of fieldsOf(page)) {

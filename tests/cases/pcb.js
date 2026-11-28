@@ -1,5 +1,5 @@
 import { near, eq, ok } from '../assert.js';
-import { minimumSpacingMm, maxVoltageForSpacing, bandIndex } from '../../src/engine/spacing.js';
+import { LOCATIONS, spacingTable, columnOf, categoryCode, locationOf, minimumSpacingMm, maxVoltageForSpacing, bandIndex } from '../../src/engine/spacing.js';
 import { thicknessToMil, tempToC, riseToC, currentToA, toMm } from '../../src/engine/units.js';
 import { calculateVia, viaInductanceNh, viaCapacitancePf } from '../../src/engine/via.js';
 import {
@@ -142,33 +142,99 @@ export const cases = [
     near(toMm(100, 'mil'), 2.54);
   }],
 
-  ['spacing: IPC-2221 Table 6-1', () => {
-    eq(minimumSpacingMm(230, 'B2'), 1.25);
-    eq(minimumSpacingMm(15, 'B2'), 0.1);
-    eq(minimumSpacingMm(15.5, 'B2'), 0.1);
-    eq(minimumSpacingMm(30.5, 'B2'), 0.6);
-    eq(minimumSpacingMm(20, 'A6'), 0.25);
-    eq(minimumSpacingMm(500, 'B2'), 2.5);
+  ['spacing: IPC-2221B Table 6-1', () => {
+    eq(minimumSpacingMm(230, 'ext', 'b'), 1.25);
+    eq(minimumSpacingMm(15, 'ext', 'b'), 0.1);
+    eq(minimumSpacingMm(15.5, 'ext', 'b'), 0.1);
+    eq(minimumSpacingMm(30.5, 'ext', 'b'), 0.6);
+    eq(minimumSpacingMm(20, 'lead', 'b'), 0.25); // A6
+    eq(minimumSpacingMm(500, 'ext', 'b'), 2.5);
     // > 500 V: d(301–500 V) + c·(V − 500)
-    near(minimumSpacingMm(600, 'B1'), 0.5, 1e-12); // 0.25 + 100·0.0025 (IPC-2221 §6.3 example)
-    near(minimumSpacingMm(600, 'B2'), 3.0, 1e-12); // 2.5 + 100·0.005
-    near(minimumSpacingMm(1000, 'A6'), 3.025, 1e-12); // 1.5 + 500·0.00305
-    near(minimumSpacingMm(1000, 'B3'), 25, 1e-12);
+    near(minimumSpacingMm(600, 'inner', 'b'), 0.5, 1e-12); // 0.25 + 100·0.0025 (IPC-2221 §6.3 example)
+    near(minimumSpacingMm(600, 'ext', 'b'), 3.0, 1e-12); // 2.5 + 100·0.005
+    near(minimumSpacingMm(1000, 'lead', 'b'), 3.025, 1e-12); // 1.5 + 500·0.00305
+    near(minimumSpacingMm(1000, 'exthi', 'b'), 25, 1e-12);
     eq(bandIndex(170), 5);
     eq(bandIndex(600), -1);
+    eq(spacingTable('b').columns.map((c) => c.code).join(), 'B1,B2,B3,B4,A5,A6,A7');
+  }],
+
+  ['spacing: IPC-2221C Table 6-1 (as transcribed in KiCad) and what it changed', () => {
+    const c = spacingTable('c');
+    const b = spacingTable('b');
+    eq(c.columns.map((x) => x.code).join(), 'B1,B2,B3,B4,B5,A6,A7,A8');
+    eq(c.name, 'IPC-2221C');
+    // Revision c is the default.
+    eq(minimumSpacingMm(48, 'ext'), 0.64);
+    eq(minimumSpacingMm(48, 'ext', 'c'), 0.64);
+    eq(minimumSpacingMm(325, 'ext'), 2.5);
+    near(minimumSpacingMm(600, 'ext'), 3.0, 1e-12);
+    // Internal conductors are unchanged; external uncoated ones only in the 0.6 → 0.64 mm rounding.
+    for (let i = 0; i < c.bands.length; i++) {
+      eq(c.bands[i].valuesMm[0], b.bands[i].valuesMm[0], `B1 row ${i}`);
+      for (const col of [1, 2]) {
+        const [x, y] = [c.bands[i].valuesMm[col], b.bands[i].valuesMm[col]];
+        ok(x === y || (x === 0.64 && y === 0.6), `column ${col} row ${i}: ${x} against ${y}`);
+      }
+    }
+    // Permanent polymer coating (B4): larger in every row.
+    eq(c.bands.map((r) => r.valuesMm[3]).join(), '0.075,0.075,0.3,0.3,0.8,0.8,0.8,0.8,1.6');
+    eq(b.bands.map((r) => r.valuesMm[3]).join(), '0.05,0.05,0.13,0.13,0.4,0.4,0.4,0.4,0.8');
+    eq(minimumSpacingMm(325, 'poly'), 1.6);
+    eq(minimumSpacingMm(325, 'poly', 'b'), 0.8);
+    // Conformal coating over conductors: A5 became B5.
+    eq(categoryCode('b', 'conf'), 'A5');
+    eq(categoryCode('c', 'conf'), 'B5');
+    eq(minimumSpacingMm(10, 'conf'), 0.075);
+    eq(minimumSpacingMm(10, 'conf', 'b'), 0.13);
+    // The lead categories swapped their numbers, and A8 is new.
+    eq(`${categoryCode('b', 'lead')}/${categoryCode('c', 'lead')}`, 'A6/A7');
+    eq(`${categoryCode('b', 'leadconf')}/${categoryCode('c', 'leadconf')}`, 'A7/A6');
+    eq(locationOf('b', 'A6'), 'lead');
+    eq(locationOf('c', 'A6'), 'leadconf');
+    eq(minimumSpacingMm(20, 'lead'), 0.25);
+    eq(minimumSpacingMm(280, 'leadconf'), 0.4);
+    eq(minimumSpacingMm(280, 'leadconf', 'b'), 0.8);
+    eq(categoryCode('c', 'leadhi'), 'A8');
+    eq(categoryCode('b', 'leadhi'), null);
+    eq(locationOf('b', 'A8'), null);
+    eq(columnOf('b', 'leadhi'), -1);
+    eq(minimumSpacingMm(40, 'leadhi'), 0.8);
+    near(minimumSpacingMm(1000, 'leadhi'), 3 + 500 * 0.0061, 1e-12);
+    let threw = false;
+    try { minimumSpacingMm(40, 'leadhi', 'b'); } catch { threw = true; }
+    ok(threw, 'IPC-2221B has no category for uncoated leads above 3050 m');
+    // Every column of both tables: the spacing never shrinks as the voltage rises.
+    for (const tbl of [b, c]) {
+      eq(tbl.perVolt.length, tbl.columns.length);
+      tbl.columns.forEach((col, j) => {
+        for (let i = 1; i < tbl.bands.length; i++) {
+          ok(tbl.bands[i].valuesMm[j] >= tbl.bands[i - 1].valuesMm[j], `${tbl.name} ${col.code} row ${i}`);
+        }
+        ok(LOCATIONS.includes(col.location) && tbl.perVolt[j] > 0, `${tbl.name} ${col.code}`);
+      });
+    }
   }],
 
   ['spacing: inverse (spacing → max voltage)', () => {
-    eq(maxVoltageForSpacing(0.6, 'B2'), 150);
-    eq(maxVoltageForSpacing(1.25, 'B2'), 300);
-    near(maxVoltageForSpacing(3, 'B2'), 600, 1e-12);
-    near(maxVoltageForSpacing(0.5, 'B1'), 600, 1e-12);
-    eq(maxVoltageForSpacing(0.05, 'B2'), 0);
+    eq(maxVoltageForSpacing(0.6, 'ext', 'b'), 150);
+    eq(maxVoltageForSpacing(1.25, 'ext', 'b'), 300);
+    near(maxVoltageForSpacing(3, 'ext', 'b'), 600, 1e-12);
+    near(maxVoltageForSpacing(0.5, 'inner', 'b'), 600, 1e-12);
+    eq(maxVoltageForSpacing(0.05, 'ext', 'b'), 0);
+    // Revision c: 0.6 mm no longer reaches the 31–150 V rows (0.64 mm).
+    eq(maxVoltageForSpacing(0.6, 'ext'), 30);
+    eq(maxVoltageForSpacing(0.64, 'ext'), 150);
+    near(maxVoltageForSpacing(3, 'ext'), 600, 1e-12);
+    eq(maxVoltageForSpacing(0.8, 'poly'), 300);
+    eq(maxVoltageForSpacing(0.8, 'poly', 'b'), 500);
     // Round trip: the spacing for the returned voltage never exceeds the given one.
-    for (const cat of ['B1', 'B3', 'A6', 'A7']) {
-      for (const d of [0.1, 0.4, 0.8, 1.5, 5]) {
-        const vmax = maxVoltageForSpacing(d, cat);
-        if (vmax > 0) ok(minimumSpacingMm(vmax, cat) <= d + 1e-9, `${cat} ${d}`);
+    for (const rev of ['b', 'c']) {
+      for (const { location } of spacingTable(rev).columns) {
+        for (const d of [0.1, 0.4, 0.8, 1.5, 5]) {
+          const vmax = maxVoltageForSpacing(d, location, rev);
+          if (vmax > 0) ok(minimumSpacingMm(vmax, location, rev) <= d + 1e-9, `${rev} ${location} ${d}`);
+        }
       }
     }
   }],

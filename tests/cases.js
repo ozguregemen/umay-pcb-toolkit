@@ -35,10 +35,11 @@ import { cases as cable } from './cases/cable.js';
 import { cases as kicadrules } from './cases/kicadrules.js';
 import { cases as origin } from './cases/origin.js';
 import { cases as landpattern } from './cases/landpattern.js';
+import { cases as spacing } from './cases/spacing.js';
 
 export const cases = [
   ...pcb, ...si, ...power, ...circuit, ...extra,
   ...matching, ...interfaces, ...stackup, ...circuit2, ...power2,
   ...diagrams, ...integrity, ...search, ...math, ...tolerance, ...powertree, ...arith, ...thermalvia, ...dcdrop,
-  ...termination, ...protection, ...stencil, ...holdup, ...linkbudget, ...xtalgm, ...nextsteps, ...sweep, ...fabnotes, ...report, ...panel, ...cable, ...kicadrules, ...origin, ...landpattern,
+  ...termination, ...protection, ...stencil, ...holdup, ...linkbudget, ...xtalgm, ...nextsteps, ...sweep, ...fabnotes, ...report, ...panel, ...cable, ...kicadrules, ...origin, ...landpattern, ...spacing,
 ];

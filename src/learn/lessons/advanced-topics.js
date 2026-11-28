@@ -330,7 +330,7 @@ Gereken mesafe yalıtımın türüne de bağlıdır:
 
 > [!WARN] Aralık hesaplayıcısı 325 V tepe (230 V AC) için kaplamasız dış katmanda 2,5 mm verir. Bu fonksiyonel aralıktır, güvenlik mesafesi değildir. Güvenlik mesafesini ürün standardı ve test laboratuvarı belirler.
 
-[[calc:spacing?V=325&cat=B2|325 V için IPC-2221 fonksiyonel aralığı]]
+[[calc:spacing?V=325&loc=ext|325 V için IPC-2221 fonksiyonel aralığı]]
 
 ## Dört alanın ortak noktası
 
@@ -473,7 +473,7 @@ The distance required also depends on the kind of insulation:
 
 > [!WARN] For 325 V peak (230 V AC) the spacing calculator gives 2.5 mm on an uncoated outer layer. That is functional spacing, not a safety distance. The safety distance is set by the product standard and the test house.
 
-[[calc:spacing?V=325&cat=B2|IPC-2221 functional spacing for 325 V]]
+[[calc:spacing?V=325&loc=ext|IPC-2221 functional spacing for 325 V]]
 
 ## What the four areas have in common
 

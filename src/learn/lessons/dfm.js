@@ -83,9 +83,9 @@ Göndermeden önce dosyaları bağımsız bir Gerber görüntüleyicide açın: 
 
 Yine de 0,3/0,6 mm via’lar birçok üreticide her gün üretilir, çünkü gerçek konum hassasiyetleri Seviye B payından iyidir. IPC-2221 sonucunun altına inecekseniz bunun üreticinin kabiliyet tablosunda olduğundan emin olun; Sınıf 3’ün kırılmaya hiç izin vermediğini unutmayın. Kırılmaya izin verilen tasarımlarda damla (teardrop) kullanın.
 
-Aralığa da bakın: kartta 48 V’luk bir hat varsa IPC-2221 dış katmanda **0,6 mm** ister; üreticinin 0,1–0,15 mm’lik en küçük aralığı burada belirleyici değildir. Elektriksel şart, üretim kabiliyetinden önce gelir.
+Aralığa da bakın: kartta 48 V’luk bir hat varsa IPC-2221 dış katmanda **0,64 mm** ister; üreticinin 0,1–0,15 mm’lik en küçük aralığı burada belirleyici değildir. Elektriksel şart, üretim kabiliyetinden önce gelir.
 
-[[calc:spacing?V=48&cat=B2|48 V aralığını aç]]
+[[calc:spacing?V=48&loc=ext|48 V aralığını aç]]
 
 ## Sık yapılan hatalar
 
@@ -198,9 +198,9 @@ A 1.6 mm board, finished hole 0.3 mm ±0.075 mm, via drill allowance 0.05 mm, Le
 
 Still, 0.3/0.6 mm vias are built every day by many fabricators, because their real registration is better than the Level B allowance. If you go below the IPC-2221 result, make sure the fabricator’s capability sheet covers it, and remember that Class 3 allows no breakout at all. Where breakout is allowed, use teardrops.
 
-Check spacing too: if the board has a 48 V rail, IPC-2221 needs **0.6 mm** on an outer layer; the fabricator’s 0.1–0.15 mm minimum space is not what limits you here. The electrical requirement comes before the manufacturing capability.
+Check spacing too: if the board has a 48 V rail, IPC-2221 needs **0.64 mm** on an outer layer; the fabricator’s 0.1–0.15 mm minimum space is not what limits you here. The electrical requirement comes before the manufacturing capability.
 
-[[calc:spacing?V=48&cat=B2|Open the 48 V spacing]]
+[[calc:spacing?V=48&loc=ext|Open the 48 V spacing]]
 
 ## Common mistakes
 
