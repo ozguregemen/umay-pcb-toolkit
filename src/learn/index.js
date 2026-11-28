@@ -20,7 +20,7 @@ export const LESSONS = [
   { id: 'trace-current', part: 'basics', minutes: 12, tools: ['trace', 'dcdrop', 'fusing', 'cable'] },
   { id: 'spacing', part: 'basics', minutes: 8, tools: ['spacing'] },
   { id: 'vias', part: 'basics', minutes: 10, tools: ['via', 'padstack', 'fanout'] },
-  { id: 'footprints', part: 'basics', minutes: 13, tools: ['padstack', 'fanout'] },
+  { id: 'footprints', part: 'basics', minutes: 13, tools: ['landpattern', 'padstack', 'fanout'] },
   { id: 'design-rules', part: 'basics', minutes: 13, tools: ['trace', 'spacing', 'impedance', 'via', 'stackup', 'interfaces', 'kicadrules'] },
   { id: 'placement-routing', part: 'basics', minutes: 14, tools: ['trace', 'via', 'fanout', 'crosstalk', 'stackup'] },
   { id: 'circuit-basics', part: 'basics', minutes: 12, tools: ['ohm', 'divider', 'led', 'rc', 'eseries', 'colorcode', 'combine', 'timer555'] },

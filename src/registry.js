@@ -24,6 +24,8 @@ export const TOOLS = [
     load: () => import('./pages/via.js') },
   { id: 'padstack', cat: 'pcb', icon: 'pad', keywords: 'pad land annular ring halka delik hole drill ipc-2222 ipc-7251 ipc-6012 through-hole',
     load: () => import('./pages/padstack.js') },
+  { id: 'landpattern', cat: 'pcb', icon: 'pad', keywords: 'land pattern footprint pad boyutu pad size ipc-7351 toe heel side burun topuk yan lehim payı fillet courtyard chip 0603 0402 soic qfp qfn gull wing smd smt',
+    load: () => import('./pages/landpattern.js') },
   { id: 'stencil', cat: 'pcb', icon: 'stencil', keywords: 'stencil şablon elek lehim pastası solder paste aperture açıklık alan oranı area ratio aspect ratio en-boy ipc-7525 bga qfn smt',
     load: () => import('./pages/stencil.js') },
   { id: 'panel', cat: 'pcb', icon: 'panel', keywords: 'panel panelizasyon panelization verim yield kart sayısı boards per panel ray rail v-kesim v-score freze routing adet miktar üretim',

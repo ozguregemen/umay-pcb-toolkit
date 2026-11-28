@@ -40,6 +40,7 @@ Bu belge, Umay PCB Toolkit'i yaygın PCB ve elektronik hesaplayıcılarıyla kar
 | Via saplama (stub) rezonansı | ✓ **yeni** | ◐ (diferansiyel via) | ✗ | ✓ |
 | Pad ve halka (IPC-2221/2222/6012) | ✓ | ✓ | ◐ | ◐ |
 | Pad arası iz geçişi (BGA) | ✓ **yeni** | ✓ | ✗ | ✗ |
+| SMD pad boyutu (IPC-7351 yöntemi: Z, G, X) | ✓ **yeni** (çip, gull-wing, QFN/DFN) | ◐ (yalnız BGA land çapı) | ✗ | — (incelenmedi) |
 | İletken aralığı (IPC-2221) + ters çözüm | ✓ | ✓ | ✓ | ✓ |
 | Eritme akımı | ✓ | ✓ | ✓ | ✗ |
 | Karışma | ✓ | ◐ (desteklenmiyor) | ✗ | ✓ |
@@ -79,7 +80,7 @@ Bu belge, Umay PCB Toolkit'i yaygın PCB ve elektronik hesaplayıcılarıyla kar
 ## Umay'ın öne çıktığı yerler
 
 - **Öğrenme yolu:** incelenen araçların hiçbirinde sıralı ders, rehberli örnek ve "kendini sına" soruları yok. Umay'da 27 ders var; her ders örnek değerlerle hesaplayıcıyı açar ve dersteki sayılar hesaplayıcıyla doğrulanmıştır.
-- **Sonraki adım ve grafik:** bir sonucun altındaki kartlar, o değerin genellikle götürüldüğü hesaplayıcıyı değerler dolu olarak açar (iz genişliği → eritme akımı, DC-DC → MOSFET kayıpları, ani akım → sigorta darbe kontrolü). Yirmi hesaplayıcıda bir sonucun tek bir girdiyle nasıl değiştiği grafik olarak çizilir. İncelenen araçlarda hesaplar birbirinden bağımsız sayfalardır.
+- **Sonraki adım ve grafik:** bir sonucun altındaki kartlar, o değerin genellikle götürüldüğü hesaplayıcıyı değerler dolu olarak açar (iz genişliği → eritme akımı, DC-DC → MOSFET kayıpları, ani akım → sigorta darbe kontrolü). 22 hesaplayıcıda bir sonucun tek bir girdiyle nasıl değiştiği grafik olarak çizilir. İncelenen araçlarda hesaplar birbirinden bağımsız sayfalardır.
 - **Üretim notu oluşturucu:** Gerber dosyalarının söylemediklerini sorar ve üretim çizimine girecek numaralı notları İngilizce ya da Türkçe yazar; incelenen hesaplayıcılarda karşılığı yoktur.
 - **Formülün kaynağı:** 23 hesaplayıcıda, hesap adımlarının altında "Bu formül nereden geliyor?" kutusu ana formülün dayandığı yasayı ya da ölçümü, ona götüren adımı ve geçerlilik sınırını verir. İncelenen araçlar formülü en fazla adıyla anar.
 - **Hesap adımları:** bütün hesaplayıcılar sonucun hemen altında hesabı adım adım gösterir: simgelerle formül, aynı formül girilen sayılarla ve çıkan değer. İncelenen araçların hiçbiri sayıları formüle yerleştirip göstermez; kullanıcı sonucu elle doğrulayabilir.
@@ -101,3 +102,6 @@ Bu belge, Umay PCB Toolkit'i yaygın PCB ve elektronik hesaplayıcılarıyla kar
 | Diferansiyel via empedansı, S-parametre / Touchstone çıktısı | Sayısal modelleme gerektirir |
 | Galvanik korozyon tablosu | Faydalı ama daha düşük öncelikli |
 | Malzeme kütüphanesi (Dk/Df frekansa göre) | Üretici verileri lisans ve doğrulama ister; şimdilik hazır değer çipleri var |
+| IPC-2221C aralık tablosu | Saturn 8.44 sürümünde tablosunu IPC-2221C'ye güncelledi; Umay IPC-2221B değerlerini kullanır ve bunu sayfada belirtir. Yeni tablo için standardın kendisi gerekir |
+| BGA land çapı (top çapından) | Saturn'de var; Umay yalnızca pratik kuralı not olarak verir. Doğrulanmış tablo gerekir |
+| Gömülü direnç hesabı, matkap çapı ve vida dişi tabloları | Saturn'de var; küçük işler, henüz yapılmadı |

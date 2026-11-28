@@ -206,6 +206,10 @@ Hesap parçanın en küçük ve en büyük ölçülerinden başlar, her yöne bi
 
 Standart üç yoğunluk seviyesi tanımlar: **A (en çok malzeme)** en büyük padleri verir, elle lehim ve tamir kolaydır; **B (nominal)** çoğu kart için varsayılandır; **C (en az malzeme)** çok sıkışık kartlar içindir, lehim ve tamir payı azalır. Sayıları tablolardan elle çıkarmanız gerekmez: CAD araçlarının footprint sihirbazları ve IPC-7351 hesaplayıcıları paket ölçülerinden padleri üretir. Sizin işiniz doğru ölçüleri girmek ve sonucu kontrol etmektir.
 
+Hesabı adım adım izlemek isterseniz araç aynı denklemleri kullanır. Tipik bir 0603 direnç (uzunluk 1,5–1,7 mm, uç 0,1–0,4 mm, genişlik 0,7–0,9 mm) için B seviyesi genişliği **0,95 mm**, uzunluğu **0,80 mm** olan padler ve **1,65 mm** merkez aralığı verir; SOIC-8 için padler 0,60 × 1,95 mm çıkar.
+
+[[calc:landpattern?fam=chip&den=nominal&lmin=1.5&lmax=1.7&tmin=0.1&tmax=0.4&wmin=0.7&wmax=0.9&scv=center|0603 direnç için pad boyutu]] [[calc:landpattern?fam=gull&den=nominal&lmin=5.8&lmax=6.2&tmin=0.4&tmax=1.27&wmin=0.31&wmax=0.51&e=1.27&scv=center|SOIC-8 için pad boyutu]]
+
 > [!TIP] İnç kodlu 0603 (1,6 × 0,8 mm) ile metrik 0603 (0,6 × 0,3 mm) farklı parçalardır; kütüphanede hangisinin kastedildiğine bakın.
 
 ## Delikli parçalar
@@ -352,6 +356,10 @@ Without a recommended pattern, the pad is derived from the package dimensions. T
 The calculation starts from the smallest and the largest dimensions of the part, adds a fillet goal in each direction and accounts for three tolerances: those of the part, of board fabrication and of the pick-and-place machine. All three are unlikely to be at their worst together, so they are combined as the root of the sum of their squares instead of simply added.
 
 The standard defines three density levels: **A (most material)** gives the largest pads, easy to hand-solder and rework; **B (nominal)** is the default for most boards; **C (least material)** is for very dense boards and leaves less margin for soldering and rework. You need not work the numbers out from tables by hand: footprint wizards in CAD tools and IPC-7351 calculators generate the pads from the package dimensions. Your job is to enter the right dimensions and check the result.
+
+If you want to follow the calculation step by step, the calculator uses the same equations. For a typical 0603 resistor (length 1.5–1.7 mm, terminal 0.1–0.4 mm, width 0.7–0.9 mm), level B gives lands **0.95 mm** wide and **0.80 mm** long with a centre spacing of **1.65 mm**; for an SOIC-8 the lands come out at 0.60 × 1.95 mm.
+
+[[calc:landpattern?fam=chip&den=nominal&lmin=1.5&lmax=1.7&tmin=0.1&tmax=0.4&wmin=0.7&wmax=0.9&scv=center|Land size for a 0603 resistor]] [[calc:landpattern?fam=gull&den=nominal&lmin=5.8&lmax=6.2&tmin=0.4&tmax=1.27&wmin=0.31&wmax=0.51&e=1.27&scv=center|Land size for an SOIC-8]]
 
 > [!TIP] An imperial 0603 (1.6 × 0.8 mm) and a metric 0603 (0.6 × 0.3 mm) are different parts; check which one your library means.
 
