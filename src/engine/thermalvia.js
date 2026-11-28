@@ -329,7 +329,7 @@ export function thermalVia(p) {
   if (p.count > fit.count) warnings.push('tv_noFit');
   if (fin.eta < 0.5) warnings.push('tv_etaLow');
   if (share[dominant] > 0.7) warnings.push({ ca: 'tv_domCopper', pb: 'tv_domVia', jc: 'tv_domJc' }[dominant]);
-  if (p.count > 0 && p.platingUm < 20) warnings.push('tv_platingThin');
+  if (p.count > 0 && p.platingUm < 18) warnings.push('tv_platingThin'); // below the thin-area minimum of IPC-6012 Class 1–2
 
   const thetaNoViaKW = through(0).thetaKW;
   const fuller = fit.count > p.count && fit.count * via.holeAreaMm2 < padAreaMm2 ? through(fit.count).thetaKW : null;

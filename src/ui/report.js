@@ -7,7 +7,7 @@ import { t, locale, registerStrings } from '../i18n.js';
 import { esc } from './format.js';
 import { icon } from './icons.js';
 import { toolById, titleKey } from '../registry.js';
-import { listSaved, sanitizeSaved, savedHref, projectKey, projectDetails, setProjectDetails, DETAIL_LIMITS } from '../saved.js';
+import { listSaved, sanitizeSaved, savedHref, projectKey, projectDetails, setProjectDetails, DETAIL_LIMITS, PROJECT_CLASSES } from '../saved.js';
 import { renderStatic, placeDiagram } from './calculator.js';
 
 // ---------------------------------------------------------------------------
@@ -80,7 +80,7 @@ function dateText(value, style) {
   return new Intl.DateTimeFormat(locale(), { dateStyle: style }).format(d);
 }
 
-/** Header facts: project, board, revision, author, date, number of calculations, notes. */
+/** Header facts: project, board, revision, author, IPC class, date, number of calculations, notes. */
 export function reportFactsHtml(model) {
   const d = model.details;
   const row = (label, value, cls) => (value
@@ -91,6 +91,7 @@ export function reportFactsHtml(model) {
     row('report_board', d.board)}${
     row('report_rev', d.rev)}${
     row('report_author', d.author)}${
+    row('report_class', d.cls ? t('report_classN', { n: d.cls }) : '')}${
     row('report_date', dateText(model.date, 'long'))}${
     row('report_count', String(model.items.length))}${
     row('report_notes', d.notes, 'wide')}</dl>`;
@@ -104,10 +105,45 @@ function fieldHtml(key, labelKey, value, placeholder = '') {
     </div>`;
 }
 
+/**
+ * The fabrication notes generator opened with what the project already says:
+ * the class, the board (else the title or the project name) and the revision.
+ */
+export function fabNotesHref(model) {
+  const d = model.details;
+  const q = new URLSearchParams();
+  if (d.cls) q.set('cls', d.cls);
+  const name = (d.board || d.title || model.project).slice(0, 40);
+  if (name) q.set('name', name);
+  if (d.rev) q.set('rev', d.rev.slice(0, 40));
+  const s = q.toString();
+  return `#/fabnotes${s ? `?${s}` : ''}`;
+}
+
+/** Tools whose saved calculation carries a product class, and the parameter that holds it. */
+const CLASS_PARAM = { fabnotes: 'cls' };
+
+/** The class a saved calculation was made with ('' when its tool has none): the parameter, else the field default. */
+export function calcClass(mod, item) {
+  const key = Object.hasOwn(CLASS_PARAM, item.tool) ? CLASS_PARAM[item.tool] : '';
+  if (!key) return '';
+  const given = new URLSearchParams(item.query).get(key);
+  if (PROJECT_CLASSES.includes(given)) return given;
+  const field = (mod?.default?.sections ?? []).flatMap((s) => s.fields ?? []).find((f) => f.key === key);
+  const def = String(field?.default ?? '');
+  return PROJECT_CLASSES.includes(def) ? def : '';
+}
+
+/** A line for a section whose calculation uses another class than the project ('' when they agree or one is unknown). */
+export function classNoteHtml(calc, project) {
+  if (!PROJECT_CLASSES.includes(calc) || !PROJECT_CLASSES.includes(project) || calc === project) return '';
+  return `<ul class="msg warn"><li>${icon('alert', 16)}<span>${esc(t('report_classMismatch', { calc, project }))}</span></li></ul>`;
+}
+
 /** The editable project details (kept with the saved calculations, see saved.js). */
 export function reportFormHtml(model) {
   const d = model.details;
-  const filled = Object.keys(DETAIL_LIMITS).some((k) => d[k]);
+  const filled = Object.keys(DETAIL_LIMITS).some((k) => d[k]) || !!d.cls;
   return `<details class="card report-edit"${filled ? '' : ' open'}>
     <summary>${icon('pencil', 15)}<span>${esc(t('report_details'))}</span></summary>
     <form class="report-form" autocomplete="off" novalidate>
@@ -117,11 +153,19 @@ export function reportFormHtml(model) {
         ${fieldHtml('board', 'report_board', d.board)}
         ${fieldHtml('rev', 'report_rev', d.rev)}
         ${fieldHtml('author', 'report_author', d.author)}
+        <div class="field">
+          <div class="label-row"><label for="rp-cls">${esc(t('report_class'))}</label></div>
+          <select id="rp-cls" name="cls">
+            <option value=""${d.cls ? '' : ' selected'}>${esc(t('report_classNone'))}</option>
+            ${PROJECT_CLASSES.map((c) => `<option value="${c}"${d.cls === c ? ' selected' : ''}>${esc(t(`report_class${c}`))}</option>`).join('')}
+          </select>
+        </div>
         <div class="field wide">
           <div class="label-row"><label for="rp-notes">${esc(t('report_notes'))}</label></div>
           <textarea id="rp-notes" name="notes" rows="4" maxlength="${DETAIL_LIMITS.notes}">${esc(d.notes)}</textarea>
         </div>
       </div>
+      <p class="note report-fab"><a href="${esc(fabNotesHref(model))}">${esc(t('report_fabnotes'))}</a></p>
     </form>
   </details>`;
 }
@@ -326,7 +370,7 @@ async function loadTool(id) {
   return mod;
 }
 
-function fillSection(el, mod, item) {
+function fillSection(el, mod, item, projectClass) {
   try {
     const parts = reportItemParts(mod, item);
     if (parts.mount) {
@@ -350,7 +394,24 @@ function fillSection(el, mod, item) {
     console.error(err);
     el.innerHTML = noteHtml('report_ownPage', item);
   }
+  // The class the calculation carries is kept on the section, so the line follows the form.
+  const cls = calcClass(mod, item);
+  if (cls) {
+    el.dataset.calcClass = cls;
+    showClassNote(el, projectClass);
+  }
   el.removeAttribute('aria-busy');
+}
+
+/** Adds, updates or removes the "made for another class" line of one section. */
+function showClassNote(el, projectClass) {
+  el.querySelector(':scope > .report-class-note')?.remove();
+  const html = classNoteHtml(el.dataset.calcClass, projectClass);
+  if (!html) return;
+  const box = document.createElement('div');
+  box.className = 'report-class-note';
+  box.innerHTML = html;
+  el.prepend(box);
 }
 
 /** `#/report?p=<project>`; without `p` the calculations saved without a project. */
@@ -394,6 +455,8 @@ export function mountReport(root, params) {
       model.details = setProjectDetails(project, Object.fromEntries(new FormData(form)));
       model.title = model.details.title || model.project;
       box.querySelector('.report-meta').innerHTML = reportFactsHtml(model);
+      box.querySelector('.report-fab a')?.setAttribute('href', fabNotesHref(model));
+      for (const el of box.querySelectorAll('.report-body[data-calc-class]')) showClassNote(el, model.details.cls);
       box.querySelector('h1').textContent = headingOf(model);
       document.title = reportDocTitle(project);
     });
@@ -411,7 +474,7 @@ export function mountReport(root, params) {
       let mod = null;
       try { mod = await loadTool(item.tool); } catch (err) { console.error(err); }
       if (!alive()) return;
-      fillSection(bodies[i], mod, item);
+      fillSection(bodies[i], mod, item, model.details.cls);
       if (performance.now() - since > 30) {
         await pause();
         if (!alive()) return;

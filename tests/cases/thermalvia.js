@@ -280,7 +280,8 @@ export const cases = [
     ok(w({ sides: 1 }).includes('tv_domCopper'), 'one face: copper → air is 77 %');
     ok(w({ count: 0 }).includes('tv_domVia'), 'no vias: the laminate is 83 %');
     ok(w({ thetaJcKW: 200 }).includes('tv_domJc'), 'θJC 200 °C/W');
-    ok(w({ platingUm: 18 }).includes('tv_platingThin'), '18 µm plating');
+    ok(w({ platingUm: 17 }).includes('tv_platingThin'), '17 µm plating');
+    ok(!w({ platingUm: 18 }).includes('tv_platingThin'), '18 µm is the thin-area minimum of Class 1–2, not thin');
     ok(!w({ platingUm: 20 }).includes('tv_platingThin'), '20 µm is not thin');
   }],
 

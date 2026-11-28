@@ -63,7 +63,7 @@ export function calculateVia(p) {
   const aspectRatio = p.lengthMm / p.drillMm;
   if (aspectRatio > 10) warnings.push('aspectRatioHigh');
   else if (aspectRatio > 8) warnings.push('aspectRatioElevated');
-  if (p.platingUm < 20) warnings.push('platingThin');
+  if (p.platingUm < 18) warnings.push('platingThin'); // below the thin-area minimum of IPC-6012 Class 1–2
   if (currentA > 0 && perVia > cap1) warnings.push('overCapacity');
 
   const res = {

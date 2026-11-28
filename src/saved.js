@@ -82,13 +82,17 @@ export function restoreSaved(item, position = 0) {
 
 // ---- Project details (header of the design report) ----
 // One record per project name, '' for the calculations saved without a
-// project: { project, title, board, rev, author, notes }. A list, not an
+// project: { project, title, board, rev, author, notes, cls }. A list, not an
 // object keyed by the name, so a project may be called anything.
 
 const MAX_PROJECTS = 200;
 /** Longest text kept per field (the report form uses the same limits). */
 export const DETAIL_LIMITS = { title: 120, board: 60, rev: 30, author: 80, notes: 2000 };
 const DETAIL_KEYS = Object.keys(DETAIL_LIMITS);
+/** IPC product classes a project can be given (cls); '' = not stated. */
+export const PROJECT_CLASSES = ['1', '2', '3'];
+/** Every detail of a project: the free texts and the class. */
+const ALL_KEYS = [...DETAIL_KEYS, 'cls'];
 const text = (s) => (typeof s === 'string' || typeof s === 'number' ? String(s) : '');
 // Free text keeps its line breaks (at most one empty line in a row).
 const cleanNotes = (s, n) => text(s)
@@ -119,7 +123,8 @@ export function sanitizeProjects(list) {
     if (seen.has(project)) continue;
     const item = { project };
     for (const k of DETAIL_KEYS) item[k] = k === 'notes' ? cleanNotes(x[k], DETAIL_LIMITS[k]) : clean(text(x[k]), DETAIL_LIMITS[k]);
-    if (!DETAIL_KEYS.some((k) => item[k])) continue;
+    item.cls = PROJECT_CLASSES.includes(text(x.cls)) ? text(x.cls) : '';
+    if (!ALL_KEYS.some((k) => item[k])) continue;
     seen.add(project);
     out.push(item);
     if (out.length >= MAX_PROJECTS) break;
@@ -133,7 +138,7 @@ export const listProjectDetails = () => sanitizeProjects(getPref('projects'));
 export function projectDetails(name) {
   const project = projectKey(name);
   return listProjectDetails().find((x) => x.project === project)
-    ?? { project, ...Object.fromEntries(DETAIL_KEYS.map((k) => [k, ''])) };
+    ?? { project, ...Object.fromEntries(ALL_KEYS.map((k) => [k, ''])) };
 }
 
 /** Store the details of a project (forget them when every field is empty). Returns what is now stored. */
@@ -182,7 +187,7 @@ export function importData(text) {
     const names = new Set(details.map((x) => x.project));
     const merged = details.map((x) => {
       const old = stored.find((c) => c.project === x.project) ?? {};
-      return { ...old, ...Object.fromEntries(DETAIL_KEYS.filter((k) => x[k]).map((k) => [k, x[k]])), project: x.project };
+      return { ...old, ...Object.fromEntries(ALL_KEYS.filter((k) => x[k]).map((k) => [k, x[k]])), project: x.project };
     });
     setPref('projects', sanitizeProjects([...merged, ...stored.filter((c) => !names.has(c.project))]));
   }

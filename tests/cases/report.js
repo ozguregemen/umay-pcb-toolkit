@@ -12,11 +12,11 @@ import { renderStatic, staticHtml, steps } from '../../src/ui/calculator.js';
 import { esc } from '../../src/ui/format.js';
 import {
   sanitizeSaved, addSaved, removeSaved, exportData, importData,
-  sanitizeProjects, listProjectDetails, projectDetails, setProjectDetails, projectKey, DETAIL_LIMITS,
+  sanitizeProjects, listProjectDetails, projectDetails, setProjectDetails, projectKey, DETAIL_LIMITS, PROJECT_CLASSES,
 } from '../../src/saved.js';
 import {
   reportHref, reportProject, reportGroups, reportModel, reportDocTitle,
-  reportPageHtml, reportFactsHtml, reportItemParts, demoteHeadings,
+  reportPageHtml, reportFactsHtml, reportFormHtml, reportItemParts, demoteHeadings, fabNotesHref, calcClass, classNoteHtml,
 } from '../../src/ui/report.js';
 
 const mods = new Map();
@@ -49,7 +49,7 @@ const inBothLanguages = (fn) => sandbox(() => {
   }
 });
 
-const NO_DETAILS = { project: '', title: '', board: '', rev: '', author: '', notes: '' };
+const NO_DETAILS = { project: '', title: '', board: '', rev: '', author: '', notes: '', cls: '' };
 const count = (html, re) => (html.match(re) ?? []).length;
 const textOf = (html) => html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -145,8 +145,8 @@ export const cases = [
     eq(got[0].title, 'Güç kartı', 'whitespace collapsed');
     eq(got[0].notes, 'line 1\n\nline 2', 'notes keep their lines, tidied');
     for (const [k, n] of Object.entries(DETAIL_LIMITS)) eq(got[1][k].length, n, `${k} trimmed`);
-    eq(Object.keys(got[0]).join(), 'project,title,board,rev,author,notes', 'shape of a record');
-    eq(JSON.stringify(got[2]), JSON.stringify({ project: 'Types', title: '', board: '', rev: '3', author: '', notes: '' }), 'only text and numbers are taken');
+    eq(Object.keys(got[0]).join(), 'project,title,board,rev,author,notes,cls', 'shape of a record');
+    eq(JSON.stringify(got[2]), JSON.stringify({ project: 'Types', title: '', board: '', rev: '3', author: '', notes: '', cls: '' }), 'only text and numbers are taken');
     eq(got[3].title, 'calculations without a project');
     eq(sanitizeProjects({ project: 'x', title: 'y' }).length, 0, 'not a list');
     eq(sanitizeProjects(undefined).length, 0);
@@ -154,6 +154,85 @@ export const cases = [
     // Extra keys of a foreign file do not travel.
     eq('evil' in sanitizeProjects([{ project: 'x', title: 'y', evil: 1, __proto__: { z: 1 } }])[0], false);
   }],
+
+  ['report: a project can be given an IPC class; it is stored, exported and imported with the other details', () => sandbox(() => {
+    eq(PROJECT_CLASSES.join(), '1,2,3');
+    // One of the three classes, or nothing.
+    const got = sanitizeProjects([
+      { project: 'A', cls: '3' }, { project: 'B', cls: 2 }, { project: 'C', cls: '4', title: 't' }, { project: 'D', cls: 'Class 3' }, { project: 'E', cls: ['1'] },
+    ]);
+    eq(got.map((x) => `${x.project}:${x.cls}`).join(), 'A:3,B:2,C:', 'a class alone keeps the record; an unknown value is dropped');
+    const p = 'Sınıf testi';
+    const a = addSaved({ tool: 'fabnotes', query: 'cls=2&lay=4', name: 'Notes', project: p });
+    setProjectDetails(p, NO_DETAILS);
+    eq(projectDetails(p).cls, '', 'not stated at first');
+    eq(setProjectDetails(p, { cls: '3' }).cls, '3');
+    eq(setProjectDetails(p, { board: 'PCB-7' }).cls, '3', 'a patch keeps the class');
+    eq(setProjectDetails(p, { cls: 'x' }).cls, '', 'an unknown value clears it');
+    setProjectDetails(p, { cls: '3', rev: 'B' });
+    const file = JSON.parse(exportData());
+    eq(file.projects.find((x) => x.project === p).cls, '3', 'in the exported file');
+    setProjectDetails(p, { cls: '1' });
+    importData(JSON.stringify(file));
+    eq(projectDetails(p).cls, '3', 'the class of the file replaces the stored one');
+    importData(JSON.stringify({ ...file, projects: [{ project: p, title: 'Only a title' }] }));
+    eq(projectDetails(p).cls, '3', 'a file without a class keeps it');
+    eq(projectDetails(p).title, 'Only a title');
+    removeSaved(a.id);
+    setProjectDetails(p, NO_DETAILS);
+    ok(!listProjectDetails().some((x) => x.project === p), 'emptied details are forgotten');
+  })],
+
+  ['report: the class shows in the header and the form, feeds the fabrication notes, and a calculation made for another class says so', () => inBothLanguages((lang, T, D) => {
+    const details = { ...NO_DETAILS, project: 'P', title: 'Power board', board: 'PCB-0042 A&B', rev: 'B', cls: '3' };
+    const saved = [{ id: 'cls-1', tool: 'fabnotes', query: 'cls=2', name: 'Notes', project: 'P', at: 1 }];
+    const model = reportModel('P', { saved, details, now: new Date(2026, 10, 28) });
+    const without = (extra = {}) => reportModel('P', { saved, details: { ...NO_DETAILS, project: 'P', ...extra } });
+    const facts = reportFactsHtml(model);
+    ok(facts.includes(`<dt>${T.report_class}</dt><dd>${esc(D.report_classN.replace('{n}', '3'))}</dd>`), `${lang}: the class in the header: ${textOf(facts)}`);
+    ok(!reportFactsHtml(without({ title: 'x' })).includes(T.report_class), 'left out when not stated');
+    const form = reportFormHtml(model);
+    ok(form.includes('<label for="rp-cls">') && form.includes('<select id="rp-cls" name="cls">'), 'a labelled select');
+    eq(count(form, /<option value="[123]?"/g), 4, '"not stated" and the three classes');
+    ok(form.includes('<option value="3" selected>') && !form.includes('<option value="" selected>'), 'the stored class is selected');
+    ok(reportFormHtml(without()).includes('<option value="" selected>'), 'else "not stated"');
+    ok(/<details class="card report-edit" open/.test(reportFormHtml(without())), 'nothing entered: the form is open');
+    ok(!/<details class="card report-edit" open/.test(reportFormHtml(without({ cls: '2' }))), 'a class alone counts as filled in');
+    for (const c of PROJECT_CLASSES) ok(D[`report_class${c}`]?.includes(c), `${lang}: label of class ${c}`);
+
+    // The link to the fabrication notes carries class, board and revision.
+    eq(fabNotesHref(model), '#/fabnotes?cls=3&name=PCB-0042+A%26B&rev=B');
+    ok(form.includes(`href="${esc(fabNotesHref(model))}"`) && form.includes(T.report_fabnotes), 'the link is in the form');
+    eq(fabNotesHref(without()), '#/fabnotes?name=P', 'the project name when nothing else is given');
+    eq(fabNotesHref(reportModel('', { saved: [], details: NO_DETAILS })), '#/fabnotes');
+    const fields = page('fabnotes').sections.flatMap((s) => s.fields);
+    const query = new URLSearchParams(fabNotesHref(model).split('?')[1]);
+    for (const [k, v] of query) {
+      const f = fields.find((x) => x.key === k);
+      ok(f, `the fabrication notes page has a field "${k}"`);
+      if (f?.options) ok(f.options.some((o) => String(o.value) === v), `${k}=${v} is one of its options`);
+    }
+    // The page takes them: the notes name the class and the board.
+    const notes = renderStatic(page('fabnotes'), query);
+    const noteText = textOf(notes.resultHtml);
+    ok(notes.ok && noteText.includes('IPC-6012, Class 3') && noteText.includes('PCB-0042 A&amp;B, REV B'), `${lang}: ${noteText.slice(0, 200)}`);
+
+    // The class a saved calculation carries, and the line shown when it differs.
+    const mod = mods.get('fabnotes');
+    const def = String(fields.find((f) => f.key === 'cls').default);
+    eq(calcClass(mod, saved[0]), '2');
+    eq(calcClass(mod, { tool: 'fabnotes', query: '' }), def, 'the default of the page when the link has none');
+    eq(calcClass(mod, { tool: 'fabnotes', query: 'cls=9' }), def);
+    eq(calcClass(null, { tool: 'fabnotes', query: 'cls=1' }), '1');
+    eq(calcClass(mods.get('trace'), { tool: 'trace', query: 'cls=2' }), '', 'a tool without a class');
+    eq(calcClass(mod, { tool: 'constructor', query: 'cls=2' }), '');
+    const note = classNoteHtml('2', '3');
+    ok(note.includes(esc(D.report_classMismatch.replace('{calc}', '2').replace('{project}', '3'))), `${lang}: ${textOf(note)}`);
+    eq(classNoteHtml('3', '3'), '', 'the same class: no line');
+    eq(classNoteHtml('2', ''), '', 'no project class: no line');
+    eq(classNoteHtml('', '3'), '');
+    eq(classNoteHtml('<b>', '3'), '');
+  })],
 
   ['report: project details are stored per project and travel with export and import', () => sandbox(() => {
     const p = `Rapor testi & ${X} #1`.slice(0, 60);
@@ -180,7 +259,7 @@ export const cases = [
     eq(file.version, 1, 'same file format, one more key');
     ok(Array.isArray(file.saved) && Array.isArray(file.favs), 'saved calculations and favourites as before');
     eq(JSON.stringify(file.projects.find((x) => x.project === p)),
-      JSON.stringify({ project: p, title: 'Güç kartı', board: 'PCB-0042', rev: 'C', author: 'Ö. E.', notes: 'İlk satır\nİkinci satır' }), 'details in the file');
+      JSON.stringify({ project: p, title: 'Güç kartı', board: 'PCB-0042', rev: 'C', author: 'Ö. E.', notes: 'İlk satır\nİkinci satır', cls: '' }), 'details in the file');
     eq(file.projects.find((x) => x.project === '')?.author, 'Lab', 'also for the calculations without a project');
     ok(!file.projects.some((x) => x.project === 'Orphan project'), 'details of a project without calculations stay out of the file');
 

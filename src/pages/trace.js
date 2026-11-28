@@ -23,7 +23,8 @@ const strings = {
     tw_t: 'Bakır kalınlığı',
     tw_tInfo: 'Dış katmanda kaplama sonrası gerçek kalınlık daha büyüktür (ör. 1 oz folyo + kaplama ≈ 48 µm). Muhafazakâr sonuç için folyo kalınlığını kullanın.',
     tw_margin: 'Akım tasarım payı',
-    tw_marginInfo: 'Hesap bu oranda fazla akım için yapılır (ör. %20 → 1,2 × I). Yük belirsizliği, üretim toleransı (IPC-6012 genişlikte %20’ye kadar kusura izin verir) ve yaşlanma için pay bırakır.',
+    tw_classNote: 'IPC sınıfı (1, 2, 3) bu hesabın girdisi değildir: akım taşıma kapasitesi sınıfa göre değişmez. Sınıf, bitmiş kartta kabul edilen kusuru değiştirir; izole kusurlarda genişlik Sınıf 1’de %30’a, Sınıf 2–3’te %20’ye kadar azalabilir. Sınıfa göre sınırlar:',
+    tw_marginInfo: 'Hesap bu oranda fazla akım için yapılır (ör. %20 → 1,2 × I). Yük belirsizliği, üretim toleransı (IPC-6012 izole kusurlarda genişliğin Sınıf 2–3’te %20’ye, Sınıf 1’de %30’a kadar azalmasına izin verir) ve yaşlanma için pay bırakır. IPC sınıfı akım taşıma hesabının kendisini değiştirmez.',
     tw_minW: 'Üreticinin minimum iz genişliği',
     sectionIpc2152: 'IPC-2152 düzeltmeleri',
     tw_board: 'Kart kalınlığı',
@@ -114,7 +115,8 @@ const strings = {
     tw_t: 'Copper thickness',
     tw_tInfo: 'On outer layers the finished thickness is larger after plating (e.g. 1 oz foil + plating ≈ 48 µm). Use the foil thickness for a conservative result.',
     tw_margin: 'Current design margin',
-    tw_marginInfo: 'The calculation uses this much extra current (e.g. 20 % → 1.2 × I). Covers load uncertainty, fabrication tolerance (IPC-6012 accepts up to 20 % width defects) and ageing.',
+    tw_classNote: 'The IPC class (1, 2, 3) is not an input of this calculation: current-carrying capacity does not depend on it. The class changes the defects accepted on the finished board; isolated defects may reduce the width by up to 30 % in Class 1 and 20 % in Class 2–3. Limits per class:',
+    tw_marginInfo: 'The calculation uses this much extra current (e.g. 20 % → 1.2 × I). Covers load uncertainty, fabrication tolerance (IPC-6012 accepts isolated defects that reduce the width by up to 20 % in Class 2–3 and 30 % in Class 1) and ageing. The IPC class does not change the current-capacity calculation itself.',
     tw_minW: 'Fabricator minimum trace width',
     sectionIpc2152: 'IPC-2152 modifiers',
     tw_board: 'Board thickness',
@@ -552,6 +554,8 @@ export default {
 
     // Fab check: the (final) width against the fabricator's minimum for this copper weight (foil, without plating).
     const fab = fabCheck({ traceMm: r.widthMil * MM_PER_MIL, oz: thicknessToMil(v.t, u.t) / 1.378, inner: v.std === 'ipc2221' && v.layer === 'int' });
-    return main + messages('warn', r.warnings) + worked(r, v.layer === 'ext') + whence(r) + details + mods + compare + dc + fab;
+    // The IPC class is not an input here: it changes what is accepted on the finished board, not the result.
+    const cls = `<p class="note">${esc(t('tw_classNote'))} <a href="#/ipcref">${esc(t('tool_ipcref'))}</a></p>`;
+    return main + messages('warn', r.warnings) + worked(r, v.layer === 'ext') + whence(r) + details + mods + compare + dc + cls + fab;
   },
 };
