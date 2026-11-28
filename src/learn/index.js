@@ -15,7 +15,7 @@ import { addZoomButtons } from '../ui/zoom.js';
  * so navigation and search work without loading the lesson.
  */
 export const LESSONS = [
-  { id: 'pcb-basics', part: 'basics', minutes: 12, tools: ['ipcref'] },
+  { id: 'pcb-basics', part: 'basics', minutes: 15, tools: ['ipcref', 'spacing'] },
   { id: 'stackup', part: 'basics', minutes: 10, tools: ['stackup', 'impedance'] },
   { id: 'trace-current', part: 'basics', minutes: 12, tools: ['trace', 'dcdrop', 'fusing', 'cable'] },
   { id: 'spacing', part: 'basics', minutes: 8, tools: ['spacing'] },

@@ -1,4 +1,56 @@
+import { figureFrom } from '../figures.js';
+import { text, rect, arrow } from '../../ui/svg.js';
+
+const S = {
+  tr: {
+    cap: 'IPC belgelerinin aileleri. Bir kart soldan sağa ilerler: tasarım kuralları, malzeme şartnameleri, çıplak kartın performansı ve kabulü, montajın süreci ve kabulü. Terimler ve test yöntemleri bütün ailelerin ortağıdır.',
+    boxes: [
+      ['Tasarım', 'kurallar', ['IPC-2221', '2222 · 2223 · 2226', '2152 · 7351']],
+      ['Malzeme', 'şartname', ['IPC-4101', 'IPC-4552', 'IPC-SM-840']],
+      ['Çıplak kart', 'performans ve kabul', ['IPC-6012', '6013 · 6018', 'IPC-A-600']],
+      ['Montaj', 'süreç ve kabul', ['J-STD-001', 'IPC-A-610', 'IPC-7711/21']],
+    ],
+    common: 'Hepsinin ortağı: IPC-T-50 (terimler) · IPC-TM-650 (test yöntemleri)',
+  },
+  en: {
+    cap: 'The families of IPC documents. A board moves from left to right: design rules, material specifications, performance and acceptance of the bare board, process and acceptance of the assembly. Terms and test methods are shared by all families.',
+    boxes: [
+      ['Design', 'rules', ['IPC-2221', '2222 · 2223 · 2226', '2152 · 7351']],
+      ['Materials', 'specifications', ['IPC-4101', 'IPC-4552', 'IPC-SM-840']],
+      ['Bare board', 'performance, acceptance', ['IPC-6012', '6013 · 6018', 'IPC-A-600']],
+      ['Assembly', 'process, acceptance', ['J-STD-001', 'IPC-A-610', 'IPC-7711/21']],
+    ],
+    common: 'Shared by all: IPC-T-50 (terms) · IPC-TM-650 (test methods)',
+  },
+};
+
+const FLOW = { cls: 'flow', headCls: 'arrow flow' };
+
+/** Four families of documents in the order a board passes through them, and what they share. */
+function standardsMap(lang) {
+  const s = S[lang] ?? S.en;
+  const W = 94;
+  const H = 104;
+  const GAP = 14;
+  const X0 = 8;
+  const Y0 = 10;
+  let b = '';
+  s.boxes.forEach(([name, sub, docs], i) => {
+    const x = X0 + i * (W + GAP);
+    b += rect(x, Y0, W, H, 'comp', ' rx="4"')
+      + text(x + W / 2, Y0 + 19, name, { cls: 'name' })
+      + text(x + W / 2, Y0 + 33, sub, { size: 9 });
+    docs.forEach((d, j) => { b += text(x + W / 2, Y0 + 55 + j * 16, d, { cls: 'val', size: 10 }); });
+    if (i > 0) b += arrow(x - GAP + 1, Y0 + H / 2, x - 1, Y0 + H / 2, FLOW);
+  });
+  const total = 4 * W + 3 * GAP;
+  b += rect(X0, Y0 + H + 12, total, 24, 'soft', ' rx="4"')
+    + text(X0 + total / 2, Y0 + H + 28, s.common, { size: 10 });
+  return figureFrom(X0 * 2 + total, Y0 + H + 46, s.cap, b);
+}
+
 export default {
+  figures: { 'standards-map': standardsMap },
   body: {
     tr: `
 ## Neden önemli?
@@ -19,23 +71,88 @@ Bir baskılı devre kartı şematikten test edilmiş bir montaja kadar bir dizi 
 
 > [!TIP] Katman yığınını, kart sınıfını ve yüzey kaplamasını **iz çizimine başlamadan** üreticiyle konuşun. Bunları yerleşimden sonra değiştirmek empedansı, aralıkları ve padleri yeniden kontrol etmek demektir.
 
+## IPC kimdir?
+
+IPC, 1957’de baskılı devre üreticilerinin kurduğu bir sektör birliğidir; tasarımdan malzemeye, çıplak karttan montaja kadar elektronik üretimin ortak dilini oluşturan standartları yayımlar. Birlik Haziran 2025’te adını **Global Electronics Association** olarak değiştirdi; standartlar ve sertifika programları IPC adını taşımaya devam ediyor. Çizimde ya da siparişte "IPC-6012" yazmanız bu yüzden değişmedi.
+
+Bu standartları yasa değil sözleşme bağlayıcı kılar: üretim çiziminize ve siparişinize yazdığınız belge ile sınıf, üreticiyle aranızdaki ölçüttür.
+
 ## IPC belgelerinin haritası
+
+Belgeler ailelere ayrılır ve bir kart bu ailelerden sırayla geçer.
+
+[[fig:standards-map]]
+
+Yeni başlayan için ilk bakılacaklar IPC-2221, IPC-6012, IPC-A-600, IPC-A-610 ve J-STD-001’dir; ötekilere konu açıldıkça gidilir.
+
+### Tasarım
 
 | Belge | Neyi cevaplar? |
 |---|---|
 | IPC-2221 | Genel tasarım kuralları: gerilime göre aralık (Tablo 6-1), halka, üretim payı, üretilebilirlik seviyeleri |
 | IPC-2222 | Rijit organik kartlara özel kurallar, ör. bacak–delik boşluğu |
+| IPC-2223 | Esnek kartlara özel tasarım kuralları |
+| IPC-2226 | Yüksek yoğunluklu (HDI) kartlar ve mikrovialar için tasarım kuralları |
 | IPC-2152 | İletkenlerin akım taşıma kapasitesi, ör. güç izlerinin genişliği |
-| IPC-7351 | Yüzey montaj pad desenleri: kılıf ölçüsünden pad ölçüsüne |
+| IPC-7351 | Yüzey montaj pad desenleri: kılıf ölçüsünden pad ölçüsüne. Aynı konuda daha yeni kılavuz: IPC-7352 |
+| IPC-4761 | Viaların korunması: örtme, tıkama ve doldurma tipleri |
+| IPC-7525 | Stencil tasarımı: açıklık ölçüsü ve stencil kalınlığı |
+
+### Malzeme ve kaplama
+
+| Belge | Neyi cevaplar? |
+|---|---|
 | IPC-4101 | Laminat ve prepreg şartnameleri ("slash sheet" numaralarıyla) |
+| IPC-4552 | ENIG (akımsız nikel / daldırma altın) kaplamanın şartları |
+| IPC-SM-840 | Lehim maskesinin yeterlilik ve performans şartları |
+
+### Çıplak kart
+
+| Belge | Neyi cevaplar? |
+|---|---|
 | IPC-6012 | Rijit çıplak kartın yeterlilik ve performans şartları: kabul için ne ölçülür |
+| IPC-6013 | Aynı şartların esnek kartlar için olanı |
+| IPC-6018 | Aynı şartların yüksek frekans (mikrodalga) kartları için olanı |
 | IPC-A-600 | Çıplak kartta kabul edilebilir ve edilemez durumların görsel örnekleri |
-| IPC-A-610 | Elektronik montajların kabulü: lehim bağlantıları, parça konumu |
+| IPC-9252 | Montajsız kartın elektriksel testi |
+
+### Montaj
+
+| Belge | Neyi cevaplar? |
+|---|---|
 | J-STD-001 | Lehimli montaj gereksinimleri: malzeme, süreç, lehimleme |
+| IPC-A-610 | Elektronik montajların kabulü: lehim bağlantıları, parça konumu |
+| IPC-7711/21 | Montajlı kartta yeniden işleme, değişiklik ve tamir |
+
+### Hepsinin ortağı
+
+| Belge | Neyi cevaplar? |
+|---|---|
+| IPC-T-50 | Terimler ve tanımlar: "via", "halka", "land" tam olarak ne demek |
+| IPC-TM-650 | Test yöntemleri: öteki belgelerin atıf yaptığı ölçümlerin nasıl yapılacağı |
+| IPC-2581 | Üretim verisinin tek dosyada aktarımı |
 
 > [!NOTE] Belgeler çiftler hâlinde çalışır. IPC-6012 **neyin ölçüleceğini** ve sınırlarını söyler, IPC-A-600 bunun **nasıl göründüğünü** gösterir. Benzer şekilde J-STD-001 süreç gereksinimi, IPC-A-610 görsel kabul belgesidir.
 
 IPC-2152 ile iz genişliği seçimi [[lesson:trace-current|akım taşıyan izler dersinde]] anlatılır.
+
+## Revizyon harfleri
+
+Bir standardın ilk yayını harf taşımaz; sonraki sürümler A, B, C diye ilerler. IPC-2221 iyi bir örnektir: ilk sürüm 1998’de, A 2003’te, B 2012’de, **C Aralık 2023’te** yayımlandı.
+
+Revizyon bir ayrıntı değildir, sayıları değiştirir. IPC-2221C’de polimer kaplı dış iletkenler arasında 325 V için **1,6 mm** gerekir; IPC-2221B’de bu değer 0,8 mm’ydi.
+
+[[calc:spacing?V=325&loc=poly|İki revizyonu yan yana gör]]
+
+- Hangi revizyonun geçerli olduğu sözleşmede yazılı olsun: belirli bir revizyon ya da sipariş tarihinde yürürlükte olan.
+- Eski bir tasarımı incelerken onu, yapıldığı revizyonla karşılaştırın.
+- IPC’nin belge listesinde bazı standartlar "artık güncellenmiyor" (no longer maintained) notuyla durur; IPC-2152 (2009) ve IPC-7351B (2010) bunlardandır. Geçersiz sayılmazlar, yalnızca yeni bir revizyon beklenmez.
+
+## Standartlara erişim
+
+IPC belgeleri ücretlidir ve telif hakkıyla korunur; tabloları ve şekilleri izinsiz çoğaltılamaz. Bu sitedeki araçlar bu yüzden standartları yalnızca adlarıyla anar ve her değerin nereden alındığını söyler. IPC-TM-650’deki test yöntemleri ise tek tek ve ücretsiz yayımlanır.
+
+Kritik bir tasarımda son söz standardın kendisindedir: şirketinizdeki ya da üreticinizdeki kopyaya bakın.
 
 ## Sınıf 1, 2 ve 3
 
@@ -99,6 +216,7 @@ Sınıftan **bağımsız** ikinci bir eksen vardır. IPC-2221 bir özelliğin ü
 - "Garanti olsun" diye Sınıf 3 istemek: maliyet ve teslim süresi artar.
 - IPC-7351 yoğunluk seviyeleriyle IPC-2221 üretilebilirlik seviyelerini karıştırmak.
 - Yalnızca Gerber göndermek; delik dosyası, çizim ve katman yığını olmadan üretici tahmin yürütür.
+- Revizyonu yok saymak: aynı numaralı standardın iki revizyonu farklı değer verebilir.
 
 > [!QUIZ] Yıllarca çalışması gereken ama kısa bir kesintinin tehlike yaratmadığı bir endüstriyel kontrol kartı hangi sınıftır?
 > Sınıf 2. Uzun ömür ve sürekli çalışma beklenir ama kesinti kritik değildir. Sınıf 3, kesintinin kabul edilemediği havacılık ve yaşam desteği gibi uygulamalar içindir.
@@ -109,6 +227,9 @@ Sınıftan **bağımsız** ikinci bir eksen vardır. IPC-2221 bir özelliğin ü
 > [!QUIZ] Bir lehim bağlantısının kabulüne hangi belgeyle bakılır? Çıplak kartın delik kaplama kalınlığına hangisiyle?
 > Lehim bağlantısı için IPC-A-610 (süreç gereksinimleri J-STD-001’de). Delik kaplama kalınlığı çıplak kart kabul kriteridir: IPC-6012.
 
+> [!QUIZ] Aralıkları IPC-2221B’ye göre tasarlanmış eski bir kartı yeni revizyonla kontrol ediyorsunuz. Polimer kaplı dış katmanda hangi fark sizi şaşırtabilir?
+> IPC-2221C’de bu kategorinin değerleri büyüdü: 301–500 V satırında 0,8 mm yerine 1,6 mm. Kart hangi revizyona göre kabul edilecekse onunla karşılaştırın.
+
 ## Kontrol listesi
 
 - Gereksinimler yazılı, sınıf bunlara göre seçildi.
@@ -116,6 +237,7 @@ Sınıftan **bağımsız** ikinci bir eksen vardır. IPC-2221 bir özelliğin ü
 - Katman yığını, sınıf ve yüzey kaplaması iz çiziminden önce üreticiyle netleştirildi.
 - ERC ve DRC temiz, tasarım bir başkası tarafından incelendi.
 - Üretim çiziminde sınıf, malzeme, kalınlık, kaplama, delik tablosu ve test şartı var.
+- Hangi revizyonların geçerli olduğu sözleşmede ya da çizimde yazılı.
 `,
     en: `
 ## Why it matters
@@ -136,23 +258,88 @@ A printed circuit board moves through a chain of steps from the schematic to a t
 
 > [!TIP] Agree the stack-up, the board class and the surface finish with your fabricator **before routing**. Changing them after layout means re-checking impedance, spacing and pads.
 
+## Who is IPC?
+
+IPC is a trade association founded in 1957 by printed-circuit manufacturers. It publishes the standards that give electronics manufacturing a common language, from design and materials to the bare board and the assembly. In June 2025 the association renamed itself the **Global Electronics Association**; the standards and certification programmes keep the IPC name. What you write on a drawing or an order, "IPC-6012", has therefore not changed.
+
+These standards are made binding by a contract, not by law: the document and the class you write on your fabrication drawing and your order are the yardstick between you and the fabricator.
+
 ## A map of the IPC documents
+
+The documents fall into families, and a board passes through them in order.
+
+[[fig:standards-map]]
+
+For a beginner the first ones to look at are IPC-2221, IPC-6012, IPC-A-600, IPC-A-610 and J-STD-001; the others follow as the subject comes up.
+
+### Design
 
 | Document | What it answers |
 |---|---|
 | IPC-2221 | Generic design rules: spacing by voltage (Table 6-1), annular ring, fabrication allowance, producibility levels |
 | IPC-2222 | Extra rules for rigid organic boards, e.g. lead-to-hole clearance |
+| IPC-2223 | Design rules for flexible boards |
+| IPC-2226 | Design rules for high-density (HDI) boards and microvias |
 | IPC-2152 | Current-carrying capacity of conductors, e.g. power trace widths |
-| IPC-7351 | Surface-mount land patterns: from package dimensions to pad sizes |
+| IPC-7351 | Surface-mount land patterns: from package dimensions to pad sizes. A newer guideline on the same subject: IPC-7352 |
+| IPC-4761 | Protection of vias: the types of tenting, plugging and filling |
+| IPC-7525 | Stencil design: aperture size and stencil thickness |
+
+### Materials and finishes
+
+| Document | What it answers |
+|---|---|
 | IPC-4101 | Laminate and prepreg specifications (by "slash sheet" number) |
+| IPC-4552 | Requirements for the ENIG (electroless nickel / immersion gold) finish |
+| IPC-SM-840 | Qualification and performance of solder mask |
+
+### Bare board
+
+| Document | What it answers |
+|---|---|
 | IPC-6012 | Qualification and performance of rigid bare boards: what is measured for acceptance |
+| IPC-6013 | The same for flexible boards |
+| IPC-6018 | The same for high-frequency (microwave) boards |
 | IPC-A-600 | Pictures of acceptable and rejectable bare-board conditions |
-| IPC-A-610 | Acceptability of electronic assemblies: solder joints, part position |
+| IPC-9252 | Electrical testing of the unpopulated board |
+
+### Assembly
+
+| Document | What it answers |
+|---|---|
 | J-STD-001 | Requirements for soldered assemblies: materials, process, soldering |
+| IPC-A-610 | Acceptability of electronic assemblies: solder joints, part position |
+| IPC-7711/21 | Rework, modification and repair of assembled boards |
+
+### Shared by all
+
+| Document | What it answers |
+|---|---|
+| IPC-T-50 | Terms and definitions: what exactly "via", "annular ring" and "land" mean |
+| IPC-TM-650 | Test methods: how the measurements that the other documents refer to are made |
+| IPC-2581 | Transfer of the manufacturing data in a single file |
 
 > [!NOTE] The documents work in pairs. IPC-6012 says **what is measured** and the limits; IPC-A-600 shows **what it looks like**. In the same way, J-STD-001 is the process requirement and IPC-A-610 the visual acceptance document.
 
 Choosing trace width with IPC-2152 is covered in the [[lesson:trace-current|current-carrying traces lesson]].
+
+## Revision letters
+
+The first issue of a standard carries no letter; later ones go A, B, C. IPC-2221 is a good example: the first issue appeared in 1998, A in 2003, B in 2012 and **C in December 2023**.
+
+A revision is not a detail; it changes numbers. Between polymer-coated external conductors IPC-2221C asks for **1.6 mm** at 325 V; in IPC-2221B the value was 0.8 mm.
+
+[[calc:spacing?V=325&loc=poly|See the two revisions side by side]]
+
+- Have the contract state which revision applies: a named revision, or the one in force on the date of the order.
+- When you review an old design, compare it with the revision it was made to.
+- In IPC’s list of documents some standards carry the note "no longer maintained"; IPC-2152 (2009) and IPC-7351B (2010) are among them. They are not withdrawn; no new revision is expected.
+
+## Access to the standards
+
+IPC documents are sold and protected by copyright; their tables and figures may not be reproduced without permission. That is why the tools on this site cite the standards by name only and say where each value was taken from. The test methods of IPC-TM-650, however, are published one by one, free of charge.
+
+On a critical design the standard itself has the last word: look at the copy your company or your fabricator holds.
 
 ## Classes 1, 2 and 3
 
@@ -216,6 +403,7 @@ A 0.3 mm finished-hole via needs at least a **0.725 mm** pad outside and **0.775
 - Asking for Class 3 "just to be safe": cost and lead time rise.
 - Mixing up the IPC-7351 density levels with the IPC-2221 producibility levels.
 - Sending only Gerbers; without drill files, a drawing and the stack-up, the fabricator has to guess.
+- Ignoring the revision: two revisions of the same standard number can give different values.
 
 > [!QUIZ] An industrial control board must run for years, but a short outage is not dangerous. Which class is it?
 > Class 2. Long life and continued performance are wanted, but interruption is not critical. Class 3 is for applications where downtime is unacceptable, such as aerospace or life support.
@@ -226,6 +414,9 @@ A 0.3 mm finished-hole via needs at least a **0.725 mm** pad outside and **0.775
 > [!QUIZ] Which document tells you whether a solder joint is acceptable? Which one covers the plating thickness in the holes of a bare board?
 > For the solder joint, IPC-A-610 (with the process requirements in J-STD-001). Hole plating thickness is a bare-board acceptance criterion: IPC-6012.
 
+> [!QUIZ] You are checking an old board, whose spacings were designed to IPC-2221B, against the new revision. Which difference on a polymer-coated outer layer may surprise you?
+> The values of this category grew in IPC-2221C: 1.6 mm instead of 0.8 mm in the 301–500 V row. Compare the board with the revision it will be accepted to.
+
 ## Checklist
 
 - Requirements are written down and the class follows from them.
@@ -233,6 +424,7 @@ A 0.3 mm finished-hole via needs at least a **0.725 mm** pad outside and **0.775
 - Stack-up, class and surface finish are settled with the fabricator before routing.
 - ERC and DRC are clean, and someone else has reviewed the design.
 - The fab drawing states class, material, thickness, finish, drill table and test requirement.
+- The contract or the drawing states which revisions apply.
 `,
   },
 };
