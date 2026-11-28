@@ -53,6 +53,10 @@ Bu yüzden akım taşıyan her iz için iki soruyu cevaplarız:
 
 > [!RULE] Isınma için yeterli olan iz, gerilim düşümü için yetersiz olabilir. Her güç hattında ikisini de kontrol edin.
 
+Düşüm kartın kenarında başlamaz: akımı karta getiren kablonun gidiş ve dönüş iletkenleri de hesaba girer. 1 m’lik 0,5 mm² bakır kablo çifti yaklaşık **69 mΩ** eder ve 3 A’de **0,21 V** düşürür; bu, karttaki izin düşümünden fazladır.
+
+[[calc:cable?i=3&v=12&len=1&a=0.5|1 m’lik kabloda gerilim düşümü]]
+
 ## Dar boğazlara dikkat
 
 Hesaplanan genişlik yalnızca izin geniş kısmı için geçerlidir. Akım şu noktalarda daralır:
@@ -133,6 +137,10 @@ A 100 mm line on the outer layer of a 1.6 mm FR-4 board, 1 oz copper, carries 3 
 Now look at the voltage drop: 100 mm of 1.07 mm trace is about **50 mΩ**, which drops **~150 mV** at 3 A. On a 3.3 V rail that is about 4.6 %, beyond most regulator tolerances. **Here the limit is the voltage drop, not the heating**: widen the trace, use a copper pour, or move the regulator closer to the load.
 
 > [!RULE] A trace that is wide enough for heating can still be too narrow for voltage drop. Check both on every power line.
+
+The drop does not start at the board edge: the supply and return conductors of the cable that brings the current count as well. A 1 m pair of 0.5 mm² copper wires is about **69 mΩ** and drops **0.21 V** at 3 A, more than the trace on the board.
+
+[[calc:cable?i=3&v=12&len=1&a=0.5|Voltage drop in 1 m of cable]]
 
 ## Watch the bottlenecks
 

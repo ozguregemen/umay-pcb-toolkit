@@ -45,7 +45,7 @@ CAD DRC sizin girdiğiniz kuralları kontrol eder; DFM kontrolü daha ileri gide
 
 ## Panelleme, fiducial’lar ve takım delikleri
 
-- **Panelleme:** küçük kartlar dizgide panel (array) hâlinde işlenir; delikli kopma köprüleri (mouse bite) veya V-kesim çizgileriyle birleştirilir, kenarlarda konveyör için raylar bulunur. Panel ölçüsünü ve ray genişliğini montajcınıza sorun; paneli üretici hazırlasa bile onaylayan siz olun.
+- **Panelleme:** küçük kartlar dizgide panel (array) hâlinde işlenir; delikli kopma köprüleri (mouse bite) veya V-kesim çizgileriyle birleştirilir, kenarlarda konveyör için raylar bulunur. Panel ölçüsünü ve ray genişliğini montajcınıza sorun; paneli üretici hazırlasa bile onaylayan siz olun. Kaç kartın sığacağını [[calc:panel|panel hesaplayıcısıyla]] deneyebilirsiniz.
 - **V-kesim** paneli boydan boya geçen düz çizgiler ister ve bakırın kenardan daha uzak tutulmasını gerektirir.
 - **Fiducial’lar:** dizgi kamerasının hizalama için kullandığı, çevresi maskesiz bakır noktalar. Asimetrik yerleştirilmiş genel fiducial’lar ve ince aralıklı parçaların yanında yerel fiducial’lar kullanılır; ölçüyü montajcınızın tercihine göre seçin.
 - **Takım delikleri (tooling hole):** montajcının ve test fikstürünün hizalama için kullandığı kaplamasız delikler; çapını ve konumunu onlara sorun.
@@ -62,6 +62,10 @@ CAD DRC sizin girdiğiniz kuralları kontrol eder; DFM kontrolü daha ileri gide
 | Montaj paketi | BOM, dizgi (pick-and-place) dosyası, montaj çizimi |
 
 Göndermeden önce dosyaları bağımsız bir Gerber görüntüleyicide açın: katman sırası, polarite ve kapalı dış hat. Dosyalarla çizim çelişmesin.
+
+Üretim çizimine yazılacak notların (sınıf, malzeme, kaplama, toleranslar, test) taslağını araç hazırlar; göndermeden önce üreticinizin kabiliyetleriyle karşılaştırın.
+
+[[calc:fabnotes?lay=4&thk=1.6&cls=2&fin=enig|4 katmanlı ENIG kart için üretim notları]]
 
 ## Örnek: bir via’yı mercek altına almak
 
@@ -156,7 +160,7 @@ State the acceptance criterion clearly on the fab drawing: "Fabricate per IPC-60
 
 ## Panels, fiducials and tooling holes
 
-- **Panelisation:** small boards go through assembly as a panel (array), joined by perforated breakaway tabs (mouse bites) or V-score lines, with rails along the edges for the conveyor. Ask your assembler for panel size and rail width; even if the fabricator builds the panel, you should approve it.
+- **Panelisation:** small boards go through assembly as a panel (array), joined by perforated breakaway tabs (mouse bites) or V-score lines, with rails along the edges for the conveyor. Ask your assembler for panel size and rail width; even if the fabricator builds the panel, you should approve it. Try how many boards fit with the [[calc:panel|panel calculator]].
 - **V-scoring** needs straight lines running right across the panel and requires copper to be kept further from the edge.
 - **Fiducials:** bare copper dots with a mask-free area around them, used by the pick-and-place camera for alignment. Use asymmetrically placed global fiducials and local fiducials next to fine-pitch parts; choose the size to your assembler’s preference.
 - **Tooling holes:** non-plated holes the assembler and test fixtures use for registration; ask them for diameter and position.
@@ -173,6 +177,10 @@ State the acceptance criterion clearly on the fab drawing: "Fabricate per IPC-60
 | Assembly package | BOM, pick-and-place file, assembly drawing |
 
 Before sending, open the files in an independent Gerber viewer: layer order, polarity, a closed outline. Make sure the files don’t contradict the drawing.
+
+The tool drafts the notes that go on the fab drawing (class, material, finish, tolerances, test); compare them with your fabricator’s capabilities before you send them.
+
+[[calc:fabnotes?lay=4&thk=1.6&cls=2&fin=enig|Fabrication notes for a 4-layer ENIG board]]
 
 ## Example: a via under the microscope
 

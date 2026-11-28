@@ -118,6 +118,10 @@ C_bulk ≥ 1 / (2π · f_reg · Z_hedef)
 
 [[calc:pdn?V=1.2&rp=3&I=3&st=50&fr=20|20 kHz’lik regülatör]]
 
+Girişteki bulk kondansatörün ayrı bir görevi daha olabilir: besleme kesildiğinde kartı kısa bir süre ayakta tutmak (hold-up). Burada belirleyici olan empedans değil, depolanan enerjidir. 5 W’lık bir yükü %90 verimli bir dönüştürücüyle, giriş 12 V’tan 6 V’a düşene kadar 10 ms beslemek için en az **1029 µF** gerekir; kapasitenin nominal değerin %80’ine inebileceği kabulüyle alınacak standart değer **1500 µF** olur.
+
+[[calc:holdup?p=5&eff=90&t=10&v1=12&v2=6|10 ms hold-up için kapasite]]
+
 ## Sık yapılan hatalar
 
 - MLCC’lerin nominal kapasitesini DC öngerilim kaybını düşünmeden kullanmak.
@@ -261,6 +265,10 @@ C_bulk ≥ 1 / (2π · f_reg · Z_target)
 For 100 kHz and 24 mΩ that is **66.31 µF**. A slower regulator with a 20 kHz loop needs five times as much, about **331.6 µF**. Check the regulator datasheet as well: many regulators specify a range of output capacitance and ESR for loop stability.
 
 [[calc:pdn?V=1.2&rp=3&I=3&st=50&fr=20|20 kHz regulator]]
+
+The bulk capacitor at the input can have a second job: keeping the board alive for a short time when the supply drops out (hold-up). What matters there is stored energy, not impedance. Feeding a 5 W load through a 90 % efficient converter for 10 ms, while the input falls from 12 V to 6 V, takes at least **1029 µF**; allowing for the capacitance to be as low as 80 % of nominal, the standard value to buy is **1500 µF**.
+
+[[calc:holdup?p=5&eff=90&t=10&v1=12&v2=6|Capacitance for a 10 ms hold-up]]
 
 ## Common mistakes
 

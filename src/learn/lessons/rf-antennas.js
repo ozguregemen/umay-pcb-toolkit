@@ -5,6 +5,10 @@ export default {
 
 Kablosuz bir ürünün menzili çoğu zaman radyo çipinden değil, antenden ve antenin kart üzerindeki yerleşiminden belirlenir. Açık alanda 6 dB’lik kayıp menzili yaklaşık yarıya indirir; kötü yerleştirilmiş bir anten bu kadarını kolayca kaybettirir. Anten, ilk kart tasarımında düşünülmesi gereken bir parçadır; sonradan "sığdırılmaya" çalışılan antenler genellikle ikinci bir kart turuna neden olur.
 
+Bu kaybın neye mal olduğunu bağlantı bütçesi gösterir: 868 MHz’te 14 dBm verici gücü, iki uçta 2 dBi anten ve 1 km açık alanla (serbest uzay modeli) alıcıya **−73,2 dBm** ulaşır; duyarlılığı −120 dBm olan alıcıda **46,8 dB** pay kalır. Gerçek ortamda engeller ve yansımalar bu payın büyük bölümünü harcar; antende kaybedilen her dB de aynı paydan düşer.
+
+[[calc:linkbudget?f=868&d=1&d_u=km&ptx=14&gtx=2&grx=2&s=-120|868 MHz, 1 km: bağlantı bütçesi]]
+
 ## Dalga boyu her şeyi belirler
 
 Bir antenin boyutu, çalıştığı frekansın dalga boyuyla orantılıdır: **λ0 = c / f**. Basit antenlerin çoğu çeyrek dalga (λ/4) veya yarım dalga (λ/2) uzunluğundadır.
@@ -113,6 +117,10 @@ Eşleştirme kayıpsız L ve C ile yapılır; **zayıflatıcı** ise üç diren�
 ## Why it matters
 
 The range of a wireless product is usually set by the antenna and its placement on the board, not by the radio chip. In open space a 6 dB loss roughly halves the range, and a badly placed antenna easily loses that much. The antenna is part of the first board layout; antennas "squeezed in" afterwards usually cause another board spin.
+
+A link budget shows what that loss costs: at 868 MHz, 14 dBm of transmit power, 2 dBi antennas at both ends and 1 km of open space (free-space model) deliver **−73.2 dBm** to the receiver; with a sensitivity of −120 dBm that leaves a margin of **46.8 dB**. In a real environment obstacles and reflections use up most of that margin, and every dB lost in the antenna comes out of it too.
+
+[[calc:linkbudget?f=868&d=1&d_u=km&ptx=14&gtx=2&grx=2&s=-120|868 MHz over 1 km: link budget]]
 
 ## Wavelength sets everything
 

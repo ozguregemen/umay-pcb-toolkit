@@ -149,7 +149,7 @@ TVS (geçici gerilim bastırıcı) diyot normal çalışmada neredeyse hiç akı
 
 24 V’luk hat sahada 30 V’a çıkabiliyor. VRWM = 30 V olan bir TVS seçilir (ör. SMBJ30A); bu sınıf bir parçanın tepe akımındaki kıskaç gerilimi yaklaşık **48 V**’tur (veri sayfasına bakın). Kaba bir kural olarak standart TVS’lerde VC, VRWM’nin yaklaşık 1,6 katı veya biraz fazlasıdır. Bu yüzden TVS’den sonra gelen regülatör ve kondansatörler en az 50 V’a, tercihen 60 V’a dayanmalıdır. Aralıkları da unutmayın: dış katmanda 31–50 V bölgesi için IPC-2221 en az 0,6 mm ister.
 
-[[calc:spacing?V=48&cat=B2|48 V için dış katman aralığı]]
+[[calc:protection?mode=tvs&ev=custom&vl=30&vabs=60&vrwm=30&vbr=33.3&vc=48.4&ipp=12.4&ipk=12.4|TVS kıskaç gerilimi ve 60 V’a kalan pay]] [[calc:spacing?V=48&cat=B2|48 V için dış katman aralığı]]
 
 ### Örnek: USB 2.0 portu
 
@@ -207,6 +207,8 @@ Besleme kablosu ters bağlanırsa elektrolitik kondansatörler, regülatörler v
 
 P-MOSFET’te yön sık karıştırılır: **dren girişe, kaynak yüke** bağlanır. Doğru kutuplamada önce gövde diyotu iletir; kapı toprağa çekildiği için VGS ≈ −VIN olur ve FET tamamen açılır. Ters bağlantıda VGS ≥ 0 olduğundan FET kapalıdır ve gövde diyotu ters kutuplanır. VIN, MOSFET’in VGS sınırını (çoğu parçada ±20 V) aşabiliyorsa kapı ile kaynak arasına bir zener, kapıya da seri bir direnç koyun. Kayıpları [[calc:mosfet|MOSFET kayıpları]] ile kontrol edin.
 
+[[calc:protection?mode=rev&vin=12&il=2&vf=0.45&rds=20|12 V, 2 A: diyot ile P-MOSFET karşılaştırması]]
+
 ## Aşırı akım koruması
 
 - **Sigorta:** tek kullanımlıktır ve en kesin korumadır. Anma akımını üreticinin değer düşürme eğrisine, gerilim sınıfını devre gerilimine, kesme kapasitesini olası kısa devre akımına göre seçin. Açılışta kondansatörleri dolduran ani akım (inrush) sigortayı yormamalıdır: sigortanın erime I²t değeri, ani akım darbesinin I²t değerinden rahatça büyük olmalıdır.
@@ -215,7 +217,7 @@ P-MOSFET’te yön sık karıştırılır: **dren girişe, kaynak yüke** bağla
 
 Koruma devreye girene kadar arıza akımını taşıyan iz, via ve konnektörler dayanmalıdır: sigortanın açma süresince izin erimeyeceğini kontrol edin.
 
-[[calc:inrush|Ani akım ve yumuşak başlatma]] [[calc:fusing|İz ve via eritme akımı]] [[calc:trace|İz genişliği]]
+[[calc:protection?mode=fuse|Sigorta seçimi ve I²t]] [[calc:protection?mode=ptc|PTC seçimi]] [[calc:inrush|Ani akım ve yumuşak başlatma]] [[calc:fusing|İz ve via eritme akımı]] [[calc:trace|İz genişliği]]
 
 ## Sık yapılan hatalar
 
@@ -307,7 +309,7 @@ A TVS (transient voltage suppressor) diode draws almost no current in normal ope
 
 The 24 V line can reach 30 V in the field. A TVS with VRWM = 30 V is chosen (e.g. SMBJ30A); the clamping voltage of a part of this class at its peak current is about **48 V** (check the datasheet). As a rough rule, standard TVS parts clamp at about 1.6 times VRWM or a little more. So the regulator and capacitors after the TVS must withstand at least 50 V, preferably 60 V. Don’t forget spacing either: on an outer layer IPC-2221 asks for at least 0.6 mm in the 31–50 V range.
 
-[[calc:spacing?V=48&cat=B2|Outer-layer spacing for 48 V]]
+[[calc:protection?mode=tvs&ev=custom&vl=30&vabs=60&vrwm=30&vbr=33.3&vc=48.4&ipp=12.4&ipk=12.4|TVS clamping voltage and the margin to 60 V]] [[calc:spacing?V=48&cat=B2|Outer-layer spacing for 48 V]]
 
 ### Example: a USB 2.0 port
 
@@ -365,6 +367,8 @@ A reversed supply cable damages electrolytic capacitors, regulators and the prot
 
 The orientation of the P-MOSFET is often mixed up: **drain to the input, source to the load**. With correct polarity the body diode conducts first; the gate is pulled to ground, so VGS ≈ −VIN and the FET turns fully on. Reversed, VGS ≥ 0, so the FET is off and the body diode is reverse biased. If VIN can exceed the MOSFET’s VGS limit (±20 V for most parts), add a zener between gate and source and a series resistor to the gate. Check the losses with [[calc:mosfet|MOSFET losses]].
 
+[[calc:protection?mode=rev&vin=12&il=2&vf=0.45&rds=20|12 V, 2 A: diode against P-MOSFET]]
+
 ## Overcurrent protection
 
 - **Fuse:** single-use and the most definite protection. Choose its rated current from the manufacturer’s derating curve, its voltage rating from the circuit voltage, and its breaking capacity from the possible short-circuit current. The inrush current that charges the capacitors at power-up must not stress it: the fuse’s melting I²t must be comfortably larger than the I²t of the inrush pulse.
@@ -373,7 +377,7 @@ The orientation of the P-MOSFET is often mixed up: **drain to the input, source 
 
 The traces, vias and connectors carrying the fault current must survive until the protection acts: check that the trace does not fuse during the fuse’s clearing time.
 
-[[calc:inrush|Inrush and soft-start]] [[calc:fusing|Trace and via fusing current]] [[calc:trace|Trace width]]
+[[calc:protection?mode=fuse|Fuse selection and I²t]] [[calc:protection?mode=ptc|PTC selection]] [[calc:inrush|Inrush and soft-start]] [[calc:fusing|Trace and via fusing current]] [[calc:trace|Trace width]]
 
 ## Common mistakes
 

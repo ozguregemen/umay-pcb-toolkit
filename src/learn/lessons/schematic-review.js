@@ -117,7 +117,7 @@ Kristalin iki yük kondansatörü eşitse değerleri C1 = C2 = 2 · (CL − Cs) 
 
 [[calc:crystal?mode=caps&cl=12.5&cs=3|CL = 12,5 pF kristal]]
 
-- Osilatörün kazanç payını ve kristalin ESR’sini kontrol edin; ST’nin AN2867 uygulama notu iyi bir başlangıçtır.
+- Osilatörün kazanç payını ve kristalin ESR’sini kontrol edin; ST’nin AN2867 uygulama notu iyi bir başlangıçtır. [[calc:xtalgm?f=8&esr=80&c0=7&cl=10&gm=25|8 MHz kristal için kazanç payı]]
 - 32,768 kHz kristallerin CL değerleri küçüktür (6–12,5 pF) ve sürme seviyeleri hassastır; veri sayfasındaki önerilere uyun.
 - Kristal yerine osilatör kullanılıyorsa besleme dekuplajını, enable pinini ve çıkış sonlandırmasını kontrol edin.
 
@@ -272,7 +272,7 @@ With two equal load capacitors, a crystal needs C1 = C2 = 2 · (CL − Cs). Cs i
 
 [[calc:crystal?mode=caps&cl=12.5&cs=3|CL = 12.5 pF crystal]]
 
-- Check the oscillator’s gain margin and the crystal ESR; ST application note AN2867 is a good start.
+- Check the oscillator’s gain margin and the crystal ESR; ST application note AN2867 is a good start. [[calc:xtalgm?f=8&esr=80&c0=7&cl=10&gm=25|Gain margin of an 8 MHz crystal]]
 - 32.768 kHz crystals have small CL values (6–12.5 pF) and sensitive drive levels; follow the datasheet recommendations.
 - If an oscillator replaces the crystal, check its supply decoupling, enable pin and output termination.
 

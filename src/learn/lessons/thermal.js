@@ -82,6 +82,10 @@ Tek bir 0,3 mm via gövdesi boyunca yaklaşık **165 °C/W** dirence sahiptir. P
 
 Bu yalnızca üst ile alt bakır arasındaki yoldur; ısının oradan havaya geçebilmesi için alt tarafta da yeterli bakır alanı gerekir.
 
+Zincirin tamamını birlikte hesaplayınca bu açıkça görülür: aynı dokuz via, 5 × 5 mm’lik pad ve 20 cm² bakır alanıyla θJA yaklaşık **62 °C/W** çıkar ve bunun **42 °C/W**’ı bakırdan havaya geçiştir. Via eklemek yalnızca pad ile karşı yüz arasındaki 17 °C/W’lık dilimi küçültür.
+
+[[calc:thermalvia?P=1&jc=3&pw=5&pl=5&n=9&d=0.3&h=1.6&tp=25&A=20|Pad, vialar ve bakır alanı birlikte]]
+
 - Veri sayfasındaki önerilen pad ve via düzenini kullanın; bulunmuyorsa padin altını yaklaşık 1–1,2 mm aralıklı küçük vialarla doldurmak yaygın bir başlangıçtır.
 - Açık vialar lehimi padden emer. Viaları küçük tutun, alt yüzeyden kapatın ya da doldurulmuş pad içi via kullanın; bkz. [[lesson:vias|via ve pad tasarımı]].
 - Termal padi bakır döküme termal rölyef kollarıyla değil, doğrudan bağlayın.
@@ -200,6 +204,10 @@ A single 0.3 mm via has about **165 °C/W** along its barrel. Vias in parallel d
 [[calc:via?d=0.3&d_u=mm&L=1.6&p=25&n=9|Open nine thermal vias]]
 
 That is only the path from top to bottom copper; for the heat to leave into the air, the bottom side also needs enough copper area.
+
+Working out the whole chain together makes this plain: with the same nine vias, a 5 × 5 mm pad and 20 cm² of copper, θJA comes to about **62 °C/W**, and **42 °C/W** of that is the step from copper to air. Adding vias only shrinks the 17 °C/W slice between the pad and the opposite side.
+
+[[calc:thermalvia?P=1&jc=3&pw=5&pl=5&n=9&d=0.3&h=1.6&tp=25&A=20|Pad, vias and copper area together]]
 
 - Use the pad and via layout recommended in the datasheet; if there is none, filling the pad with small vias at about 1–1.2 mm pitch is a common starting point.
 - Open vias wick solder away from the pad. Keep them small, tent them from the bottom or use filled via-in-pad; see [[lesson:vias|via and pad design]].

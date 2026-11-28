@@ -192,7 +192,7 @@ FB pini yüksek empedanslıdır ve çıkış geriliminin referansıdır; üzerin
 
 ## Termal bakır ve vialar
 
-Regülatörün açık padini (exposed pad) ve MOSFET’lerin dren veya kaynak padlerini iç ve alt katmanlara termal vialarla bağlayın; 1,0–1,2 mm aralıklı 0,3 mm’lik vialar yaygın bir başlangıçtır (doldurma veya kapatma için montajcıya danışın). Kayıpları [[calc:mosfet|MOSFET kayıpları]] ile tahmin edip sıcaklığı [[calc:thermal|termal hesaplayıcıyla]] kontrol edin. Ayrıntılar [[lesson:thermal|termal tasarım dersinde]].
+Regülatörün açık padini (exposed pad) ve MOSFET’lerin dren veya kaynak padlerini iç ve alt katmanlara termal vialarla bağlayın; 1,0–1,2 mm aralıklı 0,3 mm’lik vialar yaygın bir başlangıçtır (doldurma veya kapatma için montajcıya danışın). Kayıpları [[calc:mosfet|MOSFET kayıpları]] ile tahmin edip sıcaklığı [[calc:thermal|termal hesaplayıcıyla]], via dizisinin ve bakır alanının katkısını [[calc:thermalvia|termal via hesaplayıcısıyla]] kontrol edin. Ayrıntılar [[lesson:thermal|termal tasarım dersinde]].
 
 ## Boost ve diğer topolojiler
 
@@ -356,7 +356,7 @@ The FB pin is high impedance and is the reference for the output voltage; any no
 
 ## Thermal copper and vias
 
-Connect the regulator’s exposed pad and the MOSFET drain or source pads to inner and bottom layers with thermal vias; 0.3 mm vias at a 1.0–1.2 mm pitch are a common start (ask your assembler about filling or tenting). Estimate the losses with [[calc:mosfet|MOSFET losses]] and check the temperature with the [[calc:thermal|thermal calculator]]. Details are in the [[lesson:thermal|thermal design lesson]].
+Connect the regulator’s exposed pad and the MOSFET drain or source pads to inner and bottom layers with thermal vias; 0.3 mm vias at a 1.0–1.2 mm pitch are a common start (ask your assembler about filling or tenting). Estimate the losses with [[calc:mosfet|MOSFET losses]] and check the temperature with the [[calc:thermal|thermal calculator]] and the contribution of the via array and copper area with the [[calc:thermalvia|thermal via calculator]]. Details are in the [[lesson:thermal|thermal design lesson]].
 
 ## Boost and other topologies
 

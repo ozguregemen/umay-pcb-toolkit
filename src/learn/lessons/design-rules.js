@@ -269,6 +269,12 @@ Güç genişliği düzlemsiz, yani güvenli taraftaki ayarla hesaplandı; 0,21 m
 
 İlk gerçek izden önce her kuralı bir kez bilerek çiğneyin (bir sinyalin yanına 24 V’luk bir iz, 5 V netinde ince bir iz) ve DRC’nin bunu bildirdiğini görün.
 
+KiCad kullanıyorsanız kart geneli sınırları ve net sınıflarını Custom Rules metnine araç çevirir. Açıklıkları dosyaya kural olarak yazmaz; Board Setup’a elle girilecek değerler olarak listeler.
+
+[[calc:kicadrules?tw=0.2&twi=0.2&cl=0.2&cli=0.2&vh=0.3&vd=0.6&ring=0.15&edge=0.3&nc=3&c1n=Power&c1k=power&c1w=1&c1c=0.2&c2n=USB&c2k=diff&c2w=0.3&c2g=0.2&c2c=0.76&c2u=5&c2s=1.27&c3n=HV24&c3k=power&c3l=any&c3w=0.3&c3c=0.6|Örnek kartın kuralları: KiCad kural dosyası]]
+
+Araç USB sınıfında bir uyarı verir: çiftin boşluğu (0,2 mm), sınıfın açıklığından (0,76 mm) küçüktür. Çiftin iki izi farklı netlerdir; boşluk sınıf açıklığının altındaysa DRC çiftin kendisini hata olarak bildirir. Sınıfın açıklığını 0,2 mm’de tutun; diğer netlere bırakılan 0,76 mm sınıftan sınıfa bir kuraldır ve Custom Rules’a ayrıca yazılır.
+
 ## Sık yapılan hatalar
 
 - Aracın varsayılan kurallarıyla çizip "DRC’yi sonra düzeltirim" demek.
@@ -442,6 +448,12 @@ The power width was calculated without a plane, the safe-side setting; with the 
 [[calc:trace?I=2&dT=10&pl=yes&pd=0.21&pd_u=mm&L=50|The same rail above the plane]]
 
 Before the first real trace, break every rule once on purpose (a 24 V trace next to a signal, a thin trace on the 5 V net) and check that the DRC reports it.
+
+If you use KiCad, the tool turns the board-wide limits and the net classes into Custom Rules text. It does not write clearances as rules; it lists them as values to enter by hand in Board Setup.
+
+[[calc:kicadrules?tw=0.2&twi=0.2&cl=0.2&cli=0.2&vh=0.3&vd=0.6&ring=0.15&edge=0.3&nc=3&c1n=Power&c1k=power&c1w=1&c1c=0.2&c2n=USB&c2k=diff&c2w=0.3&c2g=0.2&c2c=0.76&c2u=5&c2s=1.27&c3n=HV24&c3k=power&c3l=any&c3w=0.3&c3c=0.6|The example board’s rules as a KiCad rule file]]
+
+The tool raises one warning, on the USB class: the gap of the pair (0.2 mm) is smaller than the class clearance (0.76 mm). The two traces of a pair are different nets, so a gap below the class clearance makes the DRC report the pair itself. Keep the class clearance at 0.2 mm; the 0.76 mm to other nets is a class-to-class rule and goes into Custom Rules separately.
 
 ## Common mistakes
 

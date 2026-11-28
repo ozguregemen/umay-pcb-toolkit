@@ -49,6 +49,10 @@ Sonlandırma, hattın bir ucunu Z0 gibi gösterir ve yansımayı yutar.
 
 Örneğimizde Rs = 50 − 15 = 35 Ω’dur; sürücü bacağının hemen yanına konan **33 Ω**’luk bir direnç iyi bir seçimdir. Hatta giren basamak 3,3 × 50 / (15 + 33 + 50) ≈ 1,68 V olur, açık uçta yaklaşık 3,37 V’a çıkar; kaynakta kalan yansıma (Γ ≈ −0,02) ihmal edilebilir.
 
+[[calc:termination?mode=series&z0=50&rout=15&vdd=3.3|Seri sonlandırma örneğini aç]]
+
+Hesaplayıcı, 35 Ω’a E24 serisinde en yakın değer olan 36 Ω’u gösterir; 33 Ω ise E6 serisinde de bulunan yaygın bir değerdir. İkisi arasındaki fark, sürücü çıkış direncinin kendi belirsizliğinin yanında önemsizdir.
+
 AC sonlandırmada C’yi, R·C zaman sabiti hattın gidiş-dönüş gecikmesinin rahatça üzerinde kalacak şekilde seçin; sonra simülasyonla veya ölçümle doğrulayın.
 
 > [!TIP] Çıkış empedansı veri sayfasında nadiren yazar; IBIS modelinden alın. Emin değilseniz sürücünün yanına bir seri direnç yeri koyun, değeri tezgâhta ayarlarsınız.
@@ -199,6 +203,10 @@ Termination makes one end of the line look like Z0, so the reflection is absorbe
 | Differential | R ≈ Zdiff across the pair at the receiver | Simple, often built into the receiver | LVDS and similar pairs |
 
 In the example Rs = 50 − 15 = 35 Ω, so a **33 Ω** resistor right at the driver pin is a good choice. The launched step becomes 3.3 × 50 / (15 + 33 + 50) ≈ 1.68 V and doubles at the open end to about 3.37 V; the residual reflection at the source (Γ ≈ −0.02) is negligible.
+
+[[calc:termination?mode=series&z0=50&rout=15&vdd=3.3|Open the series termination example]]
+
+The calculator shows 36 Ω, the E24 value closest to 35 Ω; 33 Ω is the common value that is also in the E6 series. The difference between the two is small next to the uncertainty of the driver’s own output resistance.
 
 For AC termination, choose C so that the R·C time constant is well above the line’s round-trip delay, then confirm by simulation or measurement.
 

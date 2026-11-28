@@ -248,6 +248,10 @@ Temeli [[lesson:dfm|üretime hazırlık]] dersindedir; ayrıntılar:
 - **Frezeleme ve kopma köprüleri:** dış hat frezelenir; kart, üzerinde bir sıra delik bulunan küçük köprülerle (mouse bite) asılı kalır. Her şekle uyar, ama kırılan köprü pürüz bırakır: köprüleri konnektörün önüne, kutuya sürülen kenara ve izlerin yakınına koymayın.
 - **Raysız kart:** konveyöre sığacak büyüklükteki kart, iki paralel kenarı boşsa ve kendi fiducial’ları varsa tek başına dizilir. Küçük ya da düzgün kenarı olmayan karta panel ya da taşıyıcı gerekir; prototipte bunu çoğu montajcı hazırlar.
 
+Bir panele kaç kart sığacağı ayırma yöntemine de bağlıdır. 50 × 35 mm’lik kart, iki kenarında 5 mm ray bulunan 250 × 200 mm’lik panele 2 mm freze boşluğuyla **20 adet** sığar; boşluk gerektirmeyen V-kesimle aynı panele **25 adet** girer.
+
+[[calc:panel?bw=50&bh=35&pw=250&ph=200&rails=tb&rw=5&rot=best&sep=routed&g=2|Frezeli panel: 20 kart]] [[calc:panel?bw=50&bh=35&pw=250&ph=200&rails=tb&rw=5&rot=best&sep=vscore&g=0|V-kesimli panel: 25 kart]]
+
 ## Delikli parçalar
 
 - **Delik:** en büyük bacak ölçüsü + boşluk ([[lesson:footprints|footprint dersi]]). Örnek: yuvarlak pinleri en çok 1,0 mm olan bir klemens. Hesaplayıcı, üretilebilirlik seviyesi B ve ±0,075 mm delik toleransıyla nominal **1,275 mm** bitmiş delik ve dış katmanda en az **1,70 mm** pad verir; 2,0 mm’lik pad en kötü durumda 0,20 mm halka bırakır.
@@ -390,6 +394,10 @@ The basics are in [[lesson:dfm|getting ready for manufacturing]]; the details:
 - **V-score:** V-grooves cut from both sides, straight across the whole panel, leave a thin web. Cheap and without waste; but straight edges only, not for very thin boards, and copper and parts must stay back from the line, because the blade cuts wider than it.
 - **Routing with breakaway tabs:** the outline is milled and the board hangs on small tabs with a row of holes (mouse bites). Any shape is possible, but a broken tab leaves a rough spot: no tabs at a connector, on an edge that slides into the enclosure, or close to traces.
 - **Without rails:** a board large enough for the conveyor runs on its own if two parallel edges are clear and it has its own fiducials. A small or irregular board needs a panel or a carrier; most assemblers build it for prototypes.
+
+How many boards fit on a panel also depends on how they are separated. A 50 × 35 mm board fits **20 times** on a 250 × 200 mm panel with 5 mm rails on two edges and a 2 mm routing gap; V-scoring needs no gap and gets **25** onto the same panel.
+
+[[calc:panel?bw=50&bh=35&pw=250&ph=200&rails=tb&rw=5&rot=best&sep=routed&g=2|Routed panel: 20 boards]] [[calc:panel?bw=50&bh=35&pw=250&ph=200&rails=tb&rw=5&rot=best&sep=vscore&g=0|V-scored panel: 25 boards]]
 
 ## Through-hole parts
 

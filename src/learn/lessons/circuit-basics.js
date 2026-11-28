@@ -107,6 +107,10 @@ Seri bir direnç ve toprağa bağlı bir kondansatör, yüksek frekansları bast
 
 Filtreyi süren kaynağın iç direnci (örneğin bir bölücünün çıkış direnci) R’ye eklenir. Seramik kondansatörlerin toleransı geniştir ve X7R gibi sınıf II malzemelerde kapasite DC gerilim altında belirgin biçimde azalır; kritik filtrelerde bunu hesaba katın.
 
+Zaman sabiti yalnızca filtrelerde karşınıza çıkmaz: 555 zamanlayıcı, süreyi bir RC’nin dolmasıyla ölçer. Aynı 10 kΩ ve 100 nF ile tek atımlı (monostable) devrenin darbesi 1,1 · R · C = **1,1 ms** sürer.
+
+[[calc:timer555?mode=mono&r=10k&c=100n|555 tek atım: 1,1 ms]]
+
 ## Standart değerler: E-serisi
 
 Direnç ve kondansatörler her değerde üretilmez; IEC 60063’teki **E-serisi** değerlerinde üretilir. E12 serisi bir dekadda 12 değer içerir: 1,0 · 1,2 · 1,5 · 1,8 · 2,2 · 2,7 · 3,3 · 3,9 · 4,7 · 5,6 · 6,8 · 8,2. Değerler yaklaşık %21’lik geometrik adımlarla ilerler.
@@ -118,6 +122,10 @@ Direnç ve kondansatörler her değerde üretilmez; IEC 60063’teki **E-serisi*
 E12’de en yakın değer **4,7 kΩ** (−%6), bir üstteki 5,6 kΩ’dur (+%12). İki direnç kullanılabiliyorsa 4,7 kΩ + 330 Ω = 5,03 kΩ (+%0,6) ya da 10 kΩ ∥ 10 kΩ = tam 5 kΩ olur. E24’te en yakın değer **5,1 kΩ**’dur (+%2):
 
 [[calc:eseries?x=5k&ser=E24|5 kΩ’u E24’te ara]]
+
+Birleşimleri ve elinizdeki direncin renk bantlarını da araçlarla kontrol edebilirsiniz:
+
+[[calc:combine?k=R&v1=10k&v2=10k&v3=|10 kΩ ∥ 10 kΩ: seri ve paralel eşdeğer]] [[calc:colorcode?mode=encode&val=4k7&tol=gold|4,7 kΩ’un renk bantları]]
 
 ## Değer seçerken adımlar
 
@@ -257,6 +265,10 @@ Example: R = 10 kΩ, C = 100 nF.
 
 The internal resistance of whatever drives the filter (for example a divider’s output resistance) adds to R. Ceramic capacitors have wide tolerances, and in class II dielectrics such as X7R the capacitance drops noticeably under DC bias; account for this in critical filters.
 
+The time constant is not only about filters: a 555 timer measures time by charging an RC. With the same 10 kΩ and 100 nF, the pulse of a one-shot (monostable) circuit lasts 1.1 · R · C = **1.1 ms**.
+
+[[calc:timer555?mode=mono&r=10k&c=100n|555 one-shot: 1.1 ms]]
+
 ## Standard values: the E-series
 
 Resistors and capacitors are not made in every value; they come in the **E-series** values of IEC 60063. The E12 series has 12 values per decade: 1.0 · 1.2 · 1.5 · 1.8 · 2.2 · 2.7 · 3.3 · 3.9 · 4.7 · 5.6 · 6.8 · 8.2. The values step geometrically by about 21 %.
@@ -268,6 +280,10 @@ Resistors and capacitors are not made in every value; they come in the **E-serie
 In E12 the closest value is **4.7 kΩ** (−6 %), the next one up 5.6 kΩ (+12 %). With two resistors you can make 4.7 kΩ + 330 Ω = 5.03 kΩ (+0.6 %) or 10 kΩ ∥ 10 kΩ = exactly 5 kΩ. In E24 the closest value is **5.1 kΩ** (+2 %):
 
 [[calc:eseries?x=5k&ser=E24|Look up 5 kΩ in E24]]
+
+You can check combinations, and the colour bands of the part in your hand, with the tools as well:
+
+[[calc:combine?k=R&v1=10k&v2=10k&v3=|10 kΩ ∥ 10 kΩ: series and parallel]] [[calc:colorcode?mode=encode&val=4k7&tol=gold|Colour bands of 4.7 kΩ]]
 
 ## Steps for picking a value
 
