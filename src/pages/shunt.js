@@ -1,5 +1,5 @@
 import { shuntDesign, DERATE, RATING_MARGIN } from '../engine/shunt.js';
-import { heroes, rows, block, steps, messages, invalid } from '../ui/calculator.js';
+import { heroes, rows, block, steps, origin, messages, invalid } from '../ui/calculator.js';
 import { tx } from '../ui/math.js';
 import { fmt, si, siHtml, esc } from '../ui/format.js';
 import { svg, twoTerm, wire, node, ground, text, rect, path, arrow, circle, opamp, block as icBlock, bar } from '../ui/svg.js';
@@ -90,6 +90,9 @@ const strings = {
     shn_dgKelvin: 'Kelvin',
     shn_dgToAmp: 'yükseltece',
     shn_dgCurrent: 'akım',
+    shn_orgIdea: 'Şönt, akımı Ohm yasasıyla gerilime çevirir; bunun bedeli ısıdır: P = I²·R (Joule yasası). Değer bir uzlaşmadır: büyük R sinyali yükselteç ofsetinin ve ADC adımının üzerine çıkarır, ama daha çok güç harcar ve yükten daha çok gerilim alır.',
+    shn_orgErr: 'Akım, koddan anma R ve G değerleriyle geri hesaplanır; bu yüzden R ya da G’deki bağıl hata akıma aynen yansır: tolerans, sıcaklık kayması (TCR·ΔT) ve kazanç hatası tümüyle sayılır. Ofset ve nicemleme ise sabit gerilimlerdir; akım düştükçe ağırlıkları artar.',
+    shn_orgLimits: 'En kötü durum, katkıları hepsi aynı anda en uçtaymış gibi toplar; RSS onları bağımsız sayar. Kelvin (4 telli) bağlantı varsayılır: akım yolundaki lehim ve bakırın direnci, termoelektrik gerilim, hızlı kenarlarda şöntün endüktansı ve yükselteç gürültüsü hesaba dahil değildir.',
   },
   en: {
     shn_sizing: 'Shunt value set by',
@@ -175,6 +178,9 @@ const strings = {
     shn_dgKelvin: 'Kelvin',
     shn_dgToAmp: 'to amplifier',
     shn_dgCurrent: 'current',
+    shn_orgIdea: 'A shunt turns current into voltage by Ohm’s law and pays for it with heat, P = I²·R (Joule’s law). The value is a compromise: a larger R lifts the signal above amplifier offset and ADC step, but dissipates more and takes more voltage from the load.',
+    shn_orgErr: 'The current is calculated back from the code with the nominal R and G, so a relative error of R or G is the same relative error of the current: tolerance, drift (TCR·ΔT) and gain error count in full. Offset and quantisation are fixed voltages and weigh more as the current falls.',
+    shn_orgLimits: 'Worst case adds the contributions as if all were at their extreme together; RSS treats them as independent. A Kelvin (4-wire) connection is assumed: solder and copper resistance in the current path, thermoelectric voltage, the shunt’s inductance on fast edges and amplifier noise are not included.',
   },
 };
 
@@ -409,6 +415,14 @@ export default {
     ])
       + messages('warn', r.warnings, r.vars)
       + worked
+      // Where the formulas come from: Ohm's law for the value, the read-back of the current for the error budget.
+      + origin([
+        'shn_orgIdea',
+        { tex: adc ? 'G \\cdot I_{max} \\cdot R = k \\cdot V_{ref} \\to R = \\frac{V_{ref} \\cdot k}{G \\cdot I_{max}}' : 'V_{sense} = I_{max} \\cdot R \\to R = \\frac{V_{sense}}{I_{max}}' },
+        'shn_orgErr',
+        { tex: 'I = \\frac{code \\cdot V_{ref}}{2^{N} \\cdot G \\cdot R}, \\quad e_{wc} = Σ |e_{i}|, \\quad e_{RSS} = \\sqrt{Σ e_{i}^{2}}' },
+        'shn_orgLimits',
+      ])
       + block('shn_chainTitle', rows([
         ['shn_vSense', si(r.vSense, 'V')],
         ['shn_vAmp', si(r.vAmp, 'V')],

@@ -1,6 +1,6 @@
 import { crosstalk, nextLengthFactor } from '../engine/signal.js';
 import { toMm, fromMm } from '../engine/units.js';
-import { hero, rows, block, steps, checks } from '../ui/calculator.js';
+import { hero, rows, block, steps, origin, checks } from '../ui/calculator.js';
 import { tx } from '../ui/math.js';
 import { fmt, fixed, si, esc } from '../ui/format.js';
 import { t } from '../i18n.js';
@@ -45,6 +45,11 @@ const strings = {
     xt_dgAria: 'Saldırgan ve kurban izlerin kesiti: s, w, D ve H ölçüleri ile kuplaj alan çizgileri',
     xt_dgAggr: 'saldırgan',
     xt_dgVictim: 'kurban',
+    xt_orgIdea: 'Kesintisiz bir düzlemin üzerindeki izin dönüş akımı, düzlemde tam izin altından akar ve yanlara doğru seyrelir. Görüntü (ayna) yöntemi, yana doğru D uzaklığındaki akım yoğunluğunu verir:',
+    xt_orgForm: 'Komşu izin yakaladığı alan da aynı biçimde azalır; H. Johnson bu biçimi karışma tahmini olarak kullanır. Uzak mesafede (H/D)² ile gider: mesafeyi iki katına çıkarmak karışmayı dörtte bire indirir.',
+    xt_orgK: 'K zamanlamayı temsil eder: geriye doğru (yakın uç) karışma, kenar kuplajlı uzunluk boyunca ilerlerken büyür ve bu uzunluğun gidiş-dönüş gecikmesi yükselme süresine ulaşınca doyar.',
+    xt_orgStrip: 'İki düzlem arasında yükseklikler Ha·Hb/(Ha + Hb) biçiminde birleştirilir; böylece yakın düzlem baskın olur (D. Brooks). Bu bir türetme değil, pratik bir kestirmedir.',
+    xt_orgLimits: 'Kesintisiz bir düzlem üzerindeki iki uzun paralel iz için bir tahmindir, alan çözümü değildir: iz genişliği ve dielektrik formüle girmez; düzlemdeki bir yarık tahmini geçersiz kılar. Microstrip’te uzunlukla büyüyen uzak uç karışması kapsam dışıdır.',
   },
   en: {
     xt_structure: 'Structure',
@@ -83,6 +88,11 @@ const strings = {
     xt_dgAria: 'Cross-section of the aggressor and victim traces with the s, w, D and H dimensions and coupling field lines',
     xt_dgAggr: 'aggressor',
     xt_dgVictim: 'victim',
+    xt_orgIdea: 'Over an unbroken plane the return current of a trace flows in the plane right beneath it and thins out sideways. Image theory gives its density at a sideways distance D:',
+    xt_orgForm: 'The field a neighbouring trace picks up falls off the same way; H. Johnson uses this shape as the crosstalk estimate. Far apart it goes as (H/D)²: twice the spacing gives a quarter of the crosstalk.',
+    xt_orgK: 'K is the timing: backward (near-end) crosstalk grows while the edge runs along the coupled length and saturates once the round trip over that length lasts as long as the rise time.',
+    xt_orgStrip: 'Between two planes the heights are combined as Ha·Hb/(Ha + Hb), so the nearer plane dominates (D. Brooks): a practical shortcut, not a derivation.',
+    xt_orgLimits: 'An estimate for two long parallel traces over an unbroken plane, not a field solution: trace width and the dielectric do not enter, and a slot in the plane invalidates it. Far-end crosstalk, which grows with length on microstrip, is not covered.',
   },
 };
 
@@ -277,6 +287,17 @@ export default {
     const meets = r.targetPct > 0 ? r.fraction * 100 <= r.targetPct : null;
     return main
       + worked(r, v, u)
+      // Where the formula comes from: the return-current density under a trace (image
+      // theory) gives the 1/(1 + (D/H)²) shape; K is the saturation of backward crosstalk.
+      + origin([
+        'xt_orgIdea',
+        { tex: 'J(D) = \\frac{I}{π \\cdot H} \\cdot \\frac{1}{1 + (\\frac{D}{H})^{2}}' },
+        'xt_orgForm',
+        'xt_orgK',
+        { tex: 'K = \\min(1, \\frac{2 \\cdot L \\cdot t_{pd}}{t_r}), t_{pd} = \\frac{\\sqrt{ε_{eff}}}{c}' },
+        isStrip(v) && 'xt_orgStrip',
+        'xt_orgLimits',
+      ])
       + block('results', rows([
         ['xt_D', len(r.D)],
         ['xt_H', len(r.H)],

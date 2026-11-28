@@ -1,5 +1,5 @@
 import { patchAntenna, monopole } from '../engine/antenna.js';
-import { heroes, rows, block, steps, messages, invalid } from '../ui/calculator.js';
+import { heroes, rows, block, steps, origin, messages, invalid } from '../ui/calculator.js';
 import { tx } from '../ui/math.js';
 import { fmt, fixed, si, esc } from '../ui/format.js';
 import { svg, rect, path, text, dimH, dimV } from '../ui/svg.js';
@@ -49,6 +49,14 @@ const strings = {
     err_inputs: 'Frekans, εr (> 1) ve kalınlık sıfırdan büyük olmalı.',
     warn_patchThick: 'h/λ0 > 0,05: kalın alt tabanda yüzey dalgaları ve formül hatası artar.',
     warn_fr4Loss: 'FR-4 GHz bölgesinde kayıplıdır (tan δ ≈ 0,02); yama antenin verimi düşük olur. RF laminat (ör. RO4003C) daha iyi sonuç verir.',
+    an_orgPatch: 'Yama, iki ucu açık bırakılmış geniş bir mikroşerit hattır. Boyuna yarım dalga boyu sığdığında rezonansa girer; dalga hızını, W genişliğindeki hattın etkin dielektrik sabiti εreff belirler.',
+    an_orgFringe: 'Alan açık uçlardan dışarı taşar; her uç, bakır ΔL kadar daha uzunmuş gibi davranır. Bunu karşılamak için yama 2·ΔL kadar kısa kesilir. ΔL deneysel bir uydurmadan gelir ve kabaca dielektrik kalınlığının yarısı kadardır.',
+    an_orgW: 'W serbest bir seçimdir ve iyi ışıma verecek biçimde alınır; frekansı pek etkilemez, giriş direncini ve bant genişliğini belirler. Besleme içeri gömülür, çünkü direnç kenardaki değerinden merkezde sıfıra doğru düşer:',
+    an_orgPatchLimits: 'Model, yamadan belirgin biçimde büyük bir toprak düzlemi üzerindeki ince dielektrikler için geçerlidir (sayfa h/λ₀ = 0,05’in üstünde uyarır). f₀, 1/√εreff ile değiştiğinden εr’deki yüzde birkaçlık hata rezonansı ince bir yamanın bant genişliğinden fazla kaydırır: üretin, VNA ile ölçün, ayarlayın.',
+    an_orgMono: 'Çeyrek dalga monopol, yarım dalga dipolün bir yarısıdır; toprak düzlemi ayna gibi davranıp öteki yarıyı tamamlar. Akım açık uçta sıfırdır ve çeyrek dalga boyu geride, beslemede en büyük değerine ulaşır; bu uzunluğu rezonansa sokan budur.',
+    an_orgMonoPrinted: 'Kart kenarında alan kısmen laminatta, kısmen havada dolaşır; dalga havadakinden yavaştır. εeff ≈ (εr + 1)/2, yani ikisinin ortalaması, izin yalnızca bir yanında dielektrik bulunan durum için ilk tahmindir; uydurulmuş bir değer değildir.',
+    an_orgMonoWire: 'Havadaki telde εeff = 1’dir. Gerçek bir tel, kalınlığı ve ucundaki saçak alanı yüzünden λ/4’ten yüzde birkaç kısa boyda rezonansa girer; bu uç etkisi burada hesaba katılmaz.',
+    an_orgMonoLimits: 'Yalnızca bir başlangıç uzunluğudur. Toprak düzlemi antenin öteki yarısıdır: yaklaşık λ/4’ten kısaysa ya da yakında kutu, pil veya el varsa rezonans kayar; kolu bükmek de (ters F, menderes) rezonansı kaydırır. Uzun bırakın, VNA ile ölçüp kısaltın.',
   },
   en: {
     an_type: 'Antenna type',
@@ -93,6 +101,14 @@ const strings = {
     err_inputs: 'Frequency, εr (> 1) and thickness must be greater than zero.',
     warn_patchThick: 'h/λ0 > 0.05: surface waves and formula error grow on thick substrates.',
     warn_fr4Loss: 'FR-4 is lossy in the GHz range (tan δ ≈ 0.02); a patch on it has low efficiency. RF laminate (e.g. RO4003C) performs better.',
+    an_orgPatch: 'A patch is a wide microstrip line left open at both ends. It resonates when half a wavelength fits along it, at the wave speed set by the effective dielectric constant εreff of a line as wide as W.',
+    an_orgFringe: 'The field bulges out past the open ends, so each end behaves as if the copper were ΔL longer; the patch is cut 2·ΔL shorter to compensate. ΔL comes from an empirical fit and is roughly half the substrate thickness.',
+    an_orgW: 'W is a free choice, picked to radiate well; it hardly affects the frequency but sets the input resistance and the bandwidth. The feed is inset because the resistance falls from its edge value to zero at the centre:',
+    an_orgPatchLimits: 'The model holds for thin substrates (the page warns above h/λ₀ = 0.05) on a ground plane clearly larger than the patch. Since f₀ follows 1/√εreff, an error of a few percent in εr shifts the resonance by more than a thin patch’s bandwidth: build, measure with a VNA, trim.',
+    an_orgMono: 'A quarter-wave monopole is one half of a half-wave dipole; the ground plane acts as a mirror and supplies the other half. The current is zero at the open tip and largest a quarter wavelength further back, at the feed, which is what makes this length resonant.',
+    an_orgMonoPrinted: 'On a board edge the field runs partly in the laminate and partly in air, so the wave is slower than in air. εeff ≈ (εr + 1)/2, the average of the two, is a first estimate for a trace with dielectric on one side only, not a fitted value.',
+    an_orgMonoWire: 'A wire in air has εeff = 1. A real wire resonates a few percent short of λ/4 because of its thickness and the fringing field at its tip; this end effect is not included here.',
+    an_orgMonoLimits: 'A starting length only. The ground plane is the other half of the antenna: if it is shorter than about λ/4, or an enclosure, a battery or a hand is close, the resonance moves; so does bending the arm (inverted-F, meander). Leave it long, measure with a VNA and trim.',
   },
 };
 
@@ -217,6 +233,13 @@ export default {
           { label: 'an_quarter', sym: 'L = \\frac{λ_0}{4 \\cdot \\sqrt{ε_{eff}}}', num: `\\frac{${L(r.lambda0Mm)}}{4 \\cdot \\sqrt{${fmt(r.eeff, 4)}}}`, res: L(r.quarterMm) },
         ], { note: 'an_note', refs: ['C. A. Balanis, Antenna Theory, 4th ed.', 'TI AN058 / DN035 (PCB antennas)'],
           where: [['c', 'an_c'], ['f', 'an_f', 'f'], !wire && ['ε_r', 'an_er', 'er']] })
+        // Where the formula comes from: half of a half-wave dipole over its mirror image.
+        + origin([
+          'an_orgMono',
+          { tex: 'L = \\frac{λ}{4} = \\frac{c}{4 \\cdot f \\cdot \\sqrt{ε_{eff}}}' },
+          wire ? 'an_orgMonoWire' : 'an_orgMonoPrinted',
+          'an_orgMonoLimits',
+        ])
         + block('results', rows([
           ['an_ereff', fmt(r.eeff, 3)],
           ['an_quarterAir', mm(r.quarterAirMm, 1)],
@@ -248,6 +271,16 @@ export default {
           num: `${fmt(3.77)} \\cdot \\frac{${er} − 1}{{${er}}^{2}} \\cdot \\frac{${W}}{${L(r.lMm)}} \\cdot \\frac{${h}}{${L(r.lambda0Mm)}}`, res: tx(`${fixed(r.bwFrac * 100, 2)} %`) },
       ], { note: 'an_note', refs: ['C. A. Balanis, Antenna Theory, 4th ed., ch. 14', 'D. R. Jackson & N. G. Alexopoulos, IEEE T-AP 1991'],
         where: [['c', 'an_c'], ['f_0', 'an_f', 'f'], ['ε_r', 'an_er', 'er'], ['h', 'an_h', 'h'], ['Z_0', 'an_z0', 'z0']] })
+      // Where the formulas come from: a half-wave resonator in the dielectric, made
+      // electrically longer by the fringing field at its two open ends.
+      + origin([
+        'an_orgPatch',
+        { tex: 'L + 2 \\cdot ΔL = \\frac{λ_0}{2 \\cdot \\sqrt{ε_{reff}}}' },
+        'an_orgFringe',
+        'an_orgW',
+        { tex: 'R_{in}(y_0) = R_{in} \\cdot \\cos^{2}(\\frac{π \\cdot y_0}{L})' },
+        'an_orgPatchLimits',
+      ])
       + block('results', rows([
         ['an_inset', mm(r.insetMm, 2)],
         ['an_feedW', mm(r.feedWMm, 3)],

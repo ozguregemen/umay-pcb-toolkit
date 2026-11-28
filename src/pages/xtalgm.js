@@ -1,5 +1,5 @@
 import { xtalGm, GAIN_MARGIN_MIN } from '../engine/xtalgm.js';
-import { heroes, rows, block, steps, messages, invalid } from '../ui/calculator.js';
+import { heroes, rows, block, steps, origin, messages, invalid } from '../ui/calculator.js';
 import { tx } from '../ui/math.js';
 import { fmt, si, esc } from '../ui/format.js';
 import { t, locale } from '../i18n.js';
@@ -83,6 +83,11 @@ const strings = {
     xg_noLimit: 'sınır girilmedi',
     xg_stepCrit: 'AN2867: osilatörün salınımı başlatıp sürdürebilmesi için gm, kritik değerin en az 5 katı olmalıdır.',
     xg_stepCond: 'Oran 1 ya da daha büyükse koşul sağlanır.',
+    xg_orgIdea: 'Pierce osilatöründe evirici, iki yük kondansatörünün arasında bir geçiş iletkenliği (gm) gibi davranır. Kristalden bakıldığında bu ağ, negatif bir dirençle seri bir kapasitedir; kristalden enerji almaz, ona enerji verir:',
+    xg_orgCrit: 'Salınım ancak bu negatif direnç kristalin kaybını (ESR) aştığı sürece büyür. Birlikte CL yükünü oluşturan iki eşit kondansatör ve akımın bir bölümünü rezonans kolundan uzaklaştıran şönt kapasite C0 hesaba katılınca sınır şu olur:',
+    xg_orgMargin: 'gm tam gm,crit değerindeyken salınım ne büyür ne söner. AN2867’nin istediği 5 katsayısı, gm ve ESR’deki dağılıma karşın hızlı ve güvenilir bir başlangıç için bırakılan paydır.',
+    xg_orgCritMax: 'Bazı veri sayfaları gm yerine, osilatörün hâlâ başlayabildiği en büyük kritik geçiş iletkenliğini (Gm,crit,max) verir. Karşılaştırma o zaman doğrudandır: gm,crit ≤ Gm,crit,max; başka bir katsayı uygulanmaz.',
+    xg_orgLimits: 'Bu bir küçük sinyal başlangıç koşuludur: salınımın büyüyüp büyümeyeceğini söyler, ne kadar büyüyeceğini söylemez; sürme seviyesi ayrıca denetlenir. Eşit yük kondansatörleri ve belirtilen CL ile yüklenmiş bir kristal varsayılır. ESR, C0 ve gm için en kötü durum değerlerini kullanın.',
     xg_stepRext: 'AN2867’nin başlangıç noktası: Rext, CL2’nin reaktansına eşit alınır. Seri direnç yalnızca ölçülen sürme seviyesi kristalin sınırını aştığında gerekir; değeri, koşulu hâlâ sağlayacak biçimde (en çok ESRmax − ESR) seçin ve sürme seviyesini yeniden ölçerek doğrulayın.',
     xg_stepDl: 'AN2867’deki ölçüm yöntemi: kristalden geçen akım, XIN tarafındaki kondansatörün üzerindeki gerilimden hesaplanır. Vpp sinüs kabul edilir.',
     xg_note: 'Hesap, ST AN2867 uygulama notundaki yöntemi izler; başka üreticiler de aynı koşulu kullanır. Kristalin en büyük ESR ve C0 değerlerini, osilatörün en küçük gm değerini kullanın: koşul en kötü durumda sağlanmalıdır. gm,crit, C0 + CL toplamının karesiyle büyür; bu yüzden yük kapasitesi düşük kristaller daha kolay başlar. Sürme seviyesi bir ölçüme dayanan kestirimdir; kesin sonuç için akım probuyla ya da kristal üreticisinin önerdiği yöntemle ölçün. Yük kondansatörlerinin değeri için “Kristal yük kondansatörü” hesaplayıcısını kullanın.',
@@ -165,6 +170,11 @@ const strings = {
     xg_noLimit: 'no limit entered',
     xg_stepCrit: 'AN2867: for the oscillation to start and to be sustained, gm must be at least 5 times the critical value.',
     xg_stepCond: 'The condition is met when the ratio is 1 or more.',
+    xg_orgIdea: 'In a Pierce oscillator the inverter acts as a transconductance gm between the two load capacitors. Seen from the crystal, this network is a capacitance in series with a negative resistance, which feeds energy into the crystal instead of taking it out:',
+    xg_orgCrit: 'The oscillation grows only while this negative resistance outweighs the crystal’s loss, ESR. With two equal capacitors that together present the load CL, and with the shunt capacitance C0, which diverts part of the current from the resonating branch, the limit is:',
+    xg_orgMargin: 'At exactly gm,crit the oscillation would neither grow nor decay. The factor 5 that AN2867 asks for is the reserve for a quick, reliable start over the spread of gm and ESR.',
+    xg_orgCritMax: 'Some datasheets give, instead of gm, the largest critical transconductance with which the oscillator still starts (Gm,crit,max). The comparison is then direct, gm,crit ≤ Gm,crit,max, with no further factor.',
+    xg_orgLimits: 'A small-signal start-up condition: it tells whether the oscillation grows, not how large it gets; the drive level is checked separately. It assumes equal load capacitors and a crystal loaded with its specified CL. Use the worst-case ESR, C0 and gm.',
     xg_stepRext: 'The starting point of AN2867: Rext is taken equal to the reactance of CL2. A series resistor is needed only when the measured drive level exceeds the limit of the crystal; choose a value that still meets the condition (at most ESRmax − ESR) and confirm it by measuring the drive level again.',
     xg_stepDl: 'The measurement method of AN2867: the current through the crystal is calculated from the voltage across the capacitor on the XIN side. Vpp is taken as a sine wave.',
     xg_note: 'The calculation follows the method of the ST application note AN2867; other vendors use the same condition. Use the maximum ESR and C0 of the crystal and the minimum gm of the oscillator: the condition has to hold in the worst case. gm,crit grows with the square of C0 + CL, which is why crystals with a low load capacitance start more easily. The drive level is an estimate based on one measurement; for a firm result measure with a current probe or by the method the crystal manufacturer recommends. For the value of the load capacitors use the “Crystal load capacitor” calculator.',
@@ -460,6 +470,16 @@ export default {
     ])
       + verdict + warns
       + gmSteps(r)
+      // Where the formula comes from: the amplifier with the two load capacitors is a
+      // negative resistance; it must outweigh the ESR, with C0 across the crystal.
+      + origin([
+        'xg_orgIdea',
+        { tex: 'R_{neg} = −\\frac{g_m}{(2π \\cdot F)^{2} \\cdot C_{L1} \\cdot C_{L2}}' },
+        'xg_orgCrit',
+        { tex: '\\frac{g_m}{4 \\cdot (2π \\cdot F)^{2} \\cdot (C_0 + C_L)^{2}} = ESR \\to g_{m,crit} = 4 \\cdot ESR \\cdot (2π \\cdot F)^{2} \\cdot (C_0 + C_L)^{2}' },
+        crit ? 'xg_orgCritMax' : 'xg_orgMargin',
+        'xg_orgLimits',
+      ])
       + block('results', rows([
         ['xg_gmcrit', esc(gmTxt(r.gmCrit)), true],
         [crit ? 'xg_ratio' : 'xg_margin', judged(r), true],

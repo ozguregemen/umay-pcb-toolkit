@@ -1,6 +1,6 @@
 import { dividerAnalyse, dividerDesign, feedbackDivider, dividerTolerance, feedbackTolerance } from '../engine/circuit.js';
 import { TOLERANCE } from '../engine/eseries.js';
-import { heroes, rows, block, steps, messages, invalid } from '../ui/calculator.js';
+import { heroes, rows, block, steps, origin, messages, invalid } from '../ui/calculator.js';
 import { tx } from '../ui/math.js';
 import { fmt, si, siHtml, esc } from '../ui/format.js';
 import { svg, twoTerm, wire, node, ground, terminal, arrow, text, block as icBlock } from '../ui/svg.js';
@@ -71,6 +71,12 @@ const strings = {
     err_dv_voutRange: 'Hedef çıkış 0 ile Vin arasında olmalı.',
     err_dv_noPair: 'Bu aralıkta uygun bir direnç çifti bulunamadı.',
     err_dv_voutBelowVref: 'Çıkış gerilimi Vref’ten büyük olmalı.',
+    dv_orgIdea: 'Çıkıştan akım çekilmiyorsa iki dirençten aynı akım geçer (Kirchhoff’un akım yasası); bu akımı toplam direnç belirler (Ohm yasası). Çıkış, bu akımın R2 üzerinde düşürdüğü gerilimdir.',
+    dv_orgLoad: 'Yük R2’ye paralel bağlanır. Yük tarafından bakıldığında bölücü, yüksüz çıkış gerilimini R1 ∥ R2 direncinin ardından veren bir kaynak gibi davranır (Thévenin eşdeğeri); çıkış, yük akımı ile bu direncin çarpımı kadar düşer.',
+    dv_orgDesign: 'İstenen oran için değerler aynı bağıntıdan ve seçilen toplamdan çıkar: R2 = Rtotal·Vout/Vin, R1 ise geri kalandır. Standart değerler oranı nadiren tam tutturur; oran hatası en küçük olan çift seçilir.',
+    dv_orgLimits: 'DC ve ideal kaynak için geçerlidir: kaynak direnci R1’e eklenir; çıkışın beslediği her şey (girilmemiş bir yük, giriş ve kaçak akımları, ADC örnekleme kondansatörü) sonucu kaydırır. Direnç toleransı çıkışa R1/(R1 + R2) ile çarpılarak yansır: gerilimi çok bölen bir bölücü, iki direncin toleransını neredeyse tümüyle hisseder.',
+    dv_orgFb: 'Regülatörün çevrimi, FB pini Vref’e gelene kadar çıkışı ayarlar. FB pinine akım girmiyorsa R1’den de R2’deki akım, yani Vref/R2 geçer; çıkış, Vref ile bu akımın R1 üzerindeki düşümünün toplamıdır.',
+    dv_orgFbLimits: 'FB pinine akım girmediği ve Vref’in tam olduğu varsayılır: pinin giriş akımı çıkışı, bu akım ile R1’in çarpımı kadar kaydırır; çok büyük dirençlerden bu yüzden kaçınılır. Direnç toleransı çıkışa R1/(R1 + R2) = 1 − Vref/Vout ile çarpılarak yansır.',
   },
   en: {
     dv_modeAnalyse: 'Analyse',
@@ -136,6 +142,12 @@ const strings = {
     err_dv_voutRange: 'Target output must be between 0 and Vin.',
     err_dv_noPair: 'No suitable resistor pair was found in this range.',
     err_dv_voutBelowVref: 'Output voltage must be greater than Vref.',
+    dv_orgIdea: 'With nothing drawn from the tap, both resistors carry the same current (Kirchhoff’s current law), and the total resistance sets it (Ohm’s law). The output is the voltage this current drops across R2.',
+    dv_orgLoad: 'A load lies in parallel with R2. Seen from the load, the divider behaves like a source of the unloaded output voltage behind the resistance R1 ∥ R2 (Thévenin equivalent), so the output falls by the load current times that resistance.',
+    dv_orgDesign: 'For a wanted ratio the values follow from the same relation and the chosen total: R2 = Rtotal·Vout/Vin, and R1 is the rest. Standard values rarely meet the ratio exactly; the pair with the smallest ratio error is kept.',
+    dv_orgLimits: 'Valid for DC and an ideal source: source resistance adds to R1, and everything the output feeds (a load not entered, bias and leakage currents, an ADC sampling capacitor) shifts the result. Resistor tolerance reaches the output scaled by R1/(R1 + R2): a divider that divides strongly feels almost the full tolerance of both parts.',
+    dv_orgFb: 'The regulator’s loop moves the output until the FB pin sits at Vref. If no current flows into FB, R1 carries the same current as R2, namely Vref/R2, and the output is Vref plus the drop of that current across R1.',
+    dv_orgFbLimits: 'Assumes no current into the FB pin and an exact Vref: the pin’s input current shifts the output by that current times R1, which is why very large resistors are avoided. Resistor tolerance reaches the output scaled by R1/(R1 + R2) = 1 − Vref/Vout.',
   },
 };
 
@@ -152,6 +164,8 @@ const ohm = (x) => si(x, 'Ω');
 // Values as they appear inside the calculation steps.
 const qV = (x) => tx(si(x, 'V'));
 const qR = (x) => tx(si(x, 'Ω'));
+// "Where does this formula come from?": the same current through both resistors gives the divider relation.
+const ORG_DIVIDER = 'I = \\frac{V_{in}}{R_1 + R_2} \\to V_{out} = I \\cdot R_2 = V_{in} \\cdot \\frac{R_2}{R_1 + R_2}';
 
 function powerWarning(warnings, vars, ...p) {
   const max = Math.max(...p);
@@ -185,6 +199,8 @@ function renderAnalyse(r, v) {
       { label: 'dv_rth', sym: 'R_{th} = \\frac{R_1 \\cdot R_2}{R_1 + R_2}',
         num: `\\frac{${qR(v.r1)} \\cdot ${qR(v.r2)}}{${qR(v.r1)} + ${qR(v.r2)}}`, res: qR(r.rth) },
     ], { note: 'dv_noteAnalyse', where: [['V_{in}', 'dv_vin', 'vin'], ['R_1', 'dv_r1', 'r1'], ['R_2', 'dv_r2', 'r2'], r.loaded && ['R_L', 'dv_rl', 'rl']], refs: ['Horowitz & Hill, The Art of Electronics, 3rd ed., ch. 1 (dividers, Thévenin equivalent)'] })
+    + origin(['dv_orgIdea', { tex: ORG_DIVIDER }, 'dv_orgLoad',
+      { tex: 'ΔV_{out} = −I_L \\cdot R_{th}, \\quad R_{th} = \\frac{R_1 \\cdot R_2}{R_1 + R_2}' }, 'dv_orgLimits'])
     + block('dv_details', rows([
       ['dv_current', si(r.iDivider, 'A')],
       r.loaded && ['dv_iLoad', si(r.iLoad, 'A')],
@@ -212,6 +228,7 @@ function renderDesign(r, v) {
       { label: 'dv_voutStd', sym: 'V_{out} = V_{in} \\cdot \\frac{R_2}{R_1 + R_2}',
         num: `${qV(v.vin)} \\cdot \\frac{${qR(r.pair.r2)}}{${qR(r.pair.r1)} + ${qR(r.pair.r2)}}`, res: qV(r.voutStd) },
     ], { note: 'dv_noteDesign', refs: ['IEC 60063:2015 (E-series)'] })
+    + origin(['dv_orgIdea', { tex: ORG_DIVIDER }, 'dv_orgDesign', 'dv_orgLimits'])
     + block(t('dv_stdTitle', { series: v.ser }), rows([
       ['dv_sum', ohm(r.pair.sum)],
       ['dv_ratio', `${fmt(r.pair.ratio, 5)} · ${esc(t('dv_target'))} ${fmt(r.ratio, 5)}`],
@@ -243,6 +260,7 @@ function renderFb(r, v) {
         num: `${qV(v.vref)} \\cdot (1 + \\frac{${qR(r.r1)}}{${qR(v.r2)}})`, res: qV(r.vout) },
       { label: 'dv_iFb', sym: 'I_{FB} = \\frac{V_{ref}}{R_2}', num: `\\frac{${qV(v.vref)}}{${qR(v.r2)}}`, res: tx(si(r.iFb, 'A')) },
     ], { note: 'dv_noteFb', refs: ['Adjustable regulator datasheets (FB divider)', 'IEC 60063:2015 (E-series)'] })
+    + origin(['dv_orgFb', { tex: 'V_{out} = V_{ref} + \\frac{V_{ref}}{R_2} \\cdot R_1 = V_{ref} \\cdot (1 + \\frac{R_1}{R_2})' }, 'dv_orgFbLimits'])
     + block('dv_details', rows([
       ['dv_fbExact', ohm(r.r1Exact)],
       ['dv_r2Std', ohm(v.r2)],

@@ -1,7 +1,7 @@
 import { thermalVia, laminarPlateH, K_FR4_THROUGH, K_SOLDER_SAC305 } from '../engine/thermalvia.js';
 import { K_THERMAL } from '../engine/copper.js';
 import { toMm, fromMm, thicknessToMil } from '../engine/units.js';
-import { heroes, rows, block, steps, messages, invalid } from '../ui/calculator.js';
+import { heroes, rows, block, steps, origin, messages, invalid } from '../ui/calculator.js';
 import { tx } from '../ui/math.js';
 import { fmt, fixed, esc, unitLabel } from '../ui/format.js';
 import { t, locale } from '../i18n.js';
@@ -117,6 +117,10 @@ const strings = {
     tv_dgNoScale: 'ölçeksiz',
     tv_dgPad: 'ped',
     tv_dgCu: 'bakır',
+    tv_orgCond: 'Isı kartın içinden iletimle geçer (Fourier yasası): uzunluğu h, kesit alanı A ve ısıl iletkenliği k olan bir yolun ısıl direnci h/(k·A)’dır. Via gövdeleri ile ped altındaki laminat yan yana durur; bu yüzden 1/θ değerleri toplanır.',
+    tv_orgFin: 'Bakır alanı bir soğutma kanadı gibi çalışır: ısı bakırın içinde dışa doğru iletilirken yüzeyin her parçası havaya ısı verir. Bu ikisini r yarıçaplı bir halka üzerinde dengelemek, sıcaklık fazlası ϑ = T − Ta için kanat denklemini verir:',
+    tv_orgEta: 'Çözümleri değiştirilmiş Bessel fonksiyonlarıdır. Ped altındaki bakır tek sıcaklıkta, dış kenar da yalıtılmış alınırsa η elde edilir: bakırın gerçekte attığı ısının, her yeri ped altındaki kadar sıcak olsaydı atacağı ısıya oranı. Pedden birkaç 1/m uzunluğundan daha uzaktaki bakırın katkısı azdır.',
+    tv_orgLimits: 'Bir tahmindir: bütün yüzeyde tek ve sabit bir hc varsayılır (gerçekte yere, sıcaklığa ve hava akışına göre değişir), bakır da pedi ortalayan aynı alanlı bir disk gibi ele alınır. Uzun ve dar bir şekil ya da bakırın kenarına yakın bir ped daha az soğutur.',
   },
   en: {
     tv_secPart: 'Part and limits',
@@ -226,6 +230,10 @@ const strings = {
     tv_dgNoScale: 'not to scale',
     tv_dgPad: 'pad',
     tv_dgCu: 'copper',
+    tv_orgCond: 'Heat crosses the board by conduction (Fourier’s law): a path of length h, cross-section A and conductivity k has the thermal resistance h/(k·A). Via barrels and the laminate under the pad lie side by side, so their 1/θ values add.',
+    tv_orgFin: 'The copper area is a cooling fin: heat is conducted outwards in the copper while its surface passes heat to the air. Balancing the two on a ring of radius r gives the fin equation for the excess temperature ϑ = T − Ta:',
+    tv_orgEta: 'Its solutions are modified Bessel functions. With the copper under the pad at one temperature and an insulated outer edge they give η: the heat really shed, relative to copper that is everywhere as warm as under the pad. Copper more than a few lengths 1/m from the pad adds little.',
+    tv_orgLimits: 'An estimate: one constant hc over the whole surface (in reality it varies with place, temperature and airflow), and the copper as a disc of equal area centred on the pad. A long narrow shape, or a pad near the copper edge, cools less.',
   },
 };
 
@@ -552,6 +560,15 @@ export default {
       ['tv_rInf', kwTxt(f.thetaUnboundedKW)],
     ]));
 
-    return main + check + warn + worked(r, u) + chain + vias + copper;
+    // Where the formulas come from: conduction through the board, then the copper area as an annular fin.
+    const derivation = origin([
+      'tv_orgCond',
+      { tex: `θ = \\frac{h}{k \\cdot A}, \\quad \\frac{1}{θ_{PB}} = \\frac{N}{θ_{via}} + \\frac{1}{${TH_LAM}}` },
+      'tv_orgFin',
+      { tex: '\\frac{d^{2} ϑ}{d r^{2}} + \\frac{1}{r} \\cdot \\frac{d ϑ}{d r} = m^{2} \\cdot ϑ, \\quad m = \\sqrt{\\frac{n \\cdot h_c}{k_{Cu} \\cdot t_{Cu}}}' },
+      'tv_orgEta',
+      'tv_orgLimits',
+    ]);
+    return main + check + warn + worked(r, u) + derivation + chain + vias + copper;
   },
 };

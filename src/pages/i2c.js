@@ -1,6 +1,6 @@
 import { RISE_K, busCapacitance, i2cPullup } from '../engine/i2c.js';
 import { TOLERANCE } from '../engine/eseries.js';
-import { heroes, rows, block, steps, messages, checks } from '../ui/calculator.js';
+import { heroes, rows, block, steps, origin, messages, checks } from '../ui/calculator.js';
 import { tx } from '../ui/math.js';
 import { fmt, si, siHtml, esc } from '../ui/format.js';
 import { svg, twoTerm, wire, node, ground, terminal, text, rect, path, dimH, axes, wave, circle } from '../ui/svg.js';
@@ -77,6 +77,10 @@ const strings = {
     ic_dgBus: 'I²C hattı: VDD’ye bağlı pull-up dirençleri, SCL ve SDA hatları, hattaki cihazlar ve hat başına toplam kapasitans Cb',
     ic_dgRise: 'Hat geriliminin yükselişi: 0,3·VDD’den 0,7·VDD’ye geçiş süresi tr ve izin verilen en büyük değer',
     ic_dgPerLine: 'hat başına',
+    ic_orgIdea: 'Cihazlar bir I²C hattını yalnızca düşük seviyeye çeker; hattı bıraktıklarında hat kapasitansını pull-up direnci doldurur. Yükselen kenar bu yüzden VDD’ye doğru bir RC dolma eğrisidir:',
+    ic_orgRise: 'Şartname yükselme süresini 0,3·VDD ile 0,7·VDD arasında ölçer. Eğri bu iki an için çözülüp fark alınınca ln(0,7/0,3) çarpanı çıkar; izin verilen en uzun yükselme süresi de en büyük direnci belirler.',
+    ic_orgMin: 'En küçük direnç düşük seviyeden gelir: süren cihaz (VDD − VOL)/Rp akımını çekmek zorundadır ve şartname VOL’ü yalnızca IOL akımına kadar güvence altına alır.',
+    ic_orgLimits: 'Hat tek bir toplu kapasitans olarak ele alınır ve Cb bir tahmindir (pinler, yollar ve kablolar değişir); bu yüzden yükselme süresini prototipte ölçün. Sınırlar NXP UM10204’ün sınırlarıdır; uzun kablolarda hat artık tek bir kondansatör gibi davranmaz.',
   },
   en: {
     ic_mode: 'Speed mode',
@@ -148,6 +152,10 @@ const strings = {
     ic_dgBus: 'I²C bus: pull-up resistors to VDD, SCL and SDA lines, the devices on the bus and the total capacitance Cb of each line',
     ic_dgRise: 'Line voltage rising: the time tr from 0.3·VDD to 0.7·VDD and the maximum allowed value',
     ic_dgPerLine: 'per line',
+    ic_orgIdea: 'Devices only ever pull an I²C line low; when they release it, the pull-up resistor charges the bus capacitance. The rising edge is therefore an RC charging curve towards VDD:',
+    ic_orgRise: 'The specification measures the rise time between 0.3·VDD and 0.7·VDD. Solving the curve for these two instants and subtracting gives the factor ln(0.7/0.3); the longest rise time allowed then sets the largest resistor.',
+    ic_orgMin: 'The smallest resistor comes from the low level: the driving device has to sink (VDD − VOL)/Rp, and the specification guarantees VOL only up to the sink current IOL.',
+    ic_orgLimits: 'The bus is treated as one lumped capacitance and Cb is an estimate (pins, traces and cables vary), so measure the rise time on the prototype. The limits are those of NXP UM10204; on long cables the wiring no longer acts as a single capacitor.',
   },
 };
 
@@ -373,6 +381,15 @@ export default {
       + (r.windowOk ? '' : messages('error', ['ic_empty'], errVars))
       + messages('warn', r.warnings, r.vars)
       + worked
+      // Where the formulas come from: the RC charging curve between the two thresholds, then the sink-current limit.
+      + origin([
+        'ic_orgIdea',
+        { tex: 'v(t) = V_{DD} \\cdot (1 − e^{−t/(R_{p} \\cdot C_{b})})' },
+        'ic_orgRise',
+        { tex: `t_{r} = R_{p} \\cdot C_{b} \\cdot ${lnRise} \\approx ${kRise} \\cdot R_{p} \\cdot C_{b} \\to R_{p,max} = \\frac{t_{r,max}}{${kRise} \\cdot C_{b}}` },
+        'ic_orgMin',
+        'ic_orgLimits',
+      ])
       + (rec ? block('ic_withRec', at(rec)) : '')
       + (user ? block('ic_userTitle', checks([
         [user.iSink <= r.iol * (1 + 1e-9), esc(t('ic_chkMin')), `${esc(si(user.iSink, 'A', 3))} / ${esc(si(r.iol, 'A', 3))}`],

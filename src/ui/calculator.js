@@ -674,6 +674,8 @@ function inputsListHtml(inputs) {
  */
 export function staticHtml(html) {
   return String(html ?? '')
+    // A design record shows what was calculated, not the textbook derivation.
+    .replace(/<details class="block origin">[\s\S]*?<\/details>/g, '')
     .replace(/<button\b[^>]*>[\s\S]*?<\/button>/g, '')
     .replace(/<a\b[^>]*\sclass="btn\b[^>]*>[\s\S]*?<\/a>/g, '')
     .replace(/<select\b[^>]*>[\s\S]*?<\/select>/g, '')
@@ -834,6 +836,80 @@ export function steps(items, { note, refs, where } = {}) {
   const open = getPref('stepsOpen') !== false;
   return `<details class="block steps"${open ? ' open' : ''}><summary>${esc(t('steps'))}</summary>
     <ol class="step-list">${list}</ol>${legend}${note ? `<p class="note">${esc(t(note))}</p>` : ''}${src}</details>`;
+}
+
+/** Rough printed length of a formula source: commands, braces and spacing do not count. */
+const eqLength = (src) => src.replace(/\\[a-zA-Z]+|[{}_^\s]/g, '').length;
+
+/** The relations of one link: "a = b = c" → ["a", "= b", "= c"], outside braces and parentheses. */
+function eqRelations(src) {
+  const out = [];
+  let depth = 0;
+  let cur = '';
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (ch === '{' || ch === '(') depth++;
+    else if (ch === '}' || ch === ')') depth = Math.max(0, depth - 1);
+    if (depth === 0 && (ch === '=' || ch === '≈' || src.startsWith('\\approx', i)) && cur.trim()) {
+      out.push(cur.trim());
+      cur = '';
+    }
+    cur += ch;
+  }
+  out.push(cur.trim());
+  return out.filter(Boolean);
+}
+
+/**
+ * The pieces a formula line may wrap at: "\to", "\quad" and ", " outside
+ * braces and parentheses; a long piece also breaks before its "=" signs.
+ */
+function eqLinks(src) {
+  const out = [];
+  let depth = 0;
+  let cur = '';
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (ch === '{' || ch === '(') depth++;
+    else if (ch === '}' || ch === ')') depth = Math.max(0, depth - 1);
+    if (depth === 0 && src.startsWith('\\to ', i)) {
+      out.push(cur.trim());
+      cur = '\\to ';
+      i += 3;
+    } else if (depth === 0 && src.startsWith('\\quad', i)) {
+      out.push(cur.trim());
+      cur = '';
+      i += 4;
+    } else if (depth === 0 && ch === ',' && src[i + 1] === ' ') {
+      out.push(`${cur.trim()},`);
+      cur = '';
+      i += 1;
+    } else {
+      cur += ch;
+    }
+  }
+  out.push(cur.trim());
+  return out.filter(Boolean).flatMap((link) => (eqLength(link) > 24 ? eqRelations(link) : [link]));
+}
+
+/**
+ * "Where does this formula come from?" — a short derivation of the page's main
+ * formula and the limits of its validity, shown closed under the steps.
+ *
+ *   origin(['xx_orgIdea', { tex: 'V = L \\cdot \\frac{ΔI}{Δt}' }, 'xx_orgLimits'], { refs })
+ *
+ * parts: i18n keys (one paragraph each) and { tex } formula lines in the
+ * notation of ui/math.js, in reading order; falsy parts are skipped.
+ */
+export function origin(parts, { refs } = {}) {
+  const body = parts.filter(Boolean).map((p) => (typeof p === 'string'
+    ? `<p>${esc(t(p))}</p>`
+    // A chain "a = b → c = d" or a list "a = b, c = d" becomes one formula per
+    // link, so that it wraps in the narrow result column instead of scrolling.
+    : `<div class="origin-eq">${eqLinks(p.tex).map(tex).join('')}</div>`)).join('');
+  if (!body) return '';
+  const src = refs?.length ? `<p class="refs">${refs.map(esc).join(' · ')}</p>` : '';
+  return `<details class="block origin"><summary>${esc(t('originTitle'))}</summary><div class="origin-body">${body}${src}</div></details>`;
 }
 
 export function invalid(errors) {

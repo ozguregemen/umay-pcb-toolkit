@@ -1,5 +1,5 @@
 import { holdup } from '../engine/holdup.js';
-import { heroes, rows, block, steps, messages, invalid } from '../ui/calculator.js';
+import { heroes, rows, block, steps, origin, messages, invalid } from '../ui/calculator.js';
 import { tx } from '../ui/math.js';
 import { fmt, si, esc } from '../ui/format.js';
 import { t, locale } from '../i18n.js';
@@ -85,6 +85,11 @@ const strings = {
     hu_stepCmin: 'Tolerans ve yaşlanma sonrasında kesin olarak var olan kapasite.',
     hu_note: 'Türetme. Sabit güç: dönüştürücü, kondansatör gerilimi ne olursa olsun Pin = P / η çeker; kondansatörün V1’den V2’ye inerken verdiği enerji Pin·t’ye eşittir: ½·C·(V1² − V2²) = Pin·t. Sabit akım: C·dV/dt = −I olduğundan gerilim doğrusal düşer: C·(V1 − V2) = I·t. ESR girildiğinde V2’nin yerini V2,eff, sabit güçte V1² − V2² teriminin yerini K alır (adımlarda gösterilir). Varsayımlar: verim ve yük hold-up süresince sabittir, kapasite gerilimle değişmez (2. sınıf seramiklerde değişir: çalışma gerilimindeki kapasiteyi kullanın), besleme bu sürede hiç akım vermez. Beslemenin kesildiğini algılayan devrenin gecikmesini ve işin tamamlanması için gereken süreyi t’ye ekleyin.',
     hu_ref: 'Enerjinin korunumu ve kondansatör denklemi i = C·dv/dt (türetme nottadır)',
+    hu_orgPower: 'Kondansatörün arkasındaki dönüştürücü sabit güç çeker; bu yüzden t süresince aldığı enerji, kondansatörün V1’den V2’ye inerken verdiği enerjiye eşit olmalıdır (enerjinin korunumu; kondansatör ½·C·V² kadar enerji tutar). Bu eşitlik aranan büyüklük için çözülür.',
+    hu_orgCurrent: 'Sabit akım kondansatörü doğrusal olarak boşaltır: kondansatör denklemi i = C·dv/dt’ye göre gerilim her saniye I/C kadar düşer, t süresinde de V1’den V2’ye iner.',
+    hu_orgEsrP: 'ESR varken uç gerilimi u, kondansatörün iç gerilimi v’nin i·RESR kadar altındadır; dönüştürücü ise i = Pin/u akımını çeker. Bu ikisi u için çözülür; ardından C·dv/dt = −Pin/u denkleminin V1’den kesilme noktasına kadar integrali alınınca V1² − V2²’nin yerini alan K elde edilir.',
+    hu_orgEsrI: 'ESR varken uçlar, kondansatörün iç geriliminin I·RESR kadar altındadır. Yük bu yüzden kondansatör henüz V2 + I·RESR’deyken durur; kullanılabilir gerilim aralığı o kadar daralır.',
+    hu_orgLimits: 'Yük idealleştirilmiştir (sabit verim ya da gerçekten sabit akım), kapasite de gerilimden bağımsız alınır. 2. sınıf seramikler DC öngerilim altında kapasite kaybeder; elektrolitiklerin soğukta kapasitesi düşer, ESR’si artar. Uzun hold-up sürelerinde kaçak ve sükûnet akımları da hesaba girer.',
 
     hu_dgAria: 'Kondansatör uç geriliminin zamana göre grafiği: besleme kesilince V1’den başlar, hold-up süresi sonunda V2’ye iner',
     hu_dgTitle: 'kondansatör uç gerilimi',
@@ -170,6 +175,11 @@ const strings = {
     hu_stepCmin: 'The capacitance that is certain to be there after tolerance and ageing.',
     hu_note: 'Derivation. Constant power: the converter draws Pin = P / η whatever the capacitor voltage, and the energy the capacitor gives up between V1 and V2 equals Pin·t: ½·C·(V1² − V2²) = Pin·t. Constant current: C·dV/dt = −I, so the voltage falls in a straight line: C·(V1 − V2) = I·t. When an ESR is entered, V2,eff takes the place of V2 and, for constant power, K takes the place of V1² − V2² (shown in the steps). Assumptions: efficiency and load are constant during the hold-up time, the capacitance does not change with voltage (it does for class 2 ceramics: use the capacitance at the working voltage), and the supply delivers no current during that time. Add the delay of the circuit that detects the loss of the supply, and the time the task needs to finish, to t.',
     hu_ref: 'Conservation of energy and the capacitor equation i = C·dv/dt (derivation in the note)',
+    hu_orgPower: 'A converter behind the capacitor draws constant power, so the energy it takes during t must equal the energy the capacitor gives up between V1 and V2 (conservation of energy; a capacitor holds ½·C·V²). The balance is then solved for the value wanted.',
+    hu_orgCurrent: 'A constant current discharges a capacitor along a straight line: by the capacitor law i = C·dv/dt the voltage falls by I/C every second, and from V1 to V2 in the time t.',
+    hu_orgEsrP: 'With ESR the terminal voltage u lies below the internal capacitor voltage v by i·RESR, while the converter draws i = Pin/u. The two are solved for u; integrating C·dv/dt = −Pin/u from V1 down to the cut-off then gives K, which takes the place of V1² − V2².',
+    hu_orgEsrI: 'With ESR the terminals lie I·RESR below the internal capacitor voltage. The load therefore stops while the capacitor is still at V2 + I·RESR, and the usable voltage swing shrinks by that amount.',
+    hu_orgLimits: 'The load is idealised (constant efficiency, or a truly constant current) and the capacitance is taken as independent of voltage. Class 2 ceramics lose capacitance under DC bias; electrolytics lose capacitance and gain ESR in the cold. For long hold-up times leakage and quiescent currents count as well.',
 
     hu_dgAria: 'Plot of the capacitor terminal voltage against time: it starts at V1 when the supply is lost and reaches V2 at the end of the hold-up time',
     hu_dgTitle: 'capacitor terminal voltage',
@@ -342,6 +352,27 @@ function holdupSteps(r) {
   });
 }
 
+/**
+ * Where the formulas come from: the energy balance (constant power) or the
+ * straight discharge line (constant current), solved for what the page
+ * calculates; with ESR, the step that leads to K or to V2,eff.
+ */
+function derivation(r) {
+  const power = r.load === 'power';
+  const cap = r.solve === 'cap';
+  const esr = r.esrOhm > 0;
+  const balance = power
+    ? `${HALF} \\cdot C \\cdot (V_1^{2} − V_2^{2}) = P_{in} \\cdot t \\to ${cap ? 'C = \\frac{2 \\cdot P_{in} \\cdot t}{V_1^{2} − V_2^{2}}' : 't = \\frac{C \\cdot (V_1^{2} − V_2^{2})}{2 \\cdot P_{in}}'}`
+    : `V_1 − V_2 = \\frac{I \\cdot t}{C} \\to ${cap ? 'C = \\frac{I \\cdot t}{V_1 − V_2}' : 't = \\frac{C \\cdot (V_1 − V_2)}{I}'}`;
+  return origin([
+    power ? 'hu_orgPower' : 'hu_orgCurrent',
+    { tex: balance },
+    esr && (power ? 'hu_orgEsrP' : 'hu_orgEsrI'),
+    esr && power && { tex: 'u = v − \\frac{P_{in}}{u} \\cdot R_{ESR} \\to u = \\frac{v + \\sqrt{v^{2} − 4 \\cdot P_{in} \\cdot R_{ESR}}}{2}' },
+    'hu_orgLimits',
+  ]);
+}
+
 // ---------------------------------------------------------------------------
 // Results
 // ---------------------------------------------------------------------------
@@ -379,6 +410,7 @@ function render(r) {
     ];
   return head + warn
     + holdupSteps(r)
+    + derivation(r)
     + block('results', rows([
       ...sizing,
       power && ['hu_pIn', esc(si(r.pInW, 'W'))],

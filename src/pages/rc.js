@@ -1,5 +1,5 @@
 import { rcCircuit, rlCircuit, lcCircuit, reactance } from '../engine/circuit.js';
-import { heroes, rows, block, steps, messages, invalid } from '../ui/calculator.js';
+import { heroes, rows, block, steps, origin, messages, invalid } from '../ui/calculator.js';
 import { tx } from '../ui/math.js';
 import { fmt, si, siHtml, esc } from '../ui/format.js';
 import { svg, twoTerm, wire, node, ground, terminal, arrow, dimH, text, axes, wave, path, circle } from '../ui/svg.js';
@@ -51,6 +51,17 @@ const strings = {
     rc_dgX: 'XL ve XC’nin frekansla değişimi (log–log); girilen frekans ve f0 kesişimi işaretli',
     rc_dgRes: 'Rezonans eğrisi',
     rc_dgIdeal: 'R = 0: ideal devre, Q → ∞',
+    rc_orgRc: 'Kondansatör denklemi i = C·dv/dt ile direnç için Ohm yasası i = (V − v)/R aynı akımı anlatır. İkisi eşitlenince birinci dereceden bir diferansiyel denklem çıkar; basamak girişte çözümü, zaman sabiti τ = R·C olan bir üsteldir. x oranına −τ·ln(1 − x) sürede ulaşılır; %10’dan %90’a geçiş bu yüzden τ·ln 9 sürer.',
+    rc_orgRl: 'Uygulanan gerilim bobin (v = L·di/dt) ile direnç (Ohm yasası) arasında paylaşılır. Bundan birinci dereceden bir diferansiyel denklem çıkar; basamak girişte akım, zaman sabiti τ = L/R olan bir üstelle V/R’ye yaklaşır. x oranına −τ·ln(1 − x) sürede ulaşılır; %10’dan %90’a geçiş bu yüzden τ·ln 9 sürer.',
+    rc_orgFc: 'Kesim frekansında reaktans R’ye eşittir; yanıt o noktada geçirme bandındaki değerinin 1/√2’sine iner (−3 dB).',
+    rc_orgRcLimits: 'İdeal parçalar, dirençsiz bir kaynak ve yüksüz bir çıkış varsayılır: kaynak direnci R’ye eklenir, C’ye paralel bir yük hem son değeri hem τ’yu küçültür. Kondansatör toleransı ve 2. sınıf seramiklerin DC öngerilimle kapasite kaybı τ ve fc’yi doğrudan kaydırır.',
+    rc_orgRlLimits: 'İdeal parçalar ve dirençsiz bir kaynak varsayılır: kaynak direnci ve sargı direnci R’ye eklenir. Nüve doymaya yaklaştıkça endüktans düşer; öz rezonans frekansı yakınında bobin artık endüktans gibi davranmaz.',
+    rc_orgLc: 'L–C çevriminde enerji kondansatör (½·C·v²) ile bobin (½·L·i²) arasında gidip gelir. Rezonans frekansında iki reaktans büyüklükçe eşittir; işaretleri ters olduğundan seri bağlantıda birbirini götürür.',
+    rc_orgLcQ: 'f0’da her iki reaktans Z0 = √(L/C) değerindedir. Q bunu seri dirençle karşılaştırır: depolanan enerjinin bir periyotta kaybedilen enerjiye oranının ölçüsüdür. Seri RLC’nin akımı, f0/Q genişliğindeki bandın kenarlarında 3 dB düşer.',
+    rc_orgLcLimits: 'İdeal L ve C varsayılır; bütün kayıplar tek bir seri R’de toplanır (sargı direnci, ESR, kaynak). Q = 0,5’in altında devre salınım yapmaz. Gerçek parçaların kendi öz rezonansları vardır ve R frekansla büyür (deri etkisi, nüve kaybı); ölçülen Q bu yüzden çoğunlukla daha düşüktür.',
+    rc_orgX: 'Sinüs dalgasında türev almak genliği 2πf ile çarpar ve fazı 90° kaydırır. Bu yüzden kondansatör denklemi i = C·dv/dt, gerilim genliğinin 2πf·C katı kadar bir akım genliği verir; bobin denklemi v = L·di/dt ise akım genliğinin 2πf·L katı kadar bir gerilim. Reaktans bu gerilim/akım oranıdır.',
+    rc_orgXSeries: 'Seri bağlantıda iki gerilim ters fazdadır; reaktanslar bu yüzden birbirinden çıkar ve eşit oldukları f0’da birbirini götürür.',
+    rc_orgXLimits: 'İdeal parçalar, saf sinüs ve kararlı durum için geçerlidir. Gerçek kondansatör öz rezonans frekansının üstünde endüktif (ESL), gerçek bobin kendi öz rezonansının üstünde kapasitif (sargı kapasitesi) davranır; ESR ve sargı direnci, reaktansın göstermediği bir gerçek kısım ekler.',
   },
   en: {
     rc_modeX: 'Reactance',
@@ -95,6 +106,17 @@ const strings = {
     rc_dgX: 'XL and XC versus frequency (log–log) with the entered frequency and the f0 crossing marked',
     rc_dgRes: 'Resonance curve',
     rc_dgIdeal: 'R = 0: ideal circuit, Q → ∞',
+    rc_orgRc: 'The capacitor law i = C·dv/dt and Ohm’s law for the resistor, i = (V − v)/R, describe the same current. Setting them equal gives a first-order differential equation; for a step its solution is an exponential with the time constant τ = R·C. A fraction x is reached after −τ·ln(1 − x), hence τ·ln 9 from 10 % to 90 %.',
+    rc_orgRl: 'The applied voltage divides between the inductor (v = L·di/dt) and the resistor (Ohm’s law). That gives a first-order differential equation; for a step the current approaches V/R exponentially with the time constant τ = L/R. A fraction x is reached after −τ·ln(1 − x), hence τ·ln 9 from 10 % to 90 %.',
+    rc_orgFc: 'At the corner frequency the reactance equals R; the response is then 1/√2 of its pass-band value (−3 dB).',
+    rc_orgRcLimits: 'Ideal parts, a source without resistance and an unloaded output are assumed: source resistance adds to R, and a load across C lowers both the final value and τ. Capacitor tolerance and the DC-bias loss of class 2 ceramics shift τ and fc directly.',
+    rc_orgRlLimits: 'Ideal parts and a source without resistance are assumed: source and winding resistance add to R. The inductance drops as the core approaches saturation, and near its self-resonant frequency the inductor no longer behaves like an inductance.',
+    rc_orgLc: 'In an L–C loop the energy swings between the capacitor (½·C·v²) and the inductor (½·L·i²). At the resonant frequency the two reactances are equal in size and, being opposite in sign, cancel in series.',
+    rc_orgLcQ: 'At f0 each reactance equals Z0 = √(L/C). Q compares it with the series resistance: a measure of the energy stored against the energy lost per cycle. The current of a series RLC is 3 dB down at the edges of a band f0/Q wide.',
+    rc_orgLcLimits: 'Ideal L and C are assumed, with every loss gathered in one series R (winding resistance, ESR, source). Below Q = 0.5 the circuit does not ring. Real parts have self-resonances of their own, and R grows with frequency (skin effect, core loss), so a measured Q is usually lower.',
+    rc_orgX: 'For a sine wave, differentiating multiplies the amplitude by 2πf and shifts the phase by 90°. The capacitor law i = C·dv/dt therefore gives a current amplitude of 2πf·C times the voltage amplitude; the inductor law v = L·di/dt gives a voltage amplitude of 2πf·L times the current. Reactance is this ratio of voltage to current.',
+    rc_orgXSeries: 'In series the two voltages are in opposite phase, so the reactances subtract; where they are equal, at f0, they cancel.',
+    rc_orgXLimits: 'Valid for ideal parts, a pure sine wave and steady state. A real capacitor turns inductive above its self-resonant frequency (ESL), a real inductor capacitive above its own (winding capacitance); ESR and winding resistance add a real part that the reactance does not show.',
   },
 };
 
@@ -119,6 +141,38 @@ function stepRows(r) {
 const riseStep = (r) => ({
   label: 'rc_rise', sym: 't_r = t_{90\\,\\%} − t_{10\\,\\%} = τ \\cdot \\ln 9', num: `${q(r.tau, 's')} \\cdot ${tx(fmt(Math.log(9), 4))}`, res: q(r.rise, 's'),
 });
+
+// "Where does this formula come from?" per mode: the component law that leads
+// to the formula of the steps, then what the ideal model leaves out.
+const ORIGIN = {
+  rc: [
+    'rc_orgRc',
+    { tex: 'R \\cdot C \\cdot \\frac{d v}{d t} = V − v \\to v(t) = V \\cdot (1 − e^{−t/τ})' },
+    'rc_orgFc',
+    { tex: '\\frac{1}{2π \\cdot f_c \\cdot C} = R \\to f_c = \\frac{1}{2π \\cdot R \\cdot C}' },
+    'rc_orgRcLimits',
+  ],
+  rl: [
+    'rc_orgRl',
+    { tex: 'L \\cdot \\frac{d i}{d t} + R \\cdot i = V \\to i(t) = \\frac{V}{R} \\cdot (1 − e^{−t/τ})' },
+    'rc_orgFc',
+    { tex: '2π \\cdot f_c \\cdot L = R \\to f_c = \\frac{R}{2π \\cdot L}' },
+    'rc_orgRlLimits',
+  ],
+  lc: [
+    'rc_orgLc',
+    { tex: '2π \\cdot f_0 \\cdot L = \\frac{1}{2π \\cdot f_0 \\cdot C} \\to f_0 = \\frac{1}{2π \\sqrt{L \\cdot C}}' },
+    'rc_orgLcQ',
+    { tex: 'Q = \\frac{2π \\cdot f_0 \\cdot L}{R} = \\frac{1}{R} \\sqrt{\\frac{L}{C}}, \\quad BW = \\frac{f_0}{Q}' },
+    'rc_orgLcLimits',
+  ],
+  x: [
+    'rc_orgX',
+    { tex: 'v = V \\cdot \\sin(2π f t) \\to i = C \\cdot \\frac{d v}{d t} = 2π f \\cdot C \\cdot V \\cdot \\cos(2π f t)' },
+    'rc_orgXSeries',
+    'rc_orgXLimits',
+  ],
+};
 
 // ---------------------------------------------------------------------------
 // Live diagrams
@@ -388,6 +442,7 @@ export default {
           Number.isFinite(r.q) && { label: 'rc_q', sym: 'Q = \\frac{1}{R} \\sqrt{\\frac{L}{C}} = \\frac{Z_0}{R}', num: `\\frac{${q(r.z0, 'Ω')}}{${q(v.lcR, 'Ω')}}`, res: tx(fmt(r.q, 4)) },
           Number.isFinite(r.q) && { label: 'rc_bw', sym: 'BW = \\frac{f_0}{Q}', num: `\\frac{${q(r.f0, 'Hz')}}{${tx(fmt(r.q, 4))}}`, res: q(r.bw, 'Hz') },
         ], { note: 'rc_noteLc', refs: REFS })
+        + origin(ORIGIN.lc)
         + block('rc_details', rows([
           ['rc_omega', si(r.omega, 'rad/s')],
           ['rc_period', si(r.period, 's')],
@@ -406,6 +461,7 @@ export default {
           Number.isFinite(r.xc) && { label: 'rc_xc', sym: 'X_C = \\frac{1}{2π \\cdot f \\cdot C}', num: `\\frac{1}{2π \\cdot ${q(v.xF, 'Hz')} \\cdot ${q(v.xC, 'F')}}`, res: q(r.xc, 'Ω') },
           Number.isFinite(r.xSeries) && { label: 'rc_xs', sym: 'X = X_L − X_C', num: `${q(r.xl, 'Ω')} − ${q(r.xc, 'Ω')}`, res: q(r.xSeries, 'Ω') },
         ], { note: 'rc_noteX', refs: REFS })
+        + origin(ORIGIN.x)
         + block('rc_details', rows([
           ['rc_omega', si(r.omega, 'rad/s')],
           Number.isFinite(r.xSeries) && ['rc_xs', `${si(r.xSeries, 'Ω')} · ${esc(t(kind))}`],
@@ -427,6 +483,7 @@ export default {
         { label: 'rc_fc', sym: 'f_c = \\frac{1}{2π \\cdot R \\cdot C}', num: `\\frac{1}{2π \\cdot ${q(v.rcR, 'Ω')} \\cdot ${q(v.rcC, 'F')}}`, res: q(r.fc, 'Hz') },
         riseStep(r),
       ], { note: 'rc_noteRc', refs: REFS })
+      + origin(rl ? ORIGIN.rl : ORIGIN.rc)
       + stepRows(r);
   },
 };

@@ -2,7 +2,7 @@ import {
   termination, MODES, LUMPED_DIVISOR, AC_TAU_FACTOR, TPD_MICROSTRIP, TPD_STRIPLINE,
 } from '../engine/termination.js';
 import { toMm, lengthUnits } from '../engine/units.js';
-import { heroes, rows, block, steps, messages, invalid } from '../ui/calculator.js';
+import { heroes, rows, block, steps, origin, messages, invalid } from '../ui/calculator.js';
 import { tx } from '../ui/math.js';
 import { fmt, si, esc } from '../ui/format.js';
 import { t, locale } from '../i18n.js';
@@ -195,6 +195,15 @@ const strings = {
     tn_dgNoScale: 'ölçeksiz',
     tn_dgMsu: 'Msu · kurulum payı',
     tn_dgMh: 'Mh · tutma payı',
+    tn_orgGamma: 'Hatta ileri giden bir dalga V/Z₀ akımını, geri dönen bir dalga −V/Z₀ akımını taşır. Hat bir R direncine ulaştığında gerilim ve akım iki yanda aynı olmak zorundadır; R = Z₀ değilse gelen dalga Vi bunu tek başına sağlayamaz ve yansıyan bir Vr dalgası doğar:',
+    tn_orgSeries: 'Yansıma geri dönene kadar sürücü hattı düz bir Z₀ direnci olarak görür; Rout + Rs ile Z₀ bir gerilim bölücü oluşturur ve eşleme tam ise hatta VDD’nin yarısı girer. Açık uç (ΓL = +1) bunu tam seviyeye katlar; geri dönen dalga da eşlenmiş kaynakta soğurulur.',
+    tn_orgParallel: 'Hattın sonunda Rt = Z₀ varken orada Γ sıfırdır: dalga soğurulur, geriye bir şey dönmez. Geriye kalan DC’dir: Rout ile Rt, sürücü seviyesi ile VTT arasında bir bölücü oluşturur; seviyeler, akım ve güç buradan çıkar.',
+    tn_orgThevenin: 'Thévenin teoremine göre VDD’ye bağlı R₁ ile toprağa bağlı R₂, hat açısından Vth gerilimine bağlı tek bir R₁∥R₂ direncine eşdeğerdir. Aşağıdaki iki koşul iki direnci verir; kenardan sonraki seviyeler paralel sonlandırmadaki bölücünün aynısından çıkar.',
+    tn_orgAc: 'Kondansatörün gerilimi sıçrayamaz; kenar için kısa devredir ve hat Rt = Z₀ ile sonlanır, sonrasında ise DC’yi keser. Güç için: kalıcı durumda kondansatör gerilimi her yarım periyotta ΔVC kadar değişir ve kaynak bu yükü periyotta bir kez VDD geriliminden verir.',
+    tn_orgLimits: 'Tek empedanslı kayıpsız bir hat, sabit dirençli bir sürücü ve akım çekmeyen bir alıcı varsayılır. Gerçek sürücüler doğrusal değildir ve alıcının giriş kapasitesi hızlı kenarın bir bölümünü yansıtır: sonlandırma yansımaları azaltır, yok etmez.',
+    tn_orgTiming: 'İki denklem de tek bir biti yolu boyunca izler. t = 0’da başlatılan veri alıcıda en geç tco,max + tdata sonra geçerli olur ve N·T + Δclk anında gelen yakalama kenarından tsu (ve belirsizlik) kadar önce orada olmalıdır. Arta kalan süre kurulum payıdır:',
+    tn_orgHold: 'Tutma, bitin öbür ucuna bakar: bir periyot sonraki başlatma veriyi en erken tco,min + tdata sonra değiştirebilir ve bu, yakalama kenarından th sonrasına kadar olmamalıdır. Kurulum en yavaş yolu, tutma en hızlı yolu kullanır.',
+    tn_orgTimingLimits: 'Bu, en kötü durum için statik bir toplamdır; girilen veri sayfası sınırları kadar doğrudur. Uçuş süresi burada yalnızca iz gecikmesidir: yansımaların yerleşmesi ve yük kapasitesinin kenarı yavaşlatması tunc ya da tco üzerinden eklenmelidir.',
   },
   en: {
     tn_mode: 'Calculation',
@@ -381,6 +390,15 @@ const strings = {
     tn_dgNoScale: 'not to scale',
     tn_dgMsu: 'Msu · setup margin',
     tn_dgMh: 'Mh · hold margin',
+    tn_orgGamma: 'A wave travelling forward on a line carries the current V/Z₀, one travelling back −V/Z₀. Where the line meets a resistance R, voltage and current must match on both sides; unless R = Z₀ the incident wave Vi cannot do that alone, so a reflected wave Vr appears:',
+    tn_orgSeries: 'Until a reflection returns, the driver sees the line as a resistor Z₀: Rout + Rs and Z₀ form a divider, and when matched half of VDD is launched. The open end (ΓL = +1) doubles it to the full level; the wave travelling back is absorbed in the matched source.',
+    tn_orgParallel: 'With Rt = Z₀ at the end, Γ is zero there: the wave is absorbed and nothing travels back. What remains is DC: Rout and Rt form a divider between the driver level and VTT, and the levels, the current and the power follow from it.',
+    tn_orgThevenin: 'By Thévenin’s theorem, R₁ to VDD and R₂ to ground look to the line like a single resistor R₁∥R₂ tied to the voltage Vth. The two conditions below give the two resistors; after the edge the levels follow from the same divider as with parallel termination.',
+    tn_orgAc: 'A capacitor’s voltage cannot jump, so for the edge it is a short and the line ends in Rt = Z₀; afterwards it blocks DC. For the power: in steady state the capacitor voltage moves by ΔVC each half period, and the source delivers that charge at VDD once per period.',
+    tn_orgLimits: 'Assumes a lossless line of one impedance, a driver that is a fixed resistance and a receiver that draws no current. Real drivers are non-linear and the receiver’s input capacitance reflects part of a fast edge: termination reduces reflections, it does not remove them.',
+    tn_orgTiming: 'Both equations follow one bit along its path. Launched at t = 0, the data is valid at the receiver after tco,max + tdata at the latest, and it must be there tsu (plus the uncertainty) before the capturing edge, which arrives at N·T + Δclk. What is left over is the setup margin:',
+    tn_orgHold: 'Hold looks at the other end of the bit: the next launch, one period later, can change the data after tco,min + tdata at the earliest, and that must not happen until th after the capturing edge. Setup uses the slowest path, hold the fastest.',
+    tn_orgTimingLimits: 'A static worst-case sum: it is as good as the datasheet limits put into it. The flight time here is the trace delay only; the settling of reflections and the slowing of the edge by load capacitance have to be added through tunc or tco.',
   },
 };
 
@@ -797,6 +815,35 @@ function timingSteps(r) {
   });
 }
 
+/**
+ * Where the formulas come from. Termination modes: the reflection at an
+ * impedance step (voltage and current continuous), then what the network of the
+ * mode shown does with it. Timing: the path of one bit from launch to capture.
+ */
+function whence(r) {
+  if (r.mode === 'timing') {
+    return origin([
+      'tn_orgTiming',
+      { tex: 't_{co,max} + t_{data} + t_{su} + t_{unc} + M_{su} = N \\cdot T + Δ_{clk}' },
+      'tn_orgHold',
+      { tex: 'T + t_{co,min} + t_{data} = N \\cdot T + Δ_{clk} + t_h + t_{unc} + M_h' },
+      'tn_orgTimingLimits',
+    ]);
+  }
+  const own = {
+    series: ['tn_orgSeries'],
+    parallel: ['tn_orgParallel'],
+    thevenin: ['tn_orgThevenin', { tex: '\\frac{R_1 \\cdot R_2}{R_1 + R_2} = Z_0, V_{DD} \\cdot \\frac{R_2}{R_1 + R_2} = V_{TT}' }],
+    ac: ['tn_orgAc', { tex: 'ΔV_C = V_{DD} \\cdot \\tanh\\frac{T}{4 \\cdot τ} \\to P = f \\cdot C \\cdot ΔV_C \\cdot V_{DD}' }],
+  }[r.mode] ?? [];
+  return origin([
+    'tn_orgGamma',
+    { tex: 'V_i + V_r = R \\cdot \\frac{V_i − V_r}{Z_0} \\to Γ = \\frac{V_r}{V_i} = \\frac{R − Z_0}{R + Z_0}' },
+    ...own,
+    'tn_orgLimits',
+  ]);
+}
+
 // ---------------------------------------------------------------------------
 // Results
 // ---------------------------------------------------------------------------
@@ -830,7 +877,7 @@ function renderSeries(r) {
     ['tn_vEnd', unitHtml(volt(r.vEnd)), esc(t('tn_ofVdd', { p: pctTxt(r.vEndRatio) }))],
   ])
     + lineVerdict(r.line) + messages('warn', r.warnings)
-    + seriesSteps(r)
+    + seriesSteps(r) + whence(r)
     + block('results', rows([
       ['tn_rs', `${ohmTxt(r.rs)}${r.fits ? ` (${esc(r.series)})` : ''}`, true],
       ['tn_rsExact', r.fits ? ohmTxt(r.rsExact) : esc(t('tn_rsNone'))],
@@ -850,7 +897,7 @@ function renderParallel(r) {
     ['tn_iDrv', unitHtml(sv(r.iDrive, 'A')), limit],
   ])
     + lineVerdict(r.line) + levelWarnings(r)
-    + parallelSteps(r)
+    + parallelSteps(r) + whence(r)
     + block('results', rows([
       ['tn_rt', `${ohmTxt(r.rt)} (${esc(r.series)})`, true],
       ['tn_gammaL', nv(r.gammaL, 3)],
@@ -871,7 +918,7 @@ function renderThevenin(r) {
     ['tn_r2', unitHtml(ohmTxt(r.r2)), `${exact(r.r2Exact)} · ${esc(r.series)}`],
   ])
     + lineVerdict(r.line) + levelWarnings(r)
-    + theveninSteps(r)
+    + theveninSteps(r) + whence(r)
     + block('results', rows([
       ['tn_rth', ohmTxt(r.rth)],
       ['tn_vth', volt(r.vth)],
@@ -896,7 +943,7 @@ function renderAc(r) {
   ])
     + lineVerdict(r.line)
     + messages('warn', r.warnings, { tn_cSmall: { c: sv(r.cF, 'F', 3), cmin: sv(r.cMinF, 'F', 3) } })
-    + acSteps(r)
+    + acSteps(r) + whence(r)
     + block('results', rows([
       ['tn_rt', `${ohmTxt(r.rt)} (${esc(r.series)})`, true],
       ['tn_gammaL', nv(r.gammaL, 3)],
@@ -931,7 +978,7 @@ function renderTiming(r) {
     ['tn_hold', unitHtml(h), `Δclk = ${nsv(r.dclkS, 4)}`],
   ])
     + verdict
-    + timingSteps(r)
+    + timingSteps(r) + whence(r)
     + block('tn_blkTiming', rows([
       ['tn_setup', su, true],
       ['tn_hold', h, true],

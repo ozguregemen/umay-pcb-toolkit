@@ -1,6 +1,6 @@
 import { calculateImpedance, solveWidth, impedanceTolerance, isDiff, isStripType } from '../engine/impedance.js';
 import { toMm, fromMm, thicknessToMil, MM_PER_MIL } from '../engine/units.js';
-import { hero, rows, block, steps, messages, invalid, checks } from '../ui/calculator.js';
+import { hero, rows, block, steps, origin, messages, invalid, checks } from '../ui/calculator.js';
 import { tx } from '../ui/math.js';
 import { fmt, fixed, esc } from '../ui/format.js';
 import { t } from '../i18n.js';
@@ -118,6 +118,16 @@ const strings = {
     warn_noTanD: 'tan δ girilmedi; dielektrik kaybı sıfır kabul edildi.',
     warn_skinThick: 'Deri kalınlığı bakır kalınlığından büyük; bu frekansta iletken kaybı yaklaşımı iyimserdir.',
     im_ifLink: 'USB, PCIe, DDR, Ethernet… için hedef empedans ve eşleme kuralları: Arayüz tasarım kuralları',
+    im_orgIdea: 'Kayıpsız bir hattı birim uzunluktaki endüktansı L ve kapasitesi C belirler: oranları empedansı, çarpımları gecikmeyi verir. Dielektrik yalnızca C’yi değiştirir; bu yüzden her şey iki kapasiteye dayanır: dielektrikle ve onun yerinde hava varken.',
+    im_orgMs: 'Microstrip’te alan kısmen kartta, kısmen havada dolaşır; bu yüzden tam bir kapalı çözüm yoktur. Hammerstad ve Jensen, Z₀₁’i (hattın havadaki empedansı) ve εe’yi hassas alan çözümlerine uydurmuştur: ince iz için w/h 0,01–100 aralığında yaklaşık %0,2.',
+    im_orgEmb: 'Hesap Hammerstad–Jensen microstrip uydurmasından başlar. Üstteki dielektrik alanın daha büyük bölümünü dielektriğin içine çeker ve εeff’i microstrip değerinden εr’ye doğru yükseltir; c/h’ye bağlı üstel terim IPC-2141’in deneysel biçimidir. Bu bir alan çözümü değil, ara değer kestirimidir; c ≈ 2·h’nin ötesinde hat asimetrik stripline gibi davranır.',
+    im_orgSl: 'Stripline tek bir dielektriğin içindedir; εeff tam olarak εr’dir ve yalnızca geometrinin çözülmesi gerekir. Wheeler’ın kapalı formülü (1978), iki düzlem arasındaki şeridin alan çözümünü yaklaşık %0,5 içinde izler; kalınlık etkin genişlik W′ içine katılmıştır. Çok geniş izlerde (w > 10·(b − t)) doğruluğu düşer.',
+    im_orgAsym: 'Asimetrik stripline tek bir dielektriğin içindedir; εeff = εr’dir ve Z₀, C ile ters orantılıdır. İzin her yüzü, o düzlem mesafesine sahip simetrik bir stripline’ın yarısı sayılır (Wheeler formülü) ve iki yarının kapasitesi toplanır. Yüzde birkaç doğrulukta bir yaklaşımdır.',
+    im_orgCpwg: 'Konformal dönüşüm, eş düzlemli kesiti paralel levhalı bir kondansatöre çevirir; levha oranı K(k)/K(k′) olur (K: birinci tür tam eliptik integral). Terimlerden biri üstteki hava yarısı, öteki düzleme kadar olan kart içindir. Sıfır bakır kalınlığı ve düzleme bağlı, geniş yan topraklar varsayılır.',
+    im_orgCoax: 'Koaksiyel hatta ikisi de iki silindir arasındaki alandan tam olarak bulunur: C Gauss yasasından, L Ampère yasasından; katsayı η₀/2π ≈ 60 Ω’dur. Dielektriğin ortalama çevresi dalga boyuna yaklaşana kadar geçerlidir; ondan sonra ikinci bir mod da yayılabilir.',
+    im_orgTwo: 'Paralel iki yuvarlak telin de tam çözümü vardır; ters hiperbolik kosinüs oradan gelir, katsayı η₀/π ≈ 120 Ω’dur. Her yanda tek bir dielektrik bulunduğu ve yakında başka iletken olmadığı varsayılır: ince yalıtımlı bükümlü çiftte etkin εr, yalıtım malzemesininkinden düşüktür.',
+    im_orgDiff: 'Çift için: izler zıt fazda sürüldüğünde aralarındaki orta çizgi toprak gibi davranır; bu kapasiteyi artırır ve her izin empedansını düşürür. Zdiff bu değerin iki katıdır. Üstel terim deneysel bir uydurmadır (National AN-905): s/h = 0,2–3 (stripline’da s/b = 0,2–1,5) aralığında yaklaşık ±%10.',
+    im_orgLimits: 'Hesap yarı statiktir: kesit dalga boyuna göre küçük kaldıkça ve hat kesintisiz bir referans düzlemi üzerindeyken geçerlidir. Aşındırma profili, cam dokuma ve (yalın microstrip’te) lehim maskesi modelde yoktur; son sözü üreticinin alan çözücüsü ve test kuponu söyler.',
   },
   en: {
     im_modeAnalyze: 'Geometry → impedance',
@@ -230,6 +240,16 @@ const strings = {
     warn_noTanD: 'No tan δ given; dielectric loss assumed zero.',
     warn_skinThick: 'Skin depth exceeds the copper thickness; the conductor-loss estimate is optimistic at this frequency.',
     im_ifLink: 'Target impedance and matching rules for USB, PCIe, DDR, Ethernet…: Interface design rules',
+    im_orgIdea: 'A lossless line is described by its inductance L and capacitance C per unit length: their ratio sets the impedance, their product the delay. The dielectric changes only C, so everything rests on two capacitances: with the dielectric and with air in its place.',
+    im_orgMs: 'A microstrip’s field runs partly in the board and partly in air, so no exact closed form exists. Hammerstad and Jensen fitted Z₀₁ (the line in air) and εe to accurate field solutions: about 0.2 % for w/h from 0.01 to 100 and a thin trace.',
+    im_orgEmb: 'The calculation starts from the Hammerstad–Jensen microstrip fit. A dielectric cover pulls more of the field into the dielectric and raises εeff from the microstrip value towards εr; the exponential in c/h is IPC-2141’s empirical form. This is an interpolation, not a field solution; beyond c ≈ 2·h the line behaves like an offset stripline.',
+    im_orgSl: 'A stripline lies in one dielectric, so εeff is exactly εr and only the geometry needs solving. Wheeler’s closed form (1978) follows the field solution of a strip between two planes to about 0.5 %, with the thickness folded into an effective width W′. It loses accuracy for very wide traces (w > 10·(b − t)).',
+    im_orgAsym: 'An offset stripline lies in one dielectric, so εeff = εr and Z₀ is inversely proportional to C. Each face of the trace is counted as half of a symmetric stripline with that plane distance (Wheeler’s formula), and the two halves’ capacitances add. An approximation, good to a few percent.',
+    im_orgCpwg: 'Conformal mapping turns the coplanar cross-section into a parallel-plate capacitor whose plate ratio is K(k)/K(k′), K being the complete elliptic integral of the first kind. One term is the air half above, the other the board down to the plane. Zero copper thickness and wide side grounds tied to the plane are assumed.',
+    im_orgCoax: 'For a coaxial line both follow exactly from the field between two cylinders: C from Gauss’s law, L from Ampère’s law; η₀/2π ≈ 60 Ω is the constant. It holds until the mean circumference of the dielectric approaches a wavelength, beyond which a second mode can travel.',
+    im_orgTwo: 'Two parallel round wires also have an exact solution, which is where the inverse hyperbolic cosine comes from; η₀/π ≈ 120 Ω is the constant. It assumes one uniform dielectric all around and no other conductor nearby: in a twisted pair with thin insulation the effective εr is lower than that of the insulation.',
+    im_orgDiff: 'For the pair: driven in opposite phase, the midline between the traces acts as a ground, which adds capacitance and lowers each trace’s impedance; Zdiff is twice that value. The exponential is an empirical fit (National AN-905), about ±10 % for s/h = 0.2–3 (stripline: s/b = 0.2–1.5).',
+    im_orgLimits: 'Quasi-static: valid while the cross-section is small against the wavelength, over an unbroken reference plane. The etch profile, the glass weave and (on a plain microstrip) solder mask are not modelled; the fabricator’s field solver and test coupon have the last word.',
   },
 };
 
@@ -353,6 +373,34 @@ function worked(r, v) {
   return steps(list, { note: 'im_note', refs: REFS });
 }
 
+/**
+ * Where the formula comes from: Z0 and the delay from L and C per unit length
+ * (the root all structures share), then how the capacitance is found for the
+ * structure shown and how far that holds.
+ */
+function whence(r) {
+  const st = r.structure;
+  const own = {
+    microstrip: ['im_orgMs'],
+    diffMicrostrip: ['im_orgMs'],
+    embedded: ['im_orgEmb'],
+    stripline: ['im_orgSl'],
+    diffStripline: ['im_orgSl'],
+    asymStripline: ['im_orgAsym', { tex: 'C = \\frac{C_1}{2} + \\frac{C_2}{2} \\to Z_0 = \\frac{2 Z_1 Z_2}{Z_1 + Z_2}' }],
+    cpwg: ['im_orgCpwg', { tex: 'C = 2 ε_0 \\cdot (\\frac{K(k)}{K(k′)} + ε_r \\cdot \\frac{K(k_1)}{K(k_1′)})' }],
+    coax: ['im_orgCoax', { tex: 'C = \\frac{2π ε_0 ε_r}{\\ln(D / d)}, L = \\frac{μ_0}{2π} \\cdot \\ln\\frac{D}{d}' }],
+    twowire: ['im_orgTwo', { tex: 'C = \\frac{π ε_0 ε_r}{\\cosh^{−1}(s / d)}, L = \\frac{μ_0}{π} \\cdot \\cosh^{−1}\\frac{s}{d}' }],
+  }[st] ?? [];
+  return origin([
+    'im_orgIdea',
+    { tex: 'Z_0 = \\sqrt{\\frac{L}{C}}, t_{pd} = \\sqrt{L \\cdot C}' },
+    { tex: 'ε_{eff} = \\frac{C}{C_{air}} \\to Z_0 = \\frac{Z_{air}}{\\sqrt{ε_{eff}}}, t_{pd} = \\frac{\\sqrt{ε_{eff}}}{c}' },
+    ...own,
+    isDiff(st) && 'im_orgDiff',
+    st !== 'coax' && st !== 'twowire' && 'im_orgLimits',
+  ]);
+}
+
 const TOL_NAME = { w: 'im_tw', h: 'im_th', h2: 'im_th2', er: 'im_te', t: 'im_tt' };
 
 /** Tolerance analysis: contribution of each parameter, worst case and RSS, checked against the target window. */
@@ -361,14 +409,15 @@ function tolBlock(r, v) {
   if (!a || !a.items.length) return '';
   const signed = (x) => `${x > 0.05 ? '+' : x < -0.05 ? '−' : '±'}${fixed(Math.abs(x), 1)} %`;
   const ohm = (x) => `${fixed(x, 1)} Ω`;
-  const table = `<table class="grid tol-table"><thead><tr>
+  // The table is wider than a phone screen: it scrolls inside its own box.
+  const table = `<div class="tol-scroll"><table class="grid tol-table"><thead><tr>
       <th scope="col">${esc(t('im_tolParam'))}</th><th scope="col">${esc(t('im_tolEffect'))}</th><th scope="col" colspan="2">${esc(t('im_tolShare'))}</th>
     </tr></thead><tbody>${a.items.map((x) => `<tr>
       <th scope="row">${esc(t(TOL_NAME[x.key]))} <small>±${fmt(x.tolPct, 3)} %</small></th>
       <td>${signed(x.minusPct)} / ${signed(x.plusPct)}</td>
       <td class="tol-bar"><span style="width:${(x.share * 100).toFixed(1)}%"></span></td>
       <td>${fixed(x.share * 100, 0)} %</td>
-    </tr>`).join('')}</tbody></table>`;
+    </tr>`).join('')}</tbody></table></div>`;
   const rssLo = a.nominal * (1 - a.rssPct / 100);
   const rssHi = a.nominal * (1 + a.rssPct / 100);
   const summary = rows([
@@ -600,7 +649,7 @@ export default {
         r.loss.kRough > 1 && ['im_kRough', `×${fixed(r.loss.kRough, 3)}`],
       ]));
     }
-    return main + chk + messages('warn', r.warnings) + worked(r, v) + block('results', details) + tolBlock(r, v) + loss
+    return main + chk + messages('warn', r.warnings) + worked(r, v) + whence(r) + block('results', details) + tolBlock(r, v) + loss
       + `<p class="note"><a href="#/interfaces">${esc(t('im_ifLink'))}</a></p>`;
   },
 };

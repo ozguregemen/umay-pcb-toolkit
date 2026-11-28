@@ -1,6 +1,6 @@
 import { K0, betaR, shR, shT, shFit, betaBetween, bestSeries, dividerOut, ntcPoint, maxDissipation } from '../engine/ntc.js';
 import { nearestStandard } from '../engine/eseries.js';
-import { heroes, rows, block, steps, messages, invalid } from '../ui/calculator.js';
+import { heroes, rows, block, steps, origin, messages, invalid } from '../ui/calculator.js';
 import { tx } from '../ui/math.js';
 import { fmt, si, siHtml, esc } from '../ui/format.js';
 import { svg, twoTerm, wire, node, ground, terminal, text, path, axes, wave, circle, block as icBlock } from '../ui/svg.js';
@@ -92,6 +92,12 @@ const strings = {
     nt_dgDiv: 'NTC bölücü: Vref beslemesi, NTC ve seri direnç Rs, çıkışı ölçen ADC (referansı aynı Vref)',
     nt_dgCurve: 'Çıkış geriliminin sıcaklıkla değişimi; kesik çizgi uç noktalar arasındaki doğru (doğrusallık karşılaştırması)',
     nt_dgRatio: 'oransal: ADC referansı = Vref',
+    nt_orgBeta: 'NTC’nin oksit seramiğinde iletim ısıyla etkinleşir: direnç bir Arrhenius yasasına, yani T kelvin cinsinden olmak üzere 1/T’nin üsteline uyar. B, aktivasyon enerjisinin Boltzmann sabitine oranıdır; referans sıcaklıktaki değere bölmek bilinmeyen R∞ çarpanını ortadan kaldırır.',
+    nt_orgSh: '1/T için çözülünce Beta modeli ln R’ye göre bir doğrudur (β, o modelin B değeri). Gerçek termistör bu doğrudan sapar; Steinhart ve Hart (1968), ln R’nin küpüyle orantılı tek bir ek terimin eğriyi yakından izlediğini buldu. Bu bir fizik yasası değil, ölçümlere uydurulmuş ampirik bir bağıntıdır.',
+    nt_orgFit: 'Ölçülmüş üç nokta A, B ve C için üç doğrusal denklem verir; eğri bu noktalardan tam olarak geçer.',
+    nt_orgDivider: 'Bölücü R’yi gerilime çevirir. Aralığın iki ucu arasındaki çıkış salınımı, Rs iki uç direncin geometrik ortalaması olduğunda en büyüktür: salınımın Rs’ye göre türevi orada sıfırdır.',
+    nt_orgBetaLimits: 'B gerçekte sabit değildir: veri sayfaları onu bir sıcaklık çifti için verir (ör. B25/85) ve model yalnızca bu iki noktada tam doğrudur. Geniş aralıkta hata birkaç °C’ye çıkabilir. Öz ısınma (ΔT = P/δ) ile R25 ve B toleransları buna eklenir.',
+    nt_orgShLimits: 'Katsayıların uydurulduğu sıcaklık aralığında güvenilirdir, dışında değil; katsayılar tek bir termistör tipine aittir (R ohm, T kelvin). Öz ısınma (ΔT = P/δ) ve parça toleransı buna eklenir.',
   },
   en: {
     nt_model: 'Model',
@@ -178,6 +184,12 @@ const strings = {
     nt_dgDiv: 'NTC divider: Vref supply, NTC and series resistor Rs, and the ADC that reads the output (with the same Vref as reference)',
     nt_dgCurve: 'Output voltage versus temperature; the dashed line joins the end points (linearity comparison)',
     nt_dgRatio: 'ratiometric: ADC reference = Vref',
+    nt_orgBeta: 'Conduction in the oxide ceramic of an NTC is thermally activated: the resistance follows an Arrhenius law, an exponential in 1/T with T in kelvin. B is the activation energy divided by the Boltzmann constant; dividing by the value at the reference temperature removes the unknown factor R∞.',
+    nt_orgSh: 'Solved for 1/T, the Beta model is a straight line in ln R (β is the B value of that model). A real thermistor bends away from this line; Steinhart and Hart (1968) found that a single further term, cubic in ln R, follows the curve closely. It is an empirical relation fitted to measurements, not a law of physics.',
+    nt_orgFit: 'Three measured points give three linear equations for A, B and C; the curve passes exactly through these points.',
+    nt_orgDivider: 'The divider turns R into a voltage. Its output swing between the two ends of the range is largest when Rs is the geometric mean of the two end resistances: there the derivative of the swing with respect to Rs is zero.',
+    nt_orgBetaLimits: 'B is not truly constant: datasheets quote it for a pair of temperatures (such as B25/85), and the model is exact only at those two points. Over a wide range the error can reach a few °C. Self-heating (ΔT = P/δ) and the tolerances of R25 and B come on top.',
+    nt_orgShLimits: 'Reliable inside the temperature range the coefficients were fitted to, not beyond it; the coefficients belong to one thermistor type (R in ohms, T in kelvin). Self-heating (ΔT = P/δ) and the part tolerance come on top.',
   },
 };
 
@@ -346,6 +358,24 @@ function worked(r, v) {
   });
 }
 
+/**
+ * Where the model comes from (Arrhenius law for Beta; the empirical cubic
+ * term for Steinhart–Hart) and why the best Rs is the geometric mean.
+ */
+function derivation(v) {
+  const beta = v.model === 'beta';
+  return origin([
+    beta ? 'nt_orgBeta' : 'nt_orgSh',
+    { tex: beta
+      ? 'R(T) = R_{∞} \\cdot \\exp(\\frac{B}{T}) \\to \\frac{R(T)}{R_{25}} = \\exp(B \\cdot (\\frac{1}{T} − \\frac{1}{T_{25}}))'
+      : '\\frac{1}{T} = \\frac{1}{T_{25}} + \\frac{1}{β} \\cdot \\ln\\frac{R}{R_{25}} \\to \\frac{1}{T} = A + B \\cdot \\ln R + C \\cdot {(\\ln R)}^{3}' },
+    v.model === 'fit' && 'nt_orgFit',
+    'nt_orgDivider',
+    { tex: '\\frac{d}{d R_{s}}(V_{out}(T_{max}) − V_{out}(T_{min})) = 0 \\to R_{s} = \\sqrt{R(T_{min}) \\cdot R(T_{max})}' },
+    beta ? 'nt_orgBetaLimits' : 'nt_orgShLimits',
+  ]);
+}
+
 // ---------------------------------------------------------------------------
 
 export default {
@@ -471,13 +501,15 @@ export default {
     const pt = r.pt;
     const mvPerC = `${fmt(Math.abs(pt.slope) * 1e3, 3)} mV/°C`;
     const coeff = (x) => (getLang() === 'tr' ? x.toExponential(6).replace('.', ',') : x.toExponential(6));
+    const stepsHtml = worked(r, v);
     return heroes([
       [t('nt_rAt', { t: degC(v.tx) }), siHtml(pt.r, 'Ω')],
       ['nt_voutAt', siHtml(pt.vout, 'V'), esc(t('nt_codeSub', { c: pt.code }))],
       ['nt_res', `${esc(fmt(pt.degPerLsb, 3))} <span class="u">°C/LSB</span>`, esc(t('nt_resSub', { s: mvPerC }))],
     ])
       + messages('warn', r.warnings, r.vars)
-      + worked(r, v)
+      + stepsHtml
+      + (stepsHtml ? derivation(v) : '') // the derivation belongs to the steps
       + block('nt_divider', rows([
         ['nt_rsOpt', si(r.rsOpt, 'Ω')],
         [t('nt_rsStd', { s: v.ser }), si(r.rsStd, 'Ω'), false, true],

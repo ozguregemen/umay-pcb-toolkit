@@ -1,6 +1,6 @@
 import { ledResistor } from '../engine/circuit.js';
 import { TOLERANCE } from '../engine/eseries.js';
-import { heroes, rows, block, steps, messages } from '../ui/calculator.js';
+import { heroes, rows, block, steps, origin, messages } from '../ui/calculator.js';
 import { tx } from '../ui/math.js';
 import { fmt, si, siHtml, esc } from '../ui/format.js';
 import { svg, twoTerm, wire, node, ground, arrow, dimH, text } from '../ui/svg.js';
@@ -44,6 +44,9 @@ const strings = {
     err_led_headroom: 'Besleme gerilimi LED’lerin toplam ileri geriliminden (N·Vf = {v}) büyük olmalı.',
     led_dg: 'LED devresi: Vs beslemesi, seri direnç ve seri bağlı LED’ler; gerilim düşümleri ve akım',
     led_dgNoHeadroom: 'Vs ≤ N·Vf: direnç için gerilim kalmıyor',
+    led_orgIdea: 'Çevre boyunca gerilimlerin toplamı beslemeye eşittir (Kirchhoff’un gerilim yasası): LED’lerin almadığı gerilim dirence kalır; Ohm yasası bu gerilimi ve istenen akımı R’ye çevirir.',
+    led_orgVf: 'Vf sabit değildir: akımla biraz artar, LED ısındıkça kelvin başına birkaç milivolt düşer ve parçadan parçaya değişir. Bu değişimleri direnç karşılar; ne kadar iyi karşıladığı, üzerinde kalan gerilime bağlıdır:',
+    led_orgLimits: 'Sonuç, girilen Vf kadar doğrudur: değeri veri sayfasından, istenen akımdaki haliyle alın. Dirençte az gerilim kalıyorsa Vf’deki ya da beslemedeki küçük bir değişim akımı çok değiştirir (sayfa 1 V’un altında uyarır). Tek dirence paralel bağlanan LED’ler akımı eşit paylaşmaz; bu durum kapsanmaz.',
   },
   en: {
     led_vs: 'Supply voltage Vs',
@@ -82,6 +85,9 @@ const strings = {
     err_led_headroom: 'The supply voltage must exceed the total LED forward voltage (N·Vf = {v}).',
     led_dg: 'LED circuit: supply Vs, series resistor and LEDs in series with their voltage drops and the current',
     led_dgNoHeadroom: 'Vs ≤ N·Vf: no voltage is left for the resistor',
+    led_orgIdea: 'Around the loop the voltages add up to the supply (Kirchhoff’s voltage law): what the LEDs do not take is left across the resistor, and Ohm’s law turns that voltage and the wanted current into R.',
+    led_orgVf: 'Vf is not a constant: it rises slightly with current, falls by a few millivolts per kelvin as the LED warms up and differs from part to part. The resistor absorbs these changes; how well depends on the voltage left across it:',
+    led_orgLimits: 'The result is only as good as the Vf entered: take it from the datasheet at the wanted current. With little voltage across the resistor, a small change of Vf or of the supply changes the current a lot (the page warns below 1 V). LEDs in parallel on one resistor do not share the current evenly and are not covered.',
   },
 };
 
@@ -206,6 +212,14 @@ export default {
         { label: 'led_iRec', sym: `I = \\frac{V_s − ${symN}V_f}{R_{std}}`, num: `\\frac{${qV(v.vs)} − ${numN}${qV(v.vf)}}{${tx(si(r.rRec, 'Ω'))}}`, res: tx(si(r.iRec, 'A')) },
         { label: 'led_pR', sym: `P_R = (V_s − ${symN}V_f) \\cdot I`, num: `${qV(r.drop)} \\cdot ${tx(si(r.iRec, 'A'))}`, res: tx(si(r.pR, 'W')) },
       ], { note: 'led_note', where: [['V_s', 'led_vs', 'vs'], ['V_f', 'led_vf', 'vf'], ['I_f', 'led_if', 'if'], v.n > 1 && ['N', 'led_n', 'n']], refs: ['Ohm’s law', 'IEC 60063:2015 (E-series)'] })
+      // Where the formula comes from: the loop equation, then how a change of Vf reaches the current.
+      + origin([
+        'led_orgIdea',
+        { tex: `V_s = I_f \\cdot R + ${symN}V_f \\to R = \\frac{V_s − ${symN}V_f}{I_f}` },
+        'led_orgVf',
+        { tex: `\\frac{ΔI}{I} = −\\frac{${symN}ΔV_f}{V_s − ${symN}V_f}` },
+        'led_orgLimits',
+      ])
       + block('led_resistorTitle', rows([
         ['led_rExact', si(r.rExact, 'Ω')],
         ['led_rNearest', si(r.rNearest, 'Ω')],

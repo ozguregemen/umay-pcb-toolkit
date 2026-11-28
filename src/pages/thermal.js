@@ -1,5 +1,5 @@
 import { ldoPower, junction } from '../engine/power.js';
-import { heroes, rows, block, steps, checks, invalid } from '../ui/calculator.js';
+import { heroes, rows, block, steps, origin, checks, invalid } from '../ui/calculator.js';
 import { tx } from '../ui/math.js';
 import { fmt, fixed, si, esc } from '../ui/format.js';
 import { t } from '../i18n.js';
@@ -48,6 +48,11 @@ const strings = {
     th_dgA: 'ortam',
     th_dgFlow: 'ısı akışı',
     th_dgAnalogy: 'Elektrik benzetmesi: °C ↔ V · W ↔ A · °C/W ↔ Ω',
+    th_orgIdea: 'Isı iletimi Ohm yasasıyla aynı biçimdedir: gerilim bir dirençten akım geçirdiği gibi, sıcaklık farkı da bir ısıl dirençten ısı akışı geçirir. Yol boyunca aynı güç bütün ısıl dirençlerden geçer; bu yüzden seri bağlı dirençler gibi toplanırlar.',
+    th_orgLdo: 'Lineer regülatör yük akımını girişten çıkışa aktarır ve aradaki gerilim farkını ısıya çevirir; sükûnet akımı ise girişten toprağa akar.',
+    th_orgJa: 'θJA yalnızca parçanın özelliği değildir: veri sayfasındaki değer, durgun havada standart bir JEDEC test kartı üzerinde ölçülür. Kendi kartınızda bakır alanı, komşu ısı kaynakları ve hava akışı bu değeri değiştirir.',
+    th_orgChain: 'Zincir, ısının tamamının kılıftan soğutucuya geçtiğini varsayar; bacaklardan karta giden ısı hesaba katılmaz, sonuç bu yönden güvenli tarafta kalır. θCS arayüz malzemesine ve sıkma basıncına, θSA hava akışına ve soğutucunun konumuna bağlıdır.',
+    th_orgLimits: 'Kararlı durum ve tek ısı kaynağı için geçerlidir. Kısa darbelerde kalıbın ve kılıfın ısıl kapasitesi bağlantıyı bu değerden daha soğuk tutar (veri sayfasındaki geçici ısıl empedans eğrisi). Taşınım ve ışınım doğrusal olmadığından θ güçle bir miktar değişir.',
   },
   en: {
     th_psrc: 'Power dissipation',
@@ -91,6 +96,11 @@ const strings = {
     th_dgA: 'ambient',
     th_dgFlow: 'heat flow',
     th_dgAnalogy: 'Electrical analogy: °C ↔ V · W ↔ A · °C/W ↔ Ω',
+    th_orgIdea: 'Heat conduction has the form of Ohm’s law: a temperature difference drives heat through a thermal resistance as a voltage drives current through a resistor. The same power crosses every thermal resistance along the path, so they add like resistors in series.',
+    th_orgLdo: 'A linear regulator carries the load current from input to output and turns the voltage difference into heat; the quiescent current flows from the input to ground.',
+    th_orgJa: 'θJA is not a property of the part alone: the datasheet value is measured on a standard JEDEC test board in still air. On your board, copper area, neighbouring heat sources and airflow change it.',
+    th_orgChain: 'The chain assumes that all heat leaves through the case into the heatsink; heat that escapes through the leads into the board is ignored, which keeps the result on the safe side. θCS depends on the interface material and the mounting pressure, θSA on airflow and the position of the heatsink.',
+    th_orgLimits: 'Valid in steady state and for one heat source. In short pulses the thermal capacitance of die and package keeps the junction cooler than this (transient thermal impedance curve in the datasheet). Convection and radiation are not linear, so θ varies somewhat with power.',
   },
 };
 
@@ -226,6 +236,14 @@ export default {
           num: `\\frac{${C(v.tj)} − ${C(v.ta)}}{${W(r.powerW)}} − ${K(v.jc)} − ${K(cs)}`, res: K(r.requiredThetaSA) },
       ], { note: 'th_note', where: [['T_a', 'th_Ta', 'ta'], ['T_{j,max}', 'th_TjMax', 'tj'], r.eff === null && ['P', 'th_P', 'P'],
         !r.chain && ['θ_{JA}', 'th_thetaJA', 'ja'], r.chain && ['θ_{JC}', 'th_thetaJC', 'jc'], r.chain && ['θ_{CS}', 'th_thetaCS', 'cs'], r.chain && ['θ_{SA}', 'th_thetaSA', 'sa']], refs: ['JEDEC JESD51', 'TI SPRA953 “Semiconductor and IC package thermal metrics”'] })
+      // Where the formula comes from: the Ohm's-law analogy, then what the path entered leaves out.
+      + origin([
+        'th_orgIdea',
+        { tex: r.chain ? 'ΔT = P \\cdot θ \\to T_j − T_a = P \\cdot (θ_{JC} + θ_{CS} + θ_{SA})' : 'ΔT = P \\cdot θ \\to T_j − T_a = P \\cdot θ_{JA}' },
+        r.eff !== null && 'th_orgLdo',
+        r.chain ? 'th_orgChain' : 'th_orgJa',
+        'th_orgLimits',
+      ])
       + block('results', rows([
         ['th_thetaTotal', `${fmt(r.thetaTotal, 4)} °C/W`],
         ['th_margin', `${fixed(r.margin, 1)} °C`],

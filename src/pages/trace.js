@@ -1,6 +1,6 @@
 import { calculateTraceWidth } from '../engine/trace-width.js';
 import { thicknessToMil, currentToA, riseToC, tempToC, toMm, MM_PER_MIL } from '../engine/units.js';
-import { hero, rows, block, steps, messages, invalid } from '../ui/calculator.js';
+import { hero, rows, block, steps, origin, messages, invalid } from '../ui/calculator.js';
 import { tx } from '../ui/math.js';
 import { fmt, fixed, si, esc } from '../ui/format.js';
 import { t } from '../i18n.js';
@@ -94,6 +94,11 @@ const strings = {
     tw_dgInt: 'iç katman',
     tw_dgEtch: 'aşındırma',
     tw_dgPlate: 'kaplama',
+    tw_orgIdea: 'İki standart da türetme değil, ölçülen sıcaklık artışına uydurulmuş eğrilerdir. Arkalarında bir ısı dengesi vardır: kararlı durumda izde üretilen ısı, izin karta ve havaya aktardığı ısıya eşittir (θ: ortama ısıl direnç).',
+    tw_orgExp: 'θ sabit olsaydı akım √(A·ΔT) ile artardı. Oysa geniş iz kartın daha büyük bir bölümünü ısıtır; soğutma genişlikle aynı oranda artsaydı akım A ile artardı. Ölçümler ikisinin arasında kalır: kesirli üsler buradan gelir.',
+    tw_org2221: 'IPC-2221, 1956 tarihli NBS ölçümlerine dayanan grafiklere tek bir üs yasası uydurur (A mil², ΔT °C); k dış katmanda 0,048’dir, iç katmanda yarıya indirilir. Kapsam: 35 A’e kadar, ΔT 10–100 °C, 0,5–3 oz, 400 mil’e kadar genişlik.',
+    tw_org2152: 'IPC-2152 (2009) daha yeni bir ölçüm programıdır. Temel grafiği A₀ kesitini 3 oz bakır, 1,78 mm kart, durgun hava ve düzlemsiz durum için verir; düzeltme grafikleri bunu uyarlar. Adımlardaki A₀ formülü bu grafiğe uydurulmuştur; I’nın üssünün ΔT’ye bağlı olması bundandır. Kapsam: ΔT 2–100 °C, yaklaşık 26 A’e kadar, 0,5–3 oz.',
+    tw_orgLimits: 'Kararlı durum ve durgun havada tek başına bir iz için geçerlidir. Kısa darbelerde kullanılmaz (eritme akımı hesabına bakın); yoğun bir kartta ısıl benzetimin yerini tutmaz.',
   },
   en: {
     tw_modeWidth: 'Width',
@@ -180,6 +185,11 @@ const strings = {
     tw_dgInt: 'internal layer',
     tw_dgEtch: 'etch',
     tw_dgPlate: 'plating',
+    tw_orgIdea: 'Both standards are fits to measured temperature rise, not derivations. Behind them is a heat balance: in steady state the heat generated in the trace equals the heat it passes to the board and the air (θ: thermal resistance to ambient).',
+    tw_orgExp: 'With a fixed θ, current would grow as √(A·ΔT). But a wider trace heats more of the board; if cooling grew in step with the width, current would grow as A. Measurements lie in between: hence the fractional exponents.',
+    tw_org2221: 'IPC-2221 fits one power law (A in mil², ΔT in °C) to charts based on 1956 NBS measurements; k is 0.048 on external layers and halved for internal ones. Range: up to 35 A, ΔT 10–100 °C, 0.5–3 oz, width up to 400 mil.',
+    tw_org2152: 'IPC-2152 (2009) is a newer test programme. Its baseline chart gives the cross-section A₀ for 3 oz copper on a 1.78 mm board in still air without a plane; modifier charts adapt it. The A₀ formula in the steps is a fit of that chart, which is why its exponent of I depends on ΔT. Range: ΔT 2–100 °C, up to about 26 A, 0.5–3 oz.',
+    tw_orgLimits: 'Valid for steady state and one isolated trace in still air. Not for short pulses (see the fusing-current calculator), and no substitute for a thermal simulation of a dense board.',
   },
 };
 
@@ -259,6 +269,22 @@ function worked(r, external) {
     margin,
   ];
   return steps(list, { note: 'tw_note2152', where, refs: ['IPC-2152 (2009)', 'M. Jouppi, “The Value of IPC-2152”', 'J. Olson / L. Rozenblat, smps.us PCB trace calculator'] });
+}
+
+/**
+ * Where the formula comes from: the heat balance both standards are fitted
+ * around, then the origin and ranges of the standard shown.
+ */
+function whence(r) {
+  const two = r.standard === 'ipc2152';
+  return origin([
+    'tw_orgIdea',
+    { tex: 'I^{2} \\cdot \\frac{ρ}{A} = \\frac{ΔT}{θ} \\to I = \\sqrt{\\frac{A \\cdot ΔT}{ρ \\cdot θ}}' },
+    'tw_orgExp',
+    { tex: two ? 'A = A_0 \\cdot M_{Cu} \\cdot M_{board} \\cdot M_{plane}' : `I = k \\cdot ΔT^{${fmt(0.44)}} \\cdot A^{${fmt(0.725)}}` },
+    two ? 'tw_org2152' : 'tw_org2221',
+    'tw_orgLimits',
+  ]);
 }
 
 /** Spread label baselines at least `gap` apart (order kept) inside [lo, hi]; sets `ty`. */
@@ -526,6 +552,6 @@ export default {
 
     // Fab check: the (final) width against the fabricator's minimum for this copper weight (foil, without plating).
     const fab = fabCheck({ traceMm: r.widthMil * MM_PER_MIL, oz: thicknessToMil(v.t, u.t) / 1.378, inner: v.std === 'ipc2221' && v.layer === 'int' });
-    return main + messages('warn', r.warnings) + worked(r, v.layer === 'ext') + details + mods + compare + dc + fab;
+    return main + messages('warn', r.warnings) + worked(r, v.layer === 'ext') + whence(r) + details + mods + compare + dc + fab;
   },
 };

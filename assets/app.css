@@ -657,6 +657,7 @@ math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Noto 
 @media (max-width: 640px) { .step-eq { font-size: 15.5px; } }
 
 /* Tolerance analysis (impedance) */
+.tol-scroll { overflow-x: auto; }
 .tol-table { width: 100%; margin-bottom: 10px; }
 .tol-table th small { color: var(--muted); font-weight: 500; }
 .tol-table td { white-space: nowrap; }
@@ -676,6 +677,28 @@ math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Noto 
 .next-card b { font-size: 13.5px; font-weight: 600; }
 .next-card small { font-size: 12.5px; color: var(--faint); }
 @media print { .next-steps { display: none; } }
+
+/* "Where does this formula come from?": a short derivation under the steps */
+.origin { border-top: 1px solid var(--border); padding-top: 12px; }
+.origin > summary {
+  cursor: pointer; list-style: none; display: flex; gap: 6px; align-items: center;
+  font-size: 13px; font-weight: 700; letter-spacing: .01em; color: var(--muted);
+}
+.origin > summary::-webkit-details-marker { display: none; }
+.origin > summary::before {
+  content: ""; flex: none; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg); transition: transform .15s;
+}
+.origin[open] > summary::before { transform: rotate(45deg); }
+.origin[open] > summary { margin-bottom: 8px; }
+.origin-body p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.55; }
+.origin-body .refs { margin-top: 10px; }
+.origin-eq {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+  margin: 4px 0 10px; padding: 8px 10px; background: var(--surface-2); border-radius: 8px; overflow-x: auto;
+}
+.origin-eq math { font-size: .95em; }
+@media print { .origin:not([open]) { display: none; } }
 
 /* Parameter plots: one output against one input (ui/sweep.js) */
 .plot { border-top: 1px solid var(--border); padding-top: 12px; }

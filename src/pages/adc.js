@@ -1,5 +1,5 @@
 import { adcBasics, enobFromSinad, averaging, adcCode } from '../engine/adc.js';
-import { heroes, rows, block, steps, messages, invalid } from '../ui/calculator.js';
+import { heroes, rows, block, steps, origin, messages, invalid } from '../ui/calculator.js';
 import { tx } from '../ui/math.js';
 import { fmt, si, siHtml, esc } from '../ui/format.js';
 import { svg, text, path, axes, wave, circle, dimH, dimV } from '../ui/svg.js';
@@ -78,6 +78,10 @@ const strings = {
     ad_dgIll: '{n} bitlik gösterim · {b} bit = {c} kod',
     ad_dgErr: 'hata',
     ad_dgCode: 'kod',
+    ad_orgIdea: 'N bitlik bir dönüştürücü tam ölçek aralığını 1 LSB’lik 2^N eşit adıma böler. İdeal dönüştürücü en yakın kodu seçer; geriye kalan hata ±½ LSB içinde her değeri eşit olasılıkla alır. Böyle düzgün dağılmış bir hatanın karesinin ortalaması, en büyük değerinin karesinin üçte biridir:',
+    ad_orgSnr: 'Tam ölçekli bir sinüsün genliği 2^N·LSB/2, etkin (RMS) değeri 2^N·LSB/(2·√2)’dir. Bu değer nicemleme gürültüsüne bölününce 2^N·√1,5 çıkar; desibel olarak:',
+    ad_orgAvg: 'M örneğin ortalaması sinyali korur, ilintisiz gürültüyü √M kat azaltır: SNR 10·log10(M) dB artar; bu, M’nin her iki katına çıkışında yarım bit demektir. Bunun için örnekten örneğe değişen yaklaşık 1 LSB’lik bir gürültü gerekir; ortalama almak ofseti de INL’yi de gidermez.',
+    ad_orgLimits: 'Bu, tam ölçekli bir sinüsle sürülen ideal dönüştürücünün en iyi durumudur; nicemleme hatasının düzgün dağıldığı ve sinyalle ilintisiz olduğu varsayılır (sabit bir DC giriş bu koşulu sağlamaz). Gerçek dönüştürücüler gürültü ve bozulma ekler: bunları veri sayfasındaki SINAD ve ondan türetilen ENOB anlatır.',
   },
   en: {
     ad_convTitle: 'Converter',
@@ -151,6 +155,10 @@ const strings = {
     ad_dgIll: '{n}-bit illustration · {b} bit = {c} codes',
     ad_dgErr: 'error',
     ad_dgCode: 'code',
+    ad_orgIdea: 'An N-bit converter divides its full-scale range into 2^N equal steps of 1 LSB. An ideal converter picks the nearest code, so the error that remains lies anywhere within ±½ LSB with equal probability. The mean square of such a uniformly distributed error is a third of its largest value squared:',
+    ad_orgSnr: 'A full-scale sine wave has the amplitude 2^N·LSB/2 and therefore the RMS value 2^N·LSB/(2·√2). Divided by the quantisation noise this is 2^N·√1.5; in decibels:',
+    ad_orgAvg: 'Averaging M samples keeps the signal and reduces uncorrelated noise by √M: the SNR gains 10·log10(M) dB, which is half a bit for every doubling of M. This needs about 1 LSB of noise that differs from sample to sample, and averaging removes neither offset nor INL.',
+    ad_orgLimits: 'This is the best case of an ideal converter driven by a full-scale sine wave; the quantisation error is assumed to be spread evenly and unrelated to the signal (a steady DC input does not fulfil that). Real converters add noise and distortion: the datasheet SINAD, and the ENOB derived from it, describe them.',
   },
 };
 
@@ -387,6 +395,17 @@ export default {
     ])
       + messages('warn', r.warnings, r.vars)
       + worked
+      // Where the formulas come from: a uniform error within ±½ LSB, compared with a full-scale sine.
+      // No user text in here (the free-text unit is not used).
+      + origin([
+        'ad_orgIdea',
+        { tex: 'e_{q}^{2} = \\frac{1}{3} \\cdot {(\\frac{LSB}{2})}^{2} = \\frac{LSB^{2}}{12} \\to e_{q} = \\frac{LSB}{\\sqrt{12}}' },
+        'ad_orgSnr',
+        { tex: `SNR = 20 \\cdot \\log_{10}(2^{N} \\cdot \\sqrt{${fmt(1.5)}}) = ${fmt(6.02)} \\cdot N + ${fmt(1.76)} \\,\\text{dB}` },
+        r.avg && 'ad_orgAvg',
+        r.avg && { tex: 'ΔN = \\frac{10 \\cdot \\log_{10} M}{20 \\cdot \\log_{10} 2} = \\frac{1}{2} \\cdot \\log_{2} M' },
+        'ad_orgLimits',
+      ])
       + block('ad_convTitle', rows([
         ['ad_fsr', si(r.fsr, 'V')],
         ['ad_codes', intFmt(r.codes)],

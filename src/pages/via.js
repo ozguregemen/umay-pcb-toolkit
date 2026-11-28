@@ -1,6 +1,6 @@
 import { calculateVia } from '../engine/via.js';
 import { toMm, fromMm, currentToA, riseToC, tempToC } from '../engine/units.js';
-import { heroes, rows, block, steps, messages, invalid } from '../ui/calculator.js';
+import { heroes, rows, block, steps, origin, messages, invalid } from '../ui/calculator.js';
 import { tx } from '../ui/math.js';
 import { fmt, fixed, si, siHtml } from '../ui/format.js';
 import { t, locale } from '../i18n.js';
@@ -60,6 +60,10 @@ const strings = {
     vi_dgStub: 'saplama',
     vi_dgCap: 'kapasite',
     vi_dgLoad: 'yük',
+    vi_orgR: 'Direnç, L uzunluğu boyunca A kesitinden iletimdir; burada A kaplama halkasıdır: kaplamanın ortasındaki çevre çarpı kaplama kalınlığı t. Isıl direnç de aynı yasaya uyar.',
+    vi_orgL: 'Endüktans formülü, düz ve yuvarlak bir iletkenin kısmi öz endüktansı biçimindedir; inç başına 5,08 nH, μ₀/2π = 200 nH/m değeridir. Burada kullanılan H. Johnson biçiminde parantezde +1, tek başına duran tel için klasik sonuçta −1 vardır: tipik vialarda yaklaşık iki kat fark eder ve sayının ne kadar kaba olduğunu gösterir.',
+    vi_orgC: 'Kapasite hesabında pad (D₁) ile çevresindeki düzlem boşluğu (D₂), kart kalınlığı T boyunca eş eksenli bir kondansatör sayılır ve ln(D₂/D₁) yerine (D₂ − D₁)/D₁ konur; inç başına 1,41 pF, 2π·ε₀ değeridir.',
+    vi_orgLimits: 'R bir DC değeridir. L ve C yüzde onlar mertebesinde doğrudur: gerçek endüktans dönüş akımının nereden aktığına, kapasite gövdenin kaç düzlemden geçtiğine bağlıdır. Akım kapasitesi IPC-2221 iz eğrisinden ödünç alınmıştır; bir via ölçümü değildir.',
   },
   en: {
     vi_drill: 'Finished hole diameter (d)',
@@ -112,6 +116,10 @@ const strings = {
     vi_dgStub: 'stub',
     vi_dgCap: 'capacity',
     vi_dgLoad: 'load',
+    vi_orgR: 'Resistance is conduction along the length L through the cross-section A; here A is the plated ring: its circumference at mid-plating times the plating thickness t. Thermal resistance follows the same law.',
+    vi_orgL: 'The inductance has the form of the partial self-inductance of a straight round conductor; μ₀/2π = 200 nH/m is the 5.08 nH per inch. H. Johnson’s version used here has +1 in the bracket, the classical result for an isolated wire −1: a factor of about two for typical vias, which shows how rough the number is.',
+    vi_orgC: 'The capacitance treats the pad (D₁) inside the plane clearance (D₂) as a coaxial capacitor over the board thickness T, with ln(D₂/D₁) replaced by (D₂ − D₁)/D₁; 2π·ε₀ is the 1.41 pF per inch.',
+    vi_orgLimits: 'R is a DC value. L and C are good to tens of percent: the real inductance depends on where the return current flows, the capacitance on how many planes the barrel passes. The current capacity borrows the IPC-2221 trace curve; it is not a via measurement.',
   },
 };
 
@@ -390,6 +398,17 @@ export default {
         num: `\\frac{${tx(`${fmt(299.792458, 4)} mm/ns`)}}{4 \\cdot ${q(r.stub.lengthMm, 'mm')} \\cdot \\sqrt{${fmt(v.er, 3)}}}`, res: tx(si(r.stub.quarterWaveHz, 'Hz')) },
     ], { note: 'vi_note', where: [['L', 'vi_len', 'L'], ['ΔT', 'vi_rise', 'dT'], multi && ['n', 'vi_count', 'n'], ['h', 'vi_len', 'L'], ['d', 'vi_drill', 'd'],
       r.parasitics && ['D_1', 'vi_pad', 'pad'], r.parasitics && ['D_2', 'vi_antipad', 'ap']], refs: ['IPC-2221B', 'IPC-6012', 'H. Johnson & M. Graham, High-Speed Digital Design §7'] });
-    return main + messages('warn', r.warnings) + worked + block('results', dc) + hf + fab;
+    // Where the formulas come from: conduction through the plated ring, the
+    // straight-wire inductance behind Johnson's 5.08 nH/in, the coaxial capacitor behind 1.41 pF/in.
+    const whence = origin([
+      'vi_orgR',
+      { tex: 'R = \\frac{ρ \\cdot L}{A}, A = π \\cdot (r_{o}^{2} − r_{i}^{2}) = π \\cdot (d + t) \\cdot t' },
+      'vi_orgL',
+      { tex: 'L_{via} = \\frac{μ_0}{2π} \\cdot h \\cdot (\\ln\\frac{4 h}{d} + 1)' },
+      r.parasitics && 'vi_orgC',
+      r.parasitics && { tex: 'C = \\frac{2π \\cdot ε_0 \\cdot ε_r \\cdot T}{\\ln\\frac{D_2}{D_1}} \\approx \\frac{2π \\cdot ε_0 \\cdot ε_r \\cdot T \\cdot D_1}{D_2 − D_1}' },
+      'vi_orgLimits',
+    ]);
+    return main + messages('warn', r.warnings) + worked + whence + block('results', dc) + hf + fab;
   },
 };

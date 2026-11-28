@@ -223,6 +223,8 @@ const tr = {
   lesson_thermal_desc: 'Bağlantı sıcaklığı, θJA, bakır alanı ve termal vialar.',
   lesson_dfm: 'Üretime hazırlık',
   lesson_dfm_desc: 'Üretici kabiliyetleri, IPC-6012 kabulü, üretim dosyaları ve kontrol listesi.',
+  'lesson_layout-gallery': 'Doğru ve yanlış: yerleşim galerisi',
+  'lesson_layout-gallery_desc': 'Sık yapılan yerleşim ve yönlendirme hataları, doğrusuyla yan yana.',
   lesson_glossary: 'Terimler sözlüğü',
   lesson_glossary_desc: 'oz, ΔT, εr, Z₀, ESL, annular ring… sık geçen terimlerin kısa açıklamaları.',
 
@@ -312,6 +314,7 @@ const tr = {
   moreInfo: 'Açıklama',
   inputsInvalid: 'Hesaplamak için işaretli alanları düzeltin.',
   nextSteps: 'Sonraki adım',
+  originTitle: 'Bu formül nereden geliyor?',
   next_trace_fusing: 'Bu iz kısa devre akımına ne kadar dayanır?',
   next_trace_via: 'Aynı akım katman değiştirirken kaç via ister?',
   next_trace_dcdrop: 'Yolun tamamında gerilim düşümü ve kayıp',
@@ -597,6 +600,8 @@ const en = {
   lesson_thermal_desc: 'Junction temperature, θJA, copper area and thermal vias.',
   lesson_dfm: 'Getting ready for manufacturing',
   lesson_dfm_desc: 'Fabricator capabilities, IPC-6012 acceptance, fabrication files and a checklist.',
+  'lesson_layout-gallery': 'Right and wrong: a layout gallery',
+  'lesson_layout-gallery_desc': 'Common placement and routing mistakes, side by side with the fix.',
   lesson_glossary: 'Glossary',
   lesson_glossary_desc: 'oz, ΔT, εr, Z₀, ESL, annular ring… short explanations of common terms.',
 
@@ -684,6 +689,7 @@ const en = {
   moreInfo: 'Explanation',
   inputsInvalid: 'Fix the highlighted fields to calculate.',
   nextSteps: 'Next step',
+  originTitle: 'Where does this formula come from?',
   next_trace_fusing: 'How much short-circuit current does this trace survive?',
   next_trace_via: 'How many vias does the same current need at a layer change?',
   next_trace_dcdrop: 'Voltage drop and loss along the whole path',

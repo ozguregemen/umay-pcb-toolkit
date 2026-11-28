@@ -1,5 +1,5 @@
 import { targetImpedance, sweepBank, bulkCapacitance, planeCapacitance, srf, bankZ, capZ } from '../engine/power.js';
-import { heroes, rows, block, steps, checks } from '../ui/calculator.js';
+import { heroes, rows, block, steps, origin, checks } from '../ui/calculator.js';
 import { tx } from '../ui/math.js';
 import { fmt, si, siHtml, esc } from '../ui/format.js';
 import { logLogChart } from '../ui/chart.js';
@@ -46,6 +46,9 @@ const strings = {
     pd_zAt: '{f} frekansında grup {n} empedansı',
     pd_scanNote: 'Banka empedansı f_reg ile f_max arasında logaritmik aralıklı 201 frekansta hesaplanır; adımlar |Z| değerinin en yüksek çıktığı frekansı gösterir.',
     pd_note: 'Frekans alanı PDN yöntemi: regülatör bant genişliğinden PDN üst frekansına kadar |Z| hedef empedansın altında kalmalıdır. Her kondansatör seri R-L-C olarak modellenir; düzlem kapasitesi idealdir. Paralel farklı değerler arasında anti-rezonans tepeleri oluşur; değerleri yaymak ve ESL’i düşürmek (kısa, çoklu via) tepeleri bastırır.',
+    pd_orgIdea: 'Hedef empedans, Ohm yasasının besleme ağına uygulanmasıdır: yük akımı ΔI kadar sıçrayabiliyor ve gerilim en çok ΔV kadar oynayabiliyorsa, ağın empedansı bu sıçramanın içerdiği hiçbir frekansta ΔV/ΔI’yi aşmamalıdır.',
+    pd_orgCap: 'Her kondansatör seri bir R-L-C’dir: öz rezonans frekansı f0’ın altında kapasite baskındır ve |Z| frekansla düşer, üstünde endüktans baskındır ve |Z| yükselir; f0’da geriye yalnızca ESR kalır. Paralel bağlı n eş kondansatör |Z|’yi n’ye böler. Bulk değeri, reaktansı f_reg’de ZT’ye eşit olan kapasitedir.',
+    pd_orgLimits: 'Toplu parametreli bir modeldir: düzlemlerin ve entegreye giden yolun endüktansı yalnızca ESL’e kattığınız kadarıyla hesaptadır, düzlem de ideal bir kondansatör sayılır. Paralel bağlı farklı değerler arasında anti-rezonans tepeleri oluşur (birinin endüktansı ötekinin kapasitesiyle); grafik bunları gösterir. Seramik kapasitesi ayrıca DC öngerilimle düşer.',
   },
   en: {
     pd_target: 'Target impedance',
@@ -87,6 +90,9 @@ const strings = {
     pd_zAt: 'Group {n} impedance at {f}',
     pd_scanNote: 'The bank impedance is evaluated at 201 logarithmically spaced frequencies from f_reg to f_max; the steps show the frequency where |Z| is highest.',
     pd_note: 'Frequency-domain PDN method: |Z| must stay below the target impedance from the regulator bandwidth up to the PDN upper frequency. Each capacitor is a series R-L-C; the plane capacitance is ideal. Anti-resonance peaks form between different parallel values; spreading values and lowering ESL (short, multiple vias) suppresses them.',
+    pd_orgIdea: 'The target impedance is Ohm’s law applied to the supply network: if the load current can step by ΔI and the voltage may move by ΔV at most, the network must not present more than ΔV/ΔI at any frequency the step contains.',
+    pd_orgCap: 'Each capacitor is a series R-L-C: below its self-resonance f0 the capacitance dominates and |Z| falls with frequency, above it the inductance dominates and |Z| rises; at f0 only ESR remains. n equal capacitors in parallel divide |Z| by n. The bulk value is the capacitance whose reactance equals ZT at f_reg.',
+    pd_orgLimits: 'A lumped model: the inductance of the planes and of the path to the IC counts only as far as you include it in ESL, and the plane is an ideal capacitor. Different values in parallel form anti-resonance peaks (the inductance of one against the capacitance of the next); the plot shows them. Ceramic capacitance also falls with DC bias.',
   },
 };
 
@@ -219,6 +225,14 @@ export default {
     const legend = `<div class="legend"><span><i></i>${esc(t('pd_legendZ'))}</span><span><i class="t"></i>${esc(t('pd_legendT'))}</span></div>`;
     return main
       + worked(r, v)
+      // Where the formulas come from: Ohm's law on the allowed ripple, then one capacitor as a series R-L-C.
+      + origin([
+        'pd_orgIdea',
+        { tex: 'ΔV = ΔI \\cdot Z \\to Z_T = \\frac{ΔV}{ΔI}' },
+        'pd_orgCap',
+        { tex: '|Z| = \\sqrt{ESR^{2} + {(2π f \\cdot ESL − \\frac{1}{2π f \\cdot C})}^{2}}, \\quad f_0 = \\frac{1}{2π \\sqrt{ESL \\cdot C}}' },
+        'pd_orgLimits',
+      ])
       + block('pd_chart', chart + legend)
       + block('pd_checks', checks([
         [r.zmax <= r.zTarget, esc(t('pd_okBand')), `${esc(t('pd_zmax'))}: ${esc(si(r.zmax, 'Ω'))} @ ${esc(si(r.fAtMax, 'Hz'))}`],

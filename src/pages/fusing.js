@@ -1,6 +1,6 @@
 import { calculateFusing, onderdonkCurrent } from '../engine/fusing.js';
 import { toMm, thicknessToMil, MM_PER_MIL, tempToC, currentToA } from '../engine/units.js';
-import { heroes, rows, block, steps, messages, invalid } from '../ui/calculator.js';
+import { heroes, rows, block, steps, origin, messages, invalid } from '../ui/calculator.js';
 import { tx } from '../ui/math.js';
 import { fmt, si, siHtml } from '../ui/format.js';
 import { t } from '../i18n.js';
@@ -41,6 +41,10 @@ const strings = {
     fu_dgMelt: 'bakır erir',
     fu_dgTime: 'süre',
     fu_dgPreece: 'Preece (sürekli)',
+    fu_orgIdea: 'Onderdonk, arızanın bakırdan ısı kaçamayacak kadar kısa sürdüğünü varsayar: harcanan gücün tamamı iletkenin kendisini ısıtır (c: bakırın birim hacim başına ısı sığası).',
+    fu_orgLog: 'Bakırın özdirenci 234 + T ile orantılı büyür (T, °C); bu yüzden ısınma giderek hızlanır. Ortam sıcaklığından erime noktasına kadar integral alınınca logaritma çıkar; 33 sayısı bakırın ısı sığasını, özdirencini ve birimleri (dairesel mil, 10 tabanlı logaritma) içinde toplar.',
+    fu_orgPreece: 'Preece öteki uçtur, serbest havada kararlı durum: birim uzunluktaki ısınma I²/d² ile, yüzeyden soğuma d ile orantılıdır. İkisi eşitlenince 1,5 üssü çıkar; katsayı ölçülmüştür.',
+    fu_orgLimits: 'Onderdonk, ısı kaybı ihmal edilebildiği sürece (yaklaşık 10 s’ye kadar) geçerlidir ve erime noktasına ulaşma süresini verir. Preece serbest havadaki yuvarlak teli varsayar; kart üzerindeki iz daha iyi soğur. İkisi de kartın ne zaman hasar göreceğini söylemez.',
   },
   en: {
     fu_kind: 'Conductor',
@@ -75,6 +79,10 @@ const strings = {
     fu_dgMelt: 'copper melts',
     fu_dgTime: 'time',
     fu_dgPreece: 'Preece (steady)',
+    fu_orgIdea: 'Onderdonk assumes a fault so short that no heat leaves the copper: all the dissipated power warms the conductor itself (c: heat capacity of copper per unit volume).',
+    fu_orgLog: 'Copper’s resistivity grows in proportion to 234 + T (T in °C), so the heating accelerates. Integrating from ambient to the melting point gives the logarithm; the 33 collects copper’s heat capacity, its resistivity and the units (circular mils, base-10 logarithm).',
+    fu_orgPreece: 'Preece is the opposite limit, steady state in free air: heating per unit length goes as I²/d², cooling from the surface as d. Setting them equal gives the exponent 1.5; the constant was measured.',
+    fu_orgLimits: 'Onderdonk holds while heat loss is negligible (up to about 10 s) and gives the time to reach the melting point. Preece assumes a round wire in free air; a trace on a board cools better. Neither says when the board itself is damaged.',
   },
 };
 
@@ -307,6 +315,17 @@ export default {
         { label: 'fu_preece', sym: `I = 10244 \\cdot d^{${fmt(1.5)}}`, num: `10244 \\cdot {(${tx(`${fmt(r.equivDiameterMm / 25.4, 4)} in`)})}^{${fmt(1.5)}}`, res: tx(`${fmt(r.preeceA, 4)} A`) },
       ], { note: 'fu_note', where: [!isVia(v) && ['w', 'fu_w', 'w'], !isVia(v) && ['t_{Cu}', 'fu_t', 't'],
         v.m === 'time' ? ['I', 'fu_I', 'I'] : ['t', 'fu_dur', 'dur'], ['T_a', 'ambientTemp', 'ta']], refs: ['I. M. Onderdonk (1928)', 'W. H. Preece (1884)', 'D. Brooks, “Fusing currents in traces”'] })
+      // Where the formulas come from: adiabatic heating with ρ ∝ (234 + T) integrated to the
+      // melting point (Onderdonk); surface cooling against I²R heating (Preece).
+      + origin([
+        'fu_orgIdea',
+        { tex: 'I^{2} \\cdot \\frac{ρ(T)}{A} \\cdot dt = c \\cdot A \\cdot dT' },
+        'fu_orgLog',
+        { tex: '(\\frac{I}{A})^{2} \\cdot t \\propto \\ln\\frac{234 + T_m}{234 + T_a} = \\ln(1 + \\frac{T_m − T_a}{234 + T_a})' },
+        'fu_orgPreece',
+        { tex: `\\frac{I^{2}}{d^{2}} \\propto d \\to I \\propto d^{${fmt(1.5)}}` },
+        'fu_orgLimits',
+      ])
       + block('results', rows([
         ['fu_area', `${fmt(r.areaMm2, 4)} mm² · ${fmt(r.areaCmil, 4)} cmil`],
         ['fu_diam', `${fmt(r.equivDiameterMm, 4)} mm`],

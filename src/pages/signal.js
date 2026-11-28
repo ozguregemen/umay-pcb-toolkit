@@ -1,6 +1,6 @@
 import { signalBasics } from '../engine/signal.js';
 import { toMm } from '../engine/units.js';
-import { heroes, rows, block, steps, messages } from '../ui/calculator.js';
+import { heroes, rows, block, steps, origin, messages } from '../ui/calculator.js';
 import { tx } from '../ui/math.js';
 import { fmt, si, siHtml } from '../ui/format.js';
 import { t } from '../i18n.js';
@@ -45,6 +45,10 @@ const strings = {
     sg_dgTline: 'iletim hattı',
     sg_dgTrace: 'iz',
     sg_dgNoLen: 'Karşılaştırmak için iz uzunluğu girin',
+    sg_orgBw: '0,35 sayısı en basit alçak geçiren süzgece, τ zaman sabitli tek kutba aittir. Basamak yanıtı 1 − exp(−t/τ), %10’dan %90’a τ·ln 9 sürede çıkar (%20’den %80’e τ·ln 4); −3 dB frekansı ise 1/(2π·τ)’dur.',
+    sg_orgKnee: 'Diz frekansı (%10–90 kenar için 0,5/tr), kenarın enerjisinin çoğunun altında kaldığı frekans için H. Johnson’ın pratik kuralıdır; toplu eleman sayılan iz için l_r/6 sınırı gibi bir kabuldür, türetilmiş bir sayı değildir.',
+    sg_orgV: 'Sinyal, bakırın çevresindeki dielektrikte ilerleyen bir dalgadır; bu yüzden c/√εeff hızıyla yayılır. Gecikme, kenar uzunluğu ve dalga boyu buradan çıkar. Deri kalınlığı, alternatif akım yoğunluğunun yüzeydeki değerinin 1/e’sine düştüğü derinliktir:',
+    sg_orgLimits: 'Gerçek kenarlar tek kutuplu değildir; katsayı kenarın biçimine göre bir miktar değişir. εeff frekanstan bağımsız alınır. Deri kalınlığı oda sıcaklığındaki bakır içindir.',
   },
   en: {
     sg_tr: 'Rise time (tr)',
@@ -83,6 +87,10 @@ const strings = {
     sg_dgTline: 'transmission line',
     sg_dgTrace: 'trace',
     sg_dgNoLen: 'Enter a trace length to compare',
+    sg_orgBw: 'The 0.35 belongs to the simplest low-pass, a single pole with time constant τ. Its step response 1 − exp(−t/τ) takes τ·ln 9 from 10 % to 90 % (τ·ln 4 from 20 % to 80 %); its −3 dB frequency is 1/(2π·τ).',
+    sg_orgKnee: 'The knee frequency (0.5/tr for a 10–90 % edge) is H. Johnson’s rule of thumb for the frequency below which most of an edge’s energy lies; like the l_r/6 limit for a lumped trace it is a convention, not a derived number.',
+    sg_orgV: 'The signal is a wave in the dielectric around the copper, so it travels at c/√εeff; delay, edge length and wavelength follow. Skin depth is the depth at which the density of an alternating current has fallen to 1/e of its surface value:',
+    sg_orgLimits: 'Real edges are not single-pole, so the constant shifts somewhat with the shape of the edge. εeff is taken as independent of frequency. The skin depth is for copper at room temperature.',
   },
 };
 
@@ -236,6 +244,18 @@ export default {
         r.delayS !== undefined && { label: 'sg_traceDelay', sym: 't_d = \\frac{l}{v}', num: `\\frac{${len(r.delayS * r.v)}}{${speed(r.v)}}`, res: q(r.delayS, 's') },
         r.skewS !== undefined && { label: 'sg_skew', sym: 'Δt = \\frac{ΔL}{v}', num: `\\frac{${len(r.skewS * r.v)}}{${speed(r.v)}}`, res: q(r.skewS, 's') },
       ], { note: 'sg_note', where: [['t_r', 'sg_tr', 'tr'], ['ε_{eff}', 'sg_er', 'er']], refs: ['H. Johnson & M. Graham, High-Speed Digital Design (1993)', 'E. Bogatin, Signal and Power Integrity — Simplified'] })
+      // Where the formulas come from: the single-pole step response behind 0.35/t_r
+      // (ln 9 for a 10–90 % edge, ln 4 for 20–80 %), the wave speed and the skin depth.
+      + origin([
+        'sg_orgBw',
+        { tex: v.edge === '20-80'
+          ? `BW \\cdot t_r = \\frac{1}{2π \\cdot τ} \\cdot τ \\cdot \\ln 4 = \\frac{\\ln 4}{2π} \\approx ${fmt(0.221)}`
+          : `BW \\cdot t_r = \\frac{1}{2π \\cdot τ} \\cdot τ \\cdot \\ln 9 = \\frac{\\ln 9}{2π} \\approx ${fmt(0.35)}` },
+        'sg_orgKnee',
+        'sg_orgV',
+        { tex: 'δ = \\sqrt{\\frac{ρ}{π \\cdot f \\cdot μ_0}}' },
+        'sg_orgLimits',
+      ])
       + block('results', rows([
         ['sg_speed', `${fmt(r.v / 299792458 * 100, 3)} % c · ${fmt(r.tpd * 1e9, 4)} ps/mm`],
         ['sg_riseLen', lenStr(r.riseLenM)],

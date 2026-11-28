@@ -40,6 +40,7 @@ export const LESSONS = [
   { id: 'bring-up', part: 'process', minutes: 12, tools: ['shunt', 'battery', 'inrush', 'ohm'] },
   { id: 'example-project', part: 'process', minutes: 15, tools: ['powertree', 'protection', 'thermal', 'i2c', 'crystal', 'stackup', 'impedance', 'trace', 'interfaces'] },
   { id: 'advanced-topics', part: 'process', minutes: 13, tools: ['fanout', 'via', 'stackup', 'spacing'] },
+  { id: 'layout-gallery', part: 'reference', minutes: 10, tools: [] },
   { id: 'glossary', part: 'reference', minutes: 5, tools: [] },
 ];
 

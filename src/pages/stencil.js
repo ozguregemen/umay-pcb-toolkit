@@ -1,6 +1,6 @@
 import { stencil, AR_MIN, ASPECT_MIN, COMMON_FOILS_MM, PASTE_TYPES } from '../engine/stencil.js';
 import { toMm, lengthUnits, MM_PER_MIL } from '../engine/units.js';
-import { heroes, rows, block, steps, messages, invalid, checks } from '../ui/calculator.js';
+import { heroes, rows, block, steps, origin, messages, invalid, checks } from '../ui/calculator.js';
 import { tx } from '../ui/math.js';
 import { fmt, esc } from '../ui/format.js';
 import { t, locale } from '../i18n.js';
@@ -99,6 +99,9 @@ const strings = {
     st_whWp: 'Pad’in kısa kenarı',
     st_whDp: 'Pad çapı',
     st_whDmax: 'Pastanın tipik en büyük tanecik çapı',
+    st_orgIdea: 'Stencil kalkarken açıklıktaki pasta iki yöne çekilir: pad onu açıklık alanı A üzerinden, açıklığın duvarları ise duvar alanı Aw üzerinden tutar. İki tutunma da kendi alanıyla büyür; bu yüzden pastanın kartta kalıp kalmayacağını iki alanın oranı belirler:',
+    st_orgAs: 'En-boy oranı aynı düşüncenin tek boyutlu hâlidir. Uzun bir yarıkta uç duvarların payı küçüktür ve AR, AS/2’ye yaklaşır; yuvarlak ya da kare açıklıkta AR = AS/4’tür. Bu yüzden kareye ya da daireye yakın açıklıklarda alan oranı, uzun yarıklarda (varsayılan sınırlarla: genişliğin yaklaşık yedi katından sonra) en-boy oranı belirleyicidir.',
+    st_orgLimits: '0,66 ve 1,5 sınırları türetilmiş değildir: lazer kesim stencillerle baskı deneyiminden gelen IPC-7525 kılavuz değerleridir. Gerçek ayrılma duvar yüzeyine, pastaya ve ayrılma hızına da bağlıdır; duvar pürüzsüzleştikçe daha düşük oranlar da iş görür. Köşe yuvarlatmaları hesaba katılmaz.',
     st_note: 'Alan oranı, stencil kalkarken pastayı pad üzerinde tutan alanın (A), onu açıklıkta tutan duvar alanına (Aw) oranıdır. Sınırlar kılavuz değerlerdir, kesin eşik değildir: pastanın ayrılması duvar pürüzlülüğüne, stencil teknolojisine, pasta tipine ve baskı ayarlarına da bağlıdır. Köşe yuvarlatmaları hesaba katılmaz (alanı biraz azaltır). Son açıklık ölçülerini ve folyo kalınlığını stencil üreticinizle birlikte doğrulayın.',
 
     st_dgAria: 'Solda açıklığın üstten görünümü; sağda folyonun, açıklıktaki pastanın ve pad’in kesiti, duvar alanı ve açıklık alanı işaretli',
@@ -201,6 +204,9 @@ const strings = {
     st_whWp: 'Shorter side of the pad',
     st_whDp: 'Pad diameter',
     st_whDmax: 'Typical largest particle diameter of the paste',
+    st_orgIdea: 'When the stencil lifts off, the paste in an aperture is pulled two ways: the pad holds it over the opening area A, the walls over the wall area Aw. Both grips grow with their area, so the ratio of the areas tells whether the paste stays on the board:',
+    st_orgAs: 'The aspect ratio is the same idea in one dimension. In a long slot the end walls hardly count and AR tends to AS/2; for a round or square aperture AR = AS/4. So the area ratio decides for compact apertures, the aspect ratio for long slots (with the default limits: beyond about seven times the width).',
+    st_orgLimits: 'The limits 0.66 and 1.5 are not derived: they are IPC-7525 guideline values from printing experience with laser-cut stencils. Real release also depends on wall finish, paste and separation speed; smoother walls work at lower ratios. Corner radii are ignored.',
     st_note: 'The area ratio compares the area that holds the paste on the pad when the stencil lifts off (A) with the wall area that holds it in the aperture (Aw). The limits are guideline values, not sharp thresholds: paste release also depends on the wall roughness, the stencil technology, the paste type and the printer set-up. Corner radii are not modelled (they reduce the area slightly). Confirm the final aperture sizes and the foil thickness with your stencil maker.',
 
     st_dgAria: 'Left: top view of the aperture. Right: cross-section of the foil, the paste in the aperture and the pad, with the wall area and the aperture area marked',
@@ -423,6 +429,18 @@ function render(r) {
   ])
     + verdict + warn
     + stencilSteps(r)
+    // Where the ratios come from: the pad holds the paste over A, the walls over A_w.
+    + origin([
+      'st_orgIdea',
+      { tex: r.shape === 'circle'
+        ? 'AR = \\frac{A}{A_w} = \\frac{π \\cdot D^{2} / 4}{π \\cdot D \\cdot T} = \\frac{D}{4 \\cdot T}'
+        : 'AR = \\frac{A}{A_w} = \\frac{L \\cdot W}{2 \\cdot (L + W) \\cdot T}' },
+      'st_orgAs',
+      { tex: r.shape === 'circle'
+        ? 'AS = \\frac{D}{T} \\to AR = \\frac{AS}{4}'
+        : 'L \\gg W: \\quad AR \\approx \\frac{W}{2 \\cdot T} = \\frac{AS}{2}' },
+      'st_orgLimits',
+    ])
     + block('results', rows([
       ['st_ar', esc(`${n(r.areaRatio)} · ${t(r.arPass ? 'st_subOk' : 'st_subLow', { lim: arMin })}`), true],
       ['st_as', esc(`${n(r.aspectRatio)} · ${t(r.aspectPass ? 'st_subOk' : 'st_subLow', { lim: asMin })}`), true],

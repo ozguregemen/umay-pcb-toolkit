@@ -1,5 +1,5 @@
 import { buck, boost } from '../engine/dcdc.js';
-import { heroes, rows, block, steps, messages, invalid } from '../ui/calculator.js';
+import { heroes, rows, block, steps, origin, messages, invalid } from '../ui/calculator.js';
 import { tx } from '../ui/math.js';
 import { fmt, fixed, si, siHtml } from '../ui/format.js';
 import { svg, twoTerm, wire, node, ground, terminal, text, rect, path, arrow, dimH, dimV, axes, wave } from '../ui/svg.js';
@@ -38,6 +38,10 @@ const strings = {
     dc_dgLoad: 'Yük',
     dc_dgSync: 'veya senk. FET',
     dc_dgOn: 'Q1 iletimde',
+    dc_orgIdea: 'Hesabın temeli bobin yasasıdır: V = L·dI/dt. Bobin üzerindeki gerilim sabitken akım doğrusal olarak değişir. Kararlı durumda akımın iletim süresindeki artışı kesim süresindeki azalışına eşittir (volt-saniye dengesi); görev oranı D buradan çıkar, iletim süresindeki artış da L’yi verir.',
+    dc_orgBuckC: 'Üçgen biçimli dalgalanma akımı çıkış kondansatörüne akar. Periyodun yarısı boyunca pozitiftir; taşıdığı elektrik yükü bu üçgenin alanıdır (taban 1/(2·fsw), yükseklik ΔI/2) ve kondansatör gerilimini ΔVout kadar yükseltir.',
+    dc_orgBoostC: 'Bobin çıkışı yalnızca kesim süresinde besler; ortalama akımının Iout/(1 − D) olması bundandır (dalgalanma oranı r, kayıpsız giriş akımı Iout·Vout/Vin’e göredir). İletim süresinde yükü tek başına kondansatör besler ve ΔQ kadar elektrik yükü kaybeder; gerilimi ΔVout kadar düşer.',
+    dc_orgLimits: 'Sürekli iletimde (ortalama bobin akımı ΔI/2’nin üzerinde), ideal anahtarlarla ve kararlı durumda geçerlidir. Adımlardaki D ayrıca verimi (η) içerir; L kayıpsız D ile hesaplanır. Doymaya yaklaşan bobinin endüktansı, DC öngerilim altındaki seramiğin kapasitesi düşer; kapasitif dalgalanma ile ESR dalgalanması birlikte etki eder: pay bırakın.',
   },
   en: {
     dc_top: 'Topology',
@@ -71,6 +75,10 @@ const strings = {
     dc_dgLoad: 'Load',
     dc_dgSync: 'or sync FET',
     dc_dgOn: 'Q1 on',
+    dc_orgIdea: 'The starting point is the inductor law V = L·dI/dt: a constant voltage across the inductor changes its current linearly. In steady state the rise during the on-time equals the fall during the off-time (volt-second balance); that fixes the duty cycle D, and the on-time ramp gives L.',
+    dc_orgBuckC: 'The triangular ripple current flows into the output capacitor. It is positive for half a period; the charge it carries is the area of that triangle (base 1/(2·fsw), height ΔI/2) and raises the capacitor voltage by ΔVout.',
+    dc_orgBoostC: 'The inductor feeds the output only during the off-time, hence its average current Iout/(1 − D) (the ripple ratio r refers to the lossless input current Iout·Vout/Vin). During the on-time the capacitor supplies the load alone and loses the charge ΔQ; its voltage falls by ΔVout.',
+    dc_orgLimits: 'Valid in continuous conduction (average inductor current above ΔI/2), with ideal switches and in steady state. The D in the steps also contains the efficiency η; L uses the lossless D. Inductance drops near saturation and ceramic capacitance under DC bias; capacitive and ESR ripple act together: leave margin.',
   },
 };
 
@@ -191,6 +199,30 @@ function worked(r, v, u) {
   });
 }
 
+/**
+ * Where the formulas come from: volt-second balance gives D, the ramp during
+ * the on-time gives L, and the charge the capacitor takes or gives up in one
+ * period gives C_out. Same notation as the steps; the lossless D is used.
+ */
+function derivation(r) {
+  const buck = r.topology === 'buck';
+  return origin(buck ? [
+    'dc_orgIdea',
+    { tex: '(V_{in} − V_{out}) \\cdot D = V_{out} \\cdot (1 − D) \\to D = \\frac{V_{out}}{V_{in}}' },
+    { tex: 'ΔI = \\frac{(V_{in} − V_{out}) \\cdot D}{f_{sw} \\cdot L} \\to L = \\frac{V_{out} \\cdot (V_{in} − V_{out})}{ΔI \\cdot f_{sw} \\cdot V_{in}}' },
+    'dc_orgBuckC',
+    { tex: 'ΔQ = \\frac{1}{2} \\cdot \\frac{1}{2 \\cdot f_{sw}} \\cdot \\frac{ΔI}{2} = \\frac{ΔI}{8 \\cdot f_{sw}} \\to C_{out} = \\frac{ΔQ}{ΔV_{out}}' },
+    'dc_orgLimits',
+  ] : [
+    'dc_orgIdea',
+    { tex: 'V_{in} \\cdot D = (V_{out} − V_{in}) \\cdot (1 − D) \\to D = 1 − \\frac{V_{in}}{V_{out}}' },
+    { tex: 'ΔI = \\frac{V_{in} \\cdot D}{f_{sw} \\cdot L} \\to L = \\frac{V_{in} \\cdot (V_{out} − V_{in})}{ΔI \\cdot f_{sw} \\cdot V_{out}}' },
+    'dc_orgBoostC',
+    { tex: 'ΔQ = \\frac{I_{out} \\cdot D}{f_{sw}} \\to C_{out} = \\frac{ΔQ}{ΔV_{out}}' },
+    'dc_orgLimits',
+  ], { refs: ['Erickson & Maksimović, Fundamentals of Power Electronics, ch. 2 (volt-second and charge balance)'] });
+}
+
 export default {
   diagram,
   id: 'dcdc',
@@ -243,6 +275,7 @@ export default {
     return heroes([['dc_L', siHtml(r.L, 'H')], ['dc_Cout', siHtml(r.cOutMin, 'F')]])
       + messages('warn', r.warnings)
       + worked(r, v, u)
+      + derivation(r)
       + block('results', rows([
         ['dc_duty', `${fixed(r.duty * 100, 1)} %`],
         ['dc_dI', si(r.dI, 'A')],

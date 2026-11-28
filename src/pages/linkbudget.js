@@ -1,5 +1,5 @@
 import { linkBudget, C0 } from '../engine/linkbudget.js';
-import { heroes, rows, block, steps, messages, invalid } from '../ui/calculator.js';
+import { heroes, rows, block, steps, origin, messages, invalid } from '../ui/calculator.js';
 import { tx } from '../ui/math.js';
 import { fmt, si, esc } from '../ui/format.js';
 import { t, locale } from '../i18n.js';
@@ -88,6 +88,11 @@ const strings = {
     lb_stepFresnel: 'Pratik kural: bu yarıçapın en az %60’ı engelsiz kalmalıdır; kalmazsa serbest uzay kaybına kırınım kaybı eklenir.',
     lb_note: 'Hesap, antenlerin birbirinin uzak alanında ve polarizasyonlarının uyumlu olduğunu varsayar. Serbest uzay modeli yansımasız, engelsiz görüş hattı içindir; verdiği menzil bir üst sınırdır. Gerçek bağlantıda yerden ve duvarlardan yansımalar (çok yollu yayılım), Fresnel bölgesine giren engeller, anten yakınındaki gövde ve kutu ile uzun mesafede ufuk menzili kısaltır. Yol kaybı üssü, ek kayıplar ve sönümlenme payı tipik değerlerdir; kritik bağlantıları sahada ölçerek doğrulayın.',
     lb_refNoise: 'Isıl gürültü yoğunluğu k·T, T = 290 K: −174 dBm/Hz',
+    lb_orgIdea: 'Friis formülü geometriden ibarettir. Verici gücü bir küre yüzeyine yayılır; bu, d uzaklığındaki güç yoğunluğu S’yi verir. Alıcı anten bu gücü etkin açıklığı Ae ile toplar; belirli bir kazanç için bu açıklık λ² ile küçülür.',
+    lb_orgDb: 'Desibelde çarpım toplama, parantez de serbest uzay yol kaybına, 20·log₁₀(4π·d/λ)’ya dönüşür. Yolda hiçbir şey soğurulmaz: “kayıp”, gücün d² ile yayılması ve kısa dalga boyunda açıklığın küçülmesidir.',
+    lb_orgLogd: 'Log-mesafe modeli bunu d₀ = 1 m referans mesafesine kadar korur; ötesinde mesafenin üssü olan 2’nin yerine n’yi koyar. n türetilmez, belirli bir ortam türündeki ölçümlere uydurulur.',
+    lb_orgNoise: 'Tahmin edilen duyarlılık ısıl gürültüden başlar: alınabilir gürültü gücü k·T·B’dir ve 290 K’de 1 Hz için −174 dBm eder. Alıcı buna kendi gürültü faktörünü ekler; demodülatör ise sinyalin bunun SNRmin kadar üstünde olmasını ister.',
+    lb_orgLimits: 'Uzak alanda (antenden yaklaşık bir dalga boyundan uzakta), uyumlu polarizasyonla ve engelsiz görüş hattında geçerlidir. Yansımalar doğrudan dalgaya eklenebilir ya da onu söndürebilir; gerçek bağlantı bu değerin çevresinde desibellerce oynar. Sönümlenme payı bunun içindir.',
     lb_dgAria: 'Seviye diyagramı: verici gücü, EIRP, yol kaybından sonraki seviye ve alınan güç dBm ekseninde basamaklar halinde; duyarlılık çizgisi ve bağlantı payı. Üstte iki anten ve aralarındaki mesafe.',
   },
   en: {
@@ -172,6 +177,11 @@ const strings = {
     lb_stepFresnel: 'Rule of thumb: at least 60 % of this radius should stay clear of obstacles; otherwise diffraction loss adds to the free-space loss.',
     lb_note: 'The calculation assumes that the antennas are in each other’s far field and that their polarisations match. The free-space model is for an unobstructed line of sight without reflections; the range it gives is an upper bound. On a real link reflections from the ground and from walls (multipath), obstacles inside the Fresnel zone, a body or an enclosure close to the antenna and, over long distances, the horizon shorten the range. The path-loss exponent, the extra losses and the fade margin are typical values; verify critical links by measuring in the field.',
     lb_refNoise: 'Thermal noise density k·T at T = 290 K: −174 dBm/Hz',
+    lb_orgIdea: 'Friis’s formula is geometry. The transmitted power spreads over a sphere, which gives the power density S at the distance d; the receiving antenna collects it through its effective aperture Ae, and for a given gain that aperture shrinks with λ².',
+    lb_orgDb: 'In decibels the product becomes a sum and the bracket becomes the free-space path loss 20·log₁₀(4π·d/λ). Nothing is absorbed on the way: the “loss” is the spreading over d² and the smaller aperture at a shorter wavelength.',
+    lb_orgLogd: 'The log-distance model keeps this up to the reference distance d₀ = 1 m and beyond it replaces the exponent 2 of the distance by n: a number fitted to measurements in one kind of environment, not derived.',
+    lb_orgNoise: 'The estimated sensitivity starts from thermal noise: the available noise power is k·T·B, which at 290 K is −174 dBm in 1 Hz. The receiver adds its noise figure, and the demodulator needs the signal SNRmin above the result.',
+    lb_orgLimits: 'Valid in the far field (more than about a wavelength from the antenna), with matched polarisation and a clear line of sight. Reflections can add to the direct wave or cancel it, so a real link moves around this value by many decibels; that is what the fade margin is for.',
     lb_dgAria: 'Level diagram: transmit power, EIRP, the level after the path loss and the received power as steps on a dBm axis, with the sensitivity line and the link margin. Above it the two antennas and the distance between them.',
   },
 };
@@ -505,6 +515,17 @@ export default {
       + verdict
       + messages('warn', r.warnings, { lb_nearField: { d: distTxt(r.dM, 3), lambda: distTxt(r.lambdaM, 3) } })
       + budgetSteps(r)
+      // Where the formula comes from: power spread over a sphere, collected through the
+      // effective aperture of the receiving antenna (Friis); the dB form is its logarithm.
+      + origin([
+        'lb_orgIdea',
+        { tex: 'S = \\frac{P_{tx} \\cdot G_{tx}}{4π \\cdot d^{2}}, A_e = \\frac{λ^{2}}{4π} \\cdot G_{rx}' },
+        { tex: 'P_{rx} = S \\cdot A_e = P_{tx} \\cdot G_{tx} \\cdot G_{rx} \\cdot (\\frac{λ}{4π \\cdot d})^{2}' },
+        'lb_orgDb',
+        logd && 'lb_orgLogd',
+        est && 'lb_orgNoise',
+        'lb_orgLimits',
+      ])
       + block('results', rows([
         ['lb_rLambda', esc(distTxt(r.lambdaM))],
         logd
