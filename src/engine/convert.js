@@ -200,3 +200,57 @@ export function nearestAwg(dMm) {
   n = Math.min(AWG_MAX, Math.max(AWG_MIN, n));
   return { exact, n, clamped };
 }
+
+// ---------------------------------------------------------------------------
+// Complex numbers: rectangular ↔ polar
+// ---------------------------------------------------------------------------
+
+const DEG_PER_RAD = 180 / Math.PI;
+/** Rounding noise of sin and cos (5·cos 90° = 3·10⁻¹⁶) counts as zero. */
+const tidy = (x, scale) => (Math.abs(x) < scale * 1e-12 ? 0 : x);
+
+/**
+ * Both forms of one complex number and what follows from them. The angle is
+ * the principal value, −180° < θ ≤ +180°; for z = 0 it is undefined and given
+ * as 0 (`zero` is set, and there is no reciprocal).
+ */
+function complexForms(re, im, mag) {
+  const zero = mag === 0;
+  const rad = zero ? 0 : Math.atan2(im, re);
+  // The mirrored angle (conjugate, reciprocal); +180° stays +180°.
+  const back = rad === Math.PI ? Math.PI : 0 - rad;
+  return {
+    ok: true, re, im, mag, rad, deg: rad * DEG_PER_RAD, zero,
+    cos: zero ? NaN : re / mag,
+    inv: zero ? null : { re: re / (mag * mag), im: -im / (mag * mag) || 0, mag: 1 / mag, rad: back, deg: back * DEG_PER_RAD },
+  };
+}
+
+/**
+ * Rectangular form a + jb → polar form |z|∠θ.
+ * @param {number} re real part a
+ * @param {number} im imaginary part b
+ * @returns {{ok:boolean, re:number, im:number, mag:number, rad:number, deg:number, zero:boolean, cos:number,
+ *   inv:{re:number, im:number, mag:number, rad:number, deg:number}|null}}
+ */
+export function toPolar(re, im) {
+  if (!Number.isFinite(re) || !Number.isFinite(im)) return { ok: false };
+  const a = re || 0; // −0 → 0, so that −3 − j0 is 180° and not −180°
+  const b = im || 0;
+  return complexForms(a, b, Math.hypot(a, b));
+}
+
+/**
+ * Polar form |z|∠θ → rectangular form a + jb. `rad` and `deg` of the result
+ * are the principal angle; `radIn` is the angle as entered, in radians.
+ * @param {number} mag magnitude, not negative
+ * @param {number} angle
+ * @param {'deg'|'rad'} unit
+ */
+export function toRect(mag, angle, unit = 'deg') {
+  if (!Number.isFinite(mag) || !Number.isFinite(angle) || mag < 0) return { ok: false };
+  const radIn = unit === 'rad' ? angle : angle / DEG_PER_RAD;
+  const re = tidy(mag * Math.cos(radIn), mag) || 0;
+  const im = tidy(mag * Math.sin(radIn), mag) || 0;
+  return { ...complexForms(re, im, mag), radIn };
+}

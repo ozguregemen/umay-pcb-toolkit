@@ -21,7 +21,7 @@ export const LESSONS = [
   { id: 'spacing', part: 'basics', minutes: 8, tools: ['spacing'] },
   { id: 'vias', part: 'basics', minutes: 10, tools: ['via', 'padstack', 'fanout'] },
   { id: 'footprints', part: 'basics', minutes: 13, tools: ['landpattern', 'padstack', 'fanout'] },
-  { id: 'design-rules', part: 'basics', minutes: 13, tools: ['trace', 'spacing', 'impedance', 'via', 'stackup', 'interfaces', 'kicadrules'] },
+  { id: 'design-rules', part: 'basics', minutes: 13, tools: ['trace', 'spacing', 'impedance', 'via', 'stackup', 'interfaces', 'kicadrules', 'mechanical'] },
   { id: 'placement-routing', part: 'basics', minutes: 14, tools: ['trace', 'via', 'fanout', 'crosstalk', 'stackup'] },
   { id: 'circuit-basics', part: 'basics', minutes: 12, tools: ['ohm', 'divider', 'led', 'rc', 'eseries', 'colorcode', 'combine', 'timer555'] },
   { id: 'analog-chain', part: 'basics', minutes: 16, tools: ['adc', 'ntc', 'shunt', 'opamp', 'divider', 'rc'] },

@@ -1,6 +1,6 @@
 import {
   convertLength, convertCopper, convertTemperature, convertRfPower, convertDb, RF_UNITS, LENGTH_M,
-  awgWire, nearestAwg, awgName, AWG_MIN, AWG_MAX, UM_PER_OZ, IPC_MIL_PER_OZ, GSM_PER_OZ, RHO_CU_20,
+  awgWire, nearestAwg, awgName, AWG_MIN, AWG_MAX, UM_PER_OZ, IPC_MIL_PER_OZ, GSM_PER_OZ, RHO_CU_20, toPolar, toRect,
 } from '../engine/convert.js';
 import { hero, heroes, rows, steps, messages, invalid } from '../ui/calculator.js';
 import { tx } from '../ui/math.js';
@@ -14,6 +14,27 @@ const strings = {
     un_mTemp: 'Sıcaklık',
     un_mRf: 'RF güç',
     un_mDb: 'dB oranı',
+    un_mPol: 'Karmaşık sayı',
+    un_dir: 'Dönüşüm yönü',
+    un_dirRp: 'Dikdörtgen → kutupsal',
+    un_dirPr: 'Kutupsal → dikdörtgen',
+    un_re: 'Gerçek kısım a',
+    un_reHint: 'Empedansta direnç R',
+    un_im: 'Sanal kısım b',
+    un_imHint: 'Empedansta reaktans X: bobinde artı, kondansatörde eksi',
+    un_mag: 'Büyüklük |z|',
+    un_ang: 'Açı θ',
+    un_angHint: 'Gerçek eksenden saat yönünün tersine artı',
+    un_polRect: 'Dikdörtgen biçim',
+    un_polPolar: 'Kutupsal biçim',
+    un_polMag: 'Büyüklük',
+    un_polAng: 'Açı',
+    un_polAngRad: 'Açı (radyan)',
+    un_polRe: 'Gerçek kısım',
+    un_polIm: 'Sanal kısım',
+    un_polCos: 'cos θ (empedansta güç katsayısı)',
+    un_polConj: 'Eşlenik',
+    un_polInv: 'Tersi (1/z)',
     un_len: 'Uzunluk',
     un_cu: 'Bakır ağırlığı ya da kalınlığı',
     un_temp: 'Sıcaklık',
@@ -68,10 +89,16 @@ const strings = {
     un_noteDb: 'dB, güç oranı için 10·log₁₀(P₂/P₁); gerilim (genlik) oranı için aynı empedansta 20·log₁₀(V₂/V₁) olarak tanımlanır.',
     un_noteAwg: 'Çap ASTM B258 formülünden hesaplanır. Direnç 20 °C’deki tavlanmış bakır (ρ = 1,724·10⁻⁸ Ω·m, IEC 60028) ve tek telli iletken içindir; örgülü kablolarda çap ve direnç biraz daha büyüktür.',
     un_stepAwgNear: 'Kesirli değerin altındaki ve üstündeki tam numaralardan çapı girilen çapa en yakın olan seçilir (4/0 – 40 aralığında).',
+    un_notePol: 'Aynı karmaşık sayının iki yazılışıdır: toplama ve çıkarmada dikdörtgen biçim (a + jb), çarpma ve bölmede kutupsal biçim (|z|∠θ) kolaydır. Empedansta a direnç, b reaktanstır; açı, gerilimin akıma göre fazıdır. Açı gerçek eksenden saat yönünün tersine ölçülür ve −180° ile +180° arasında verilir.',
+    un_stepPolQuad: 'tan⁻¹ yalnızca −90° ile +90° arasını verir. Gerçek kısım negatif olduğundan sayı sol yarı düzlemdedir; bu yüzden yarım tur (π) eklenir ya da çıkarılır.',
+    un_stepPolAxis: 'Gerçek kısım sıfır: sayı sanal eksenin üzerindedir, açı +90° ya da −90° olur.',
+    un_stepPolZero: 'Sıfırın yönü yoktur; açısı tanımsızdır.',
+    warn_un_polZero: 'Sayı sıfır: açısı tanımsızdır, 0° gösteriliyor.',
     warn_un_awgClamped: 'Bu ölçü AWG 4/0 – 40 aralığının dışında; aralığın en yakın ucu gösteriliyor.',
     err_un_absZero: 'Sıcaklık mutlak sıfırın (−273,15 °C) altında olamaz.',
     err_un_positive: 'Bu birimde değer sıfırdan büyük olmalı.',
     err_un_awgRange: 'AWG numarası −3 (4/0) ile 40 arasında bir tam sayı olmalı.',
+    err_un_polInput: 'Sayılar geçerli olmalı; büyüklük negatif olamaz.',
   },
   en: {
     un_mLen: 'Length',
@@ -79,6 +106,27 @@ const strings = {
     un_mTemp: 'Temperature',
     un_mRf: 'RF power',
     un_mDb: 'dB ratio',
+    un_mPol: 'Complex number',
+    un_dir: 'Direction',
+    un_dirRp: 'Rectangular → polar',
+    un_dirPr: 'Polar → rectangular',
+    un_re: 'Real part a',
+    un_reHint: 'For an impedance: the resistance R',
+    un_im: 'Imaginary part b',
+    un_imHint: 'For an impedance: the reactance X, positive for an inductor, negative for a capacitor',
+    un_mag: 'Magnitude |z|',
+    un_ang: 'Angle θ',
+    un_angHint: 'Positive counter-clockwise from the real axis',
+    un_polRect: 'Rectangular form',
+    un_polPolar: 'Polar form',
+    un_polMag: 'Magnitude',
+    un_polAng: 'Angle',
+    un_polAngRad: 'Angle (radians)',
+    un_polRe: 'Real part',
+    un_polIm: 'Imaginary part',
+    un_polCos: 'cos θ (power factor of an impedance)',
+    un_polConj: 'Conjugate',
+    un_polInv: 'Reciprocal (1/z)',
     un_len: 'Length',
     un_cu: 'Copper weight or thickness',
     un_temp: 'Temperature',
@@ -133,10 +181,16 @@ const strings = {
     un_noteDb: 'dB is 10·log₁₀(P₂/P₁) for a power ratio and 20·log₁₀(V₂/V₁) for a voltage (amplitude) ratio at equal impedance.',
     un_noteAwg: 'Diameter from the ASTM B258 formula. Resistance is for solid annealed copper at 20 °C (ρ = 1.724·10⁻⁸ Ω·m, IEC 60028); stranded wire has a slightly larger diameter and resistance.',
     un_stepAwgNear: 'Of the whole gauges just below and just above the fractional value, the one whose diameter is closest to the entered diameter is taken (within 4/0 – 40).',
+    un_notePol: 'Two ways of writing the same complex number: the rectangular form (a + jb) is easy to add and subtract, the polar form (|z|∠θ) easy to multiply and divide. For an impedance a is the resistance and b the reactance; the angle is the phase of the voltage relative to the current. The angle is measured counter-clockwise from the real axis and given between −180° and +180°.',
+    un_stepPolQuad: 'tan⁻¹ only gives −90° to +90°. The real part is negative, so the number lies in the left half-plane; that is why half a turn (π) is added or subtracted.',
+    un_stepPolAxis: 'The real part is zero: the number lies on the imaginary axis and the angle is +90° or −90°.',
+    un_stepPolZero: 'Zero has no direction; its angle is undefined.',
+    warn_un_polZero: 'The number is zero: its angle is undefined, 0° is shown.',
     warn_un_awgClamped: 'This size is outside AWG 4/0 – 40; the nearest end of the range is shown.',
     err_un_absZero: 'Temperature cannot be below absolute zero (−273.15 °C).',
     err_un_positive: 'In this unit the value must be greater than zero.',
     err_un_awgRange: 'The AWG number must be a whole number from −3 (4/0) to 40.',
+    err_un_polInput: 'The numbers must be valid; the magnitude cannot be negative.',
   },
 };
 
@@ -351,6 +405,62 @@ function renderAwg(r, v, u) {
     ]);
 }
 
+// A complex number as text, with a real minus sign: 3 − j4 and 5 ∠ −53.13°.
+const minus = (s) => String(s).replace(/-/g, '−');
+const cxText = (re, im, sig = 6) => minus(`${fmt(re, sig)} ${im < 0 ? '−' : '+'} j${fmt(Math.abs(im), sig)}`);
+const polText = (mag, deg, sig = 6) => minus(`${fmt(mag, sig)} ∠ ${fmt(deg, sig)}°`);
+
+function renderComplex(r, v) {
+  const toPol = r.dir === 'rp';
+  const val = (x) => tx(fmt(x, 6));
+  const half = tx('180°');
+  // The trigonometric functions take radians, so the steps go through θ in radians.
+  const rad = tx(`${fmt(toPol ? r.rad : r.radIn, 6)} rad`);
+  let list;
+  if (toPol) {
+    const A = val(r.re);
+    const B = val(r.im);
+    // A negative number is squared in parentheses.
+    const sq = (x) => (x < 0 ? `{(${val(x)})}^{2}` : `${val(x)}^{2}`);
+    // tan⁻¹ covers the right half-plane; on the left half a turn is added or taken away.
+    const turn = r.re < 0 ? (r.im < 0 ? ' − π' : ' + π') : '';
+    const angle = r.zero ? { label: 'un_polAngRad', sym: 'θ_{rad} = 0', note: 'un_stepPolZero' }
+      : r.re === 0 ? { label: 'un_polAngRad', sym: `θ_{rad} = ${r.im < 0 ? '−' : ''}\\frac{π}{2}`, res: rad, note: 'un_stepPolAxis' }
+        : { label: 'un_polAngRad', sym: `θ_{rad} = \\tan^{−1}\\frac{b}{a}${turn}`, num: `\\tan^{−1}\\frac{${B}}{${A}}${turn}`, res: rad, note: turn ? 'un_stepPolQuad' : undefined };
+    list = [
+      { label: 'un_polMag', sym: '|z| = \\sqrt{a^{2} + b^{2}}', num: `\\sqrt{${sq(r.re)} + ${sq(r.im)}}`, res: val(r.mag) },
+      angle,
+      !r.zero && { label: 'un_polAng', sym: `θ = θ_{rad} \\cdot \\frac{${half}}{π}`, num: `${rad} \\cdot \\frac{${half}}{π}`, res: tx(`${fmt(r.deg, 6)}°`) },
+    ];
+  } else {
+    const M = val(r.mag);
+    list = [
+      r.unit !== 'rad' && { label: 'un_polAngRad', sym: `θ_{rad} = θ \\cdot \\frac{π}{${half}}`, num: `${tx(`${fmt(v.ang, 6)}°`)} \\cdot \\frac{π}{${half}}`, res: rad },
+      { label: 'un_polRe', sym: 'a = |z| \\cdot \\cos θ_{rad}', num: `${M} \\cdot \\cos(${rad})`, res: val(r.re) },
+      { label: 'un_polIm', sym: 'b = |z| \\cdot \\sin θ_{rad}', num: `${M} \\cdot \\sin(${rad})`, res: val(r.im) },
+    ];
+  }
+  const where = toPol ? [['a', 'un_re', 're'], ['b', 'un_im', 'im']]
+    : [['|z|', 'un_mag', 'mag'], [r.unit === 'rad' ? 'θ_{rad}' : 'θ', 'un_ang', 'ang']];
+  const rect = esc(cxText(r.re, r.im));
+  const polar = esc(polText(r.mag, r.deg));
+  return (toPol ? hero('un_polPolar', polar, `${minus(fmt(r.rad, 6))} rad`) : hero('un_polRect', rect, polar))
+    + messages('warn', toPol && r.zero ? ['un_polZero'] : [])
+    + steps(list, { note: 'un_notePol', refs: ['ISO 80000-2 (mathematics: complex numbers)'], where })
+    + rows([
+      ['un_polRect', rect],
+      ['un_polPolar', polar],
+      ['un_polMag', fmt(r.mag, 6)],
+      ['un_polAng', `${minus(fmt(r.deg, 6))}°`],
+      ['un_polAngRad', `${minus(fmt(r.rad, 6))} rad`],
+      !r.zero && ['un_polCos', minus(fmt(r.cos, 6))],
+      !r.zero && ['un_polConj', esc(`${cxText(r.re, 0 - r.im)} · ${polText(r.mag, r.inv.deg)}`)],
+      !r.zero && ['un_polInv', esc(`${cxText(r.inv.re, r.inv.im)} · ${polText(r.inv.mag, r.inv.deg)}`)],
+    ]);
+}
+
+const isPolar = (dir) => (v) => v.mode === 'pol' && (v.dir === 'pr') === (dir === 'pr');
+
 export default {
   id: 'units',
   strings,
@@ -366,7 +476,10 @@ export default {
             { value: 'rf', label: 'un_mRf' },
             { value: 'db', label: 'un_mDb' },
             { value: 'awg', label: 'AWG', raw: true },
+            { value: 'pol', label: 'un_mPol' },
           ] },
+        { key: 'dir', type: 'choice', label: 'un_dir', default: 'rp', show: isMode('pol'),
+          options: [{ value: 'rp', label: 'un_dirRp' }, { value: 'pr', label: 'un_dirPr' }] },
       ],
     },
     {
@@ -386,6 +499,11 @@ export default {
         { key: 'awg', type: 'number', label: 'un_awg', default: 24, units: ['AWG', 'mm', 'in', 'mil', 'mm2'], valid: 'any',
           hint: 'un_awgHint', show: isMode('awg'),
           presets: [-3, -1, 0, 10, 14, 18, 22, 24, 26, 28, 30].map((n) => ({ label: awgName(n), value: n, unit: 'AWG' })) },
+        { key: 're', type: 'number', label: 'un_re', default: 3, valid: 'any', hint: 'un_reHint', show: isPolar('rp') },
+        { key: 'im', type: 'number', label: 'un_im', default: 4, valid: 'any', hint: 'un_imHint', show: isPolar('rp') },
+        { key: 'mag', type: 'number', label: 'un_mag', default: 10, valid: 'nonneg', show: isPolar('pr') },
+        { key: 'ang', type: 'number', label: 'un_ang', default: 30, units: ['deg', 'rad'], valid: 'any', hint: 'un_angHint', show: isPolar('pr'),
+          presets: [-90, -45, 30, 45, 60, 90, 180].map((x) => ({ label: `${x < 0 ? '−' : ''}${Math.abs(x)}°`, value: x, unit: 'deg' })) },
       ],
     },
   ],
@@ -416,6 +534,11 @@ export default {
         const near = nearestAwg(dMm);
         return { ok: true, mode: 'awg', reverse: true, inputMm: dMm, exact: near.exact, clamped: near.clamped, wire: awgWire(near.n) };
       }
+      case 'pol': {
+        const back = v.dir === 'pr';
+        const r = back ? toRect(v.mag, v.ang, u.ang) : toPolar(v.re, v.im);
+        return r.ok ? { ...r, mode: 'pol', dir: back ? 'pr' : 'rp', unit: u.ang } : fail('un_polInput');
+      }
       default: return { ok: true, mode: 'len', unit: u.len, vals: convertLength(v.len, u.len) };
     }
   },
@@ -428,6 +551,7 @@ export default {
       case 'rf': return renderRf(r, v);
       case 'db': return renderDb(r, v);
       case 'awg': return renderAwg(r, v, u);
+      case 'pol': return renderComplex(r, v);
       default: return renderLength(r, v);
     }
   },

@@ -36,10 +36,13 @@ import { cases as kicadrules } from './cases/kicadrules.js';
 import { cases as origin } from './cases/origin.js';
 import { cases as landpattern } from './cases/landpattern.js';
 import { cases as spacing } from './cases/spacing.js';
+import { cases as embresistor } from './cases/embresistor.js';
+import { cases as units } from './cases/units.js';
+import { cases as mechanical } from './cases/mechanical.js';
 
 export const cases = [
   ...pcb, ...si, ...power, ...circuit, ...extra,
   ...matching, ...interfaces, ...stackup, ...circuit2, ...power2,
   ...diagrams, ...integrity, ...search, ...math, ...tolerance, ...powertree, ...arith, ...thermalvia, ...dcdrop,
-  ...termination, ...protection, ...stencil, ...holdup, ...linkbudget, ...xtalgm, ...nextsteps, ...sweep, ...fabnotes, ...report, ...panel, ...cable, ...kicadrules, ...origin, ...landpattern, ...spacing,
+  ...termination, ...protection, ...stencil, ...holdup, ...linkbudget, ...xtalgm, ...nextsteps, ...sweep, ...fabnotes, ...report, ...panel, ...cable, ...kicadrules, ...origin, ...landpattern, ...spacing, ...embresistor, ...units, ...mechanical,
 ];

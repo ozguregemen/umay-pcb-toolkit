@@ -6,6 +6,7 @@ const P = {
   bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
   resistor: '<path d="M2 12h4l1.5-4 3 8 3-8 3 8 1.5-4h4"/>',
   swap: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
+  screw: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5v9M7.5 12h9"/>',
   trace: '<path d="M3 17h5l3-10h10"/><path d="M3 21h18" opacity=".4"/>',
   spacing: '<path d="M4 4v16M20 4v16M8 12h8M8 12l3-3M8 12l3 3M16 12l-3-3M16 12l-3 3"/>',
   via: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/>',
