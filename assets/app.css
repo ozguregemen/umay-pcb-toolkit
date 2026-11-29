@@ -342,7 +342,8 @@ select.unit { cursor: pointer; }
 .diagram .dim { stroke: var(--text); stroke-width: 1; fill: none; stroke-dasharray: 3 2; }
 .diagram .line { stroke: var(--text); stroke-width: 1; fill: none; }
 .diagram text { fill: var(--text); font: italic 600 12px/1 Georgia, serif; text-anchor: middle; }
-.diagram text.lbl { font: 500 11px/1 system-ui, sans-serif; fill: var(--muted); font-style: normal; }
+/* A little darker than --muted: labels also sit on copper-tinted areas, where --muted is below 4.5:1 in the light theme. */
+.diagram text.lbl { font: 500 11px/1 system-ui, sans-serif; fill: color-mix(in srgb, var(--text) 25%, var(--muted)); font-style: normal; }
 .chart { width: 100%; height: auto; display: block; }
 .chart .axis { stroke: var(--border-strong); }
 .chart .gridline { stroke: var(--border); }
@@ -419,16 +420,52 @@ select.unit { cursor: pointer; }
 /* ---------- Print ---------- */
 .print-meta { display: none; }
 @media print {
+  /* Paper is light: a dark theme, chosen in the app or by the system, prints
+     with the light tokens, and tinted boxes and table cells keep their colour. */
+  :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
+    --bg: #fff; --surface: #fff; --surface-2: #f4f3f0; --surface-3: #e9e6df;
+    --text: #000; --muted: #444; --faint: #555; --border: #cfcac0; --border-strong: #a9a498;
+    --accent: #a85a17; --accent-strong: #8a4810; --accent-soft: #f6e8da; --on-accent: #fff;
+    --warn-bg: #fff6e0; --warn-fg: #6e4a00; --warn-bd: #ecd08a;
+    --err-bg: #fdecea; --err-fg: #a1261b; --err-bd: #f0b6ae;
+    --ok-bg: #e9f6ec; --ok-fg: #1d6b34; --ok-bd: #b5dcbf;
+    --focus: #2f6fdf; --cu: #c87533; --diel: #d9e6c8; --mask: #2f5d45; --shadow: none;
+    color-scheme: light;
+  }
   .topbar, .sidebar, .footer, .page-actions, .peek, .copy-btn, .info-btn, .presets, .hint, .skip, .scrim { display: none !important; }
-  body { background: #fff; color: #000; font-size: 12px; }
+  body { background: #fff; color: #000; font-size: 12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .main { padding: 0; max-width: none; }
   .print-meta { display: block; color: #555; font-size: 11px; margin-bottom: 10px; }
-  .calc { grid-template-columns: 1fr 1fr; gap: 12px; }
-  .card { box-shadow: none; border-color: #bbb; break-inside: avoid; }
-  .result { position: static; }
+  .card { box-shadow: none; border-color: #bbb; }
+  .page-head { margin-bottom: 10px; }
+  /* A calculator: the inputs in two columns across the page, the result below
+     them at full width. No card is kept on one page as a whole (one longer than
+     a page would leave the first page empty); the small units stay together. */
+  .calc { display: block; }
+  .form { columns: 2; column-gap: 24px; padding: 2px 14px 6px; margin-bottom: 10px; }
+  .form .section { break-inside: avoid; margin-top: 8px; }
+  .form .section + .section { border-top: 0; padding-top: 0; }
+  .field { margin-bottom: 7px; break-inside: avoid; }
+  .result { position: static; min-height: 0; padding: 12px 14px; }
   .formula-block:not([open]) > *:not(summary) { display: block; }
   .collapsible:not([open]) > .section-body { display: block; }
   .hero-value { color: #000; }
+  .hero, .heroes, .msg li, .diagram-wrap, .step-list > li, .checks li, .kv tr, .grid tr, .formula, .callout, .fig, .quiz { break-inside: avoid; }
+  .block > h2, .steps > summary, .formula-block > summary, .lesson h2, .lesson h3 { break-after: avoid; }
+  /* Nothing scrolls on paper: wide tables are set smaller so that they fit the
+     page, and their column heads may wrap. */
+  .table-scroll, .step-list > li { overflow: visible; }
+  .grid { font-size: 10.5px; }
+  .grid th, .grid td { padding: 3px 5px; }
+  .grid thead th { position: static; white-space: normal; }
+  .diagram { max-width: 380px; }
+  .diagram.wide { max-width: 520px; }
+  /* A lesson: the text alone, at the width of the page. */
+  .lesson-layout { display: block; }
+  .toc, .lesson-nav, .lesson-done, .lesson-tools { display: none; }
+  .lesson { max-width: none; padding: 0 2px; border: 0; font-size: 12.5px; line-height: 1.55; }
+  .lesson h2 { font-size: 16px; margin: 16px 0 6px; }
+  .lesson h3 { font-size: 13.5px; margin: 12px 0 4px; }
 }
 
 /* Reference page class highlight */
