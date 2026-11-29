@@ -279,7 +279,7 @@ Blok şeması kart üzerinde bölgelere dönüşür ([[lesson:placement-routing|
 
 [[fig:floorplan]]
 
-- **Konnektörler aynı kenarda:** iki kablonun arasına kart toprağındaki gürültü gerilimi girmez ([[lesson:grounding-emc|topraklama ve EMC]]).
+- **Konnektörler aynı kenarda:** iki kablonun arasına kart toprağındaki gürültü gerilimi girmez ([[lesson:grounding-emc|topraklama ve dönüş yolu]]).
 - **Koruma konnektörün dibinde:** PTC, TVS ve ESD diyotları; darbe kartın içine girmeden toprağa akar.
 - **Isı sensörden uzakta:** LDO sol üstte, sensör yaklaşık 30 mm ötede, karşı köşede. Isı sensöre en çok bakır üzerinden ulaşır; araya bir yarık (slot) açılır ve sensörün altına bakır dökülmez.
 - **Kristal ve dekuplaj pinlerin dibinde;** işlemci, USB pinleri konnektöre bakacak şekilde döndürülür.
@@ -467,7 +467,7 @@ The block diagram becomes regions on the board ([[lesson:placement-routing|place
 
 [[fig:floorplan]]
 
-- **Connectors on the same edge:** the noise voltage of the board ground does not appear between the two cables ([[lesson:grounding-emc|grounding and EMC]]).
+- **Connectors on the same edge:** the noise voltage of the board ground does not appear between the two cables ([[lesson:grounding-emc|grounding and return paths]]).
 - **Protection at the connector:** the PTC, the TVS and the ESD diodes; a pulse goes to ground before it enters the board.
 - **Heat away from the sensor:** the LDO at the top left, the sensor about 30 mm away in the opposite corner. Heat reaches the sensor mostly through copper; a slot is cut in between and no copper is poured under it.
 - **Crystal and decoupling at the pins;** the MCU is rotated so that its USB pins face the connector.

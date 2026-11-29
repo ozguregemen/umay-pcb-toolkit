@@ -211,7 +211,7 @@ Parçaları tek tek koymadan önce blok şemasını kart üzerinde bölgelere ç
 [[fig:floorplan]]
 
 - **Sinyal akışı:** blokları, sinyal kartı bir uçtan öbür uca kat edecek sırayla dizin; çok konuşan bloklar komşu olsun.
-- **Konnektörler kenarda,** mümkünse aynı ya da komşu kenarlarda: kablolar anten gibi davranır ve karşılıklı kenarlardaki iki kabloyu kart toprağındaki gürültü gerilimi sürer ([[lesson:grounding-emc|topraklama ve EMC]]).
+- **Konnektörler kenarda,** mümkünse aynı ya da komşu kenarlarda: kablolar anten gibi davranır ve karşılıklı kenarlardaki iki kabloyu kart toprağındaki gürültü gerilimi sürer ([[lesson:grounding-emc|topraklama ve dönüş yolu]]).
 - **Gürültülü ile sakin ayrı:** anahtarlamalı regülatör ve motor sürücü bir uçta, analog ve RF öbür uçta; gürültülü bloğun dönüş akımı sakin bölgenin altından geçmesin.
 - **Güç tek yerden girer ve dışa doğru akar:** regülatör girişin yanında, en çok akım çeken yük ona en yakın.
 - **Isı kaynaklarını dağıtın;** sıcaklık sensöründen, kristalden ve elektrolitik kondansatörlerden uzak tutun ([[lesson:thermal|termal tasarım]]).
@@ -382,7 +382,7 @@ First turn the block diagram into regions on the board (a floorplan).
 [[fig:floorplan]]
 
 - **Signal flow:** arrange the blocks in the order the signal crosses the board; blocks that talk a lot are neighbours.
-- **Connectors on the edges,** on the same or on adjacent edges if you can: cables act as antennas, and two cables on opposite edges are driven by the noise voltage across the board ground ([[lesson:grounding-emc|grounding and EMC]]).
+- **Connectors on the edges,** on the same or on adjacent edges if you can: cables act as antennas, and two cables on opposite edges are driven by the noise voltage across the board ground ([[lesson:grounding-emc|grounding and return paths]]).
 - **Noisy apart from quiet:** switching regulators and motor drivers at one end, analog and RF at the other; the return current of a noisy block must not flow under the quiet region.
 - **Power enters at one place and flows outwards:** the regulator next to the input, the heaviest load closest to it.
 - **Spread out the heat sources** and keep them away from temperature sensors, crystals and electrolytic capacitors ([[lesson:thermal|thermal design]]).

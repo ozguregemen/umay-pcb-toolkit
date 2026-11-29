@@ -85,7 +85,7 @@ Bu belge, Umay PCB Toolkit'i yaygın PCB ve elektronik hesaplayıcılarıyla kar
 
 ## Umay'ın öne çıktığı yerler
 
-- **Öğrenme yolu:** incelenen araçların hiçbirinde sıralı ders, rehberli örnek ve "kendini sına" soruları yok. Umay'da 27 ders var; her ders örnek değerlerle hesaplayıcıyı açar ve dersteki sayılar hesaplayıcıyla doğrulanmıştır.
+- **Öğrenme yolu:** incelenen araçların hiçbirinde sıralı ders, rehberli örnek ve "kendini sına" soruları yok. Umay'da 29 ders var; her ders örnek değerlerle hesaplayıcıyı açar ve dersteki sayılar hesaplayıcıyla doğrulanmıştır.
 - **Sonraki adım ve grafik:** bir sonucun altındaki kartlar, o değerin genellikle götürüldüğü hesaplayıcıyı değerler dolu olarak açar (iz genişliği → eritme akımı, DC-DC → MOSFET kayıpları, ani akım → sigorta darbe kontrolü). 24 hesaplayıcıda bir sonucun tek bir girdiyle nasıl değiştiği grafik olarak çizilir. İncelenen araçlarda hesaplar birbirinden bağımsız sayfalardır.
 - **Üretim notu oluşturucu:** Gerber dosyalarının söylemediklerini sorar ve üretim çizimine girecek numaralı notları İngilizce ya da Türkçe yazar; incelenen hesaplayıcılarda karşılığı yoktur.
 - **Formülün kaynağı:** 26 hesaplayıcıda, hesap adımlarının altında "Bu formül nereden geliyor?" kutusu ana formülün dayandığı yasayı ya da ölçümü, ona götüren adımı ve geçerlilik sınırını verir. İncelenen araçlar formülü en fazla adıyla anar.

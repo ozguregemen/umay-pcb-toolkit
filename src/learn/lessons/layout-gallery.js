@@ -448,7 +448,7 @@ Yanlış olanda pin önce besleme viasına bağlanmış, kondansatör ince bir y
 
 İz, toprak düzlemindeki bir yarığın üzerinden geçiyor. Dönüş akımı izin tam altından akmak ister; yarıkta yolu kesilir, yarığın ucundan dolanır ve sinyal ile dönüşü arasında büyük bir döngü açılır: karışma ve ışıma artar, hat empedansı o noktada bozulur. İzi yarığın çevresinden dolaştırın ya da düzlemi bütün bırakın. Referans değişmek zorundaysa geçişin hemen yanına bir dikiş viası, iki düzlem farklı gerilimdeyse bir dikiş kondansatörü koyun.
 
-**Ders:** [[lesson:signal-integrity|Sinyal bütünlüğü]] · [[lesson:grounding-emc|Topraklama ve EMC]]
+**Ders:** [[lesson:signal-integrity|Sinyal bütünlüğü]] · [[lesson:grounding-emc|Topraklama ve dönüş yolu]]
 
 ## 3 · Mikrodenetleyiciden uzak kristal
 
@@ -496,7 +496,7 @@ Giriş kondansatörü anahtardan uzakta; kondansatör → üst anahtar → alt a
 
 Gürültülü yük, dönüş akımı ADC ön katının altından geçecek biçimde yerleştirilmiş. Düzlemin direnci ve endüktansı sıfır değildir: bu akım toprakta küçük ama gerçek bir gerilim farkı yaratır ve ölçülen sinyalin referansı onunla birlikte oynar. Çözüm düzlemi bölmek değil, yerleşimdir: tek ve kesintisiz bir toprak düzlemi üzerinde gürültülü parçaları güç girişinin yanına, sakin bölümü öbür uca koyun; dönüş akımı analog bölgeye hiç uğramaz.
 
-**Ders:** [[lesson:grounding-emc|Topraklama ve EMC]] · [[lesson:analog-chain|Analog ölçüm zinciri]]
+**Ders:** [[lesson:grounding-emc|Topraklama ve dönüş yolu]] · [[lesson:analog-chain|Analog ölçüm zinciri]]
 
 ## 9 · Yolun dışında kalan koruma elemanı
 
@@ -543,7 +543,7 @@ In the wrong layout the pin goes to the supply via first and the capacitor hangs
 
 The trace runs across a slot in the ground plane. The return current wants to flow directly under the trace; at the slot its path is cut, it detours around the end of the slot, and a large loop opens between the signal and its return: crosstalk and radiation rise and the line impedance is disturbed at that point. Route the trace around the slot or keep the plane solid. If the reference has to change, put a stitching via right next to the crossing, or a stitching capacitor if the two planes are at different voltages.
 
-**Lesson:** [[lesson:signal-integrity|Signal integrity]] · [[lesson:grounding-emc|Grounding and EMC]]
+**Lesson:** [[lesson:signal-integrity|Signal integrity]] · [[lesson:grounding-emc|Grounding and return paths]]
 
 ## 3 · Crystal far from the microcontroller
 
@@ -591,7 +591,7 @@ The sense traces leave from the outside of the pads or from the current-carrying
 
 The noisy load is placed so that its return current flows under the ADC front end. The resistance and inductance of a plane are not zero: this current makes a small but real voltage difference in the ground, and the reference of the measured signal moves with it. The fix is placement, not a split plane: on one unbroken ground plane put the noisy parts next to the power entry and the quiet section at the other end; the return current then never visits the analog area.
 
-**Lesson:** [[lesson:grounding-emc|Grounding and EMC]] · [[lesson:analog-chain|Analog measurement chain]]
+**Lesson:** [[lesson:grounding-emc|Grounding and return paths]] · [[lesson:analog-chain|Analog measurement chain]]
 
 ## 9 · Protection device off the path
 

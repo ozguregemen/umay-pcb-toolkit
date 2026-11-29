@@ -12,6 +12,9 @@
 // with source and load resistance; peaking and damping per Analog Devices
 // AN-1368 "Ferrite Bead Demystified"; optimum parallel Rd–Cd damping per
 // R. W. Erickson, D. Maksimović, Fundamentals of Power Electronics, §10.4.1.
+// Radiated emission of a short cable (common-mode current) and of a small
+// loop (differential-mode current), with the limits it is compared with:
+// see the block at the end of this file.
 
 export const C0 = 299792458; // m/s
 const TAU = 2 * Math.PI;
@@ -146,5 +149,159 @@ export function lcFilter(p) {
   r.base = base;
   r.warnings = [];
   if (r.peakDb > 6) r.warnings.push('em_peaking');
+  return r;
+}
+
+// ---------------------------------------------------------------------------
+// Radiated emission: estimate of the maximum field strength
+// ---------------------------------------------------------------------------
+//
+// Far field of electrically short structures (C. R. Paul, Introduction to
+// Electromagnetic Compatibility, 2nd ed., Wiley 2006: maximum emission of
+// differential-mode and common-mode currents), in free space:
+//
+//   small loop, differential-mode current   E = 1.316e-14 · I · f² · A / d
+//   short cable, common-mode current        E = 1.257e-6 · I_C · f · L / d
+//
+// E in V/m, I in A, f in Hz, A in m², L and d in m. I_C is the common-mode
+// current PER CONDUCTOR of a two-wire cable: a current clamp around the whole
+// cable reads I = 2·I_C. Above the reflecting ground plane of a test site the
+// direct and the reflected wave can arrive in phase, which doubles the field:
+// the worst case, and the one a height scan of the antenna looks for
+// (H. W. Ott, Electromagnetic Compatibility Engineering, Wiley 2009, gives the
+// same expressions with that factor included).
+// Published check: I_C = 8 µA on a 1 m cable at 30 MHz gives 100 µV/m at 3 m,
+// the FCC Class B limit (B. Adamczyk, In Compliance Magazine, 2020).
+//
+// Limits: FCC 47 CFR 15.109(a) (Class B, 3 m) and (b) (Class A, 10 m), in
+// µV/m; at a band edge the tighter limit applies (15.109(c)). The CISPR 32 /
+// EN 55032 values (10 m, in dBµV/m) are the widely published ones, taken from
+// secondary sources and not from the standard itself. A limit is converted to
+// another measurement distance with 20 dB per decade (field ∝ 1/d), the
+// extrapolation factor of 47 CFR 15.31(f)(1), also used in 15.109(g)(2).
+
+export const RAD_LOOP = 1.316e-14; // V/m per A·Hz²·m² at 1 m
+export const RAD_CABLE = 1.257e-6; // V/m per A·Hz·m at 1 m, current per conductor
+
+/**
+ * Limits of radiated emission. `unit` is how the table states the value:
+ * 'uV' = µV/m, 'dB' = dBµV/m. Bands are [from Hz, to Hz, value]; a band
+ * includes its upper edge (the lower, tighter limit applies there), the first
+ * band also its lower one; `to` = null: no upper end.
+ */
+export const RAD_LIMITS = {
+  fccb: { distanceM: 3, unit: 'uV', bands: [[30e6, 88e6, 100], [88e6, 216e6, 150], [216e6, 960e6, 200], [960e6, null, 500]] },
+  fcca: { distanceM: 10, unit: 'uV', bands: [[30e6, 88e6, 90], [88e6, 216e6, 150], [216e6, 960e6, 210], [960e6, null, 300]] },
+  c32b: { distanceM: 10, unit: 'dB', bands: [[30e6, 230e6, 30], [230e6, 1e9, 37]] },
+  c32a: { distanceM: 10, unit: 'dB', bands: [[30e6, 230e6, 40], [230e6, 1e9, 47]] },
+};
+
+/** Field strength in V/m → level in dBµV/m. */
+export const dbMicrovolt = (vPerM) => 20 * Math.log10(vPerM * 1e6);
+
+/**
+ * The limit of table `id` at fHz, at the distance the table is written for:
+ * { id, distanceM, unit, fromHz, toHz, uv (µV/m), db (dBµV/m) }, or null when
+ * the table has no value at that frequency (or does not exist).
+ */
+export function radLimit(id, fHz) {
+  const table = Object.hasOwn(RAD_LIMITS, id) ? RAD_LIMITS[id] : null;
+  if (!table || !(fHz > 0)) return null;
+  const band = table.bands.find(([from, to], i) => (i === 0 ? fHz >= from : fHz > from) && (to === null || fHz <= to));
+  if (!band) return null;
+  const [fromHz, toHz, value] = band;
+  const inDb = table.unit === 'dB';
+  return {
+    id, distanceM: table.distanceM, unit: table.unit, fromHz, toHz,
+    uv: inDb ? 10 ** (value / 20) : value,
+    db: inDb ? value : 20 * Math.log10(value),
+  };
+}
+
+const positive = (x) => typeof x === 'number' && Number.isFinite(x) && x > 0;
+
+/**
+ * Maximum radiated field of a short cable or a small loop, and its margin to a limit.
+ *
+ * @param {object} p
+ * @param {'cable'|'loop'} [p.source]  anything but 'loop' is the cable
+ * @param {number} p.fHz               frequency (Hz)
+ * @param {number} p.currentA          cable: common-mode current read by a clamp around the whole
+ *                                     cable (= 2·I_C); loop: the loop current (A)
+ * @param {number} [p.lengthM]         cable length (m)
+ * @param {number} [p.areaM2]          loop area (m²)
+ * @param {number} p.distanceM         measurement distance (m)
+ * @param {boolean} [p.reflection]     reflecting ground plane: the field doubles (default true)
+ * @param {string} [p.limit]           key of RAD_LIMITS, or 'none'
+ *
+ * Returns { ok: false, errors } for input that cannot be calculated. Otherwise
+ * the field (freeVm in free space, fieldVm with the reflection, levelDb in
+ * dBµV/m), the wavelength with λ/4, λ/10 and the far-field boundary λ/(2π),
+ * and `limit`: null without a table or outside its frequency range, else the
+ * table value, the limit at distanceM, the margin (positive = below the
+ * limit), pass, and the largest current (and loop area) that meets the limit.
+ */
+export function radiated(p) {
+  const { fHz, currentA, lengthM, areaM2, distanceM } = p ?? {};
+  const loop = p?.source === 'loop';
+  const reflection = p?.reflection !== false;
+  if (![fHz, currentA, loop ? areaM2 : lengthM, distanceM].every(positive)) return { ok: false, errors: ['em_rPositive'] };
+
+  const factor = reflection ? 2 : 1;
+  const icA = currentA / 2; // per conductor (cable only)
+  const freeVm = loop
+    ? (RAD_LOOP * currentA * fHz * fHz * areaM2) / distanceM
+    : (RAD_CABLE * icA * fHz * lengthM) / distanceM;
+  const fieldVm = factor * freeVm;
+  const lambda = C0 / fHz;
+  const r = {
+    ok: true, source: loop ? 'loop' : 'cable', fHz, currentA, distanceM, reflection, factor,
+    freeVm, fieldVm, freeDb: dbMicrovolt(freeVm), levelDb: dbMicrovolt(fieldVm),
+    lambda, quarterM: lambda / 4, tenthM: lambda / 10, nearM: lambda / (2 * Math.PI),
+  };
+  if (loop) {
+    r.areaM2 = areaM2;
+    r.sideM = Math.sqrt(areaM2); // side of a square loop of that area
+    r.short = r.sideM <= r.tenthM;
+  } else {
+    r.lengthM = lengthM;
+    r.icA = icA;
+    r.short = lengthM <= r.quarterM;
+  }
+  r.farField = distanceM >= r.nearM;
+
+  // The limit at this frequency, converted to the measurement distance (field ∝ 1/d).
+  const known = Object.hasOwn(RAD_LIMITS, p?.limit);
+  const at = known ? radLimit(p.limit, fHz) : null;
+  r.limitId = known ? p.limit : 'none';
+  r.limit = null;
+  if (at) {
+    const limitVm = (at.uv * 1e-6 * at.distanceM) / distanceM;
+    const ratio = limitVm / fieldVm;
+    r.limit = {
+      id: at.id, unit: at.unit, fromHz: at.fromHz, toHz: at.toHz,
+      tableDistanceM: at.distanceM, tableUv: at.uv, tableDb: at.db,
+      converted: distanceM !== at.distanceM,
+      fieldVm: limitVm, levelDb: dbMicrovolt(limitVm),
+      marginDb: 20 * Math.log10(ratio),
+      pass: fieldVm <= limitVm,
+      maxCurrentA: currentA * ratio,
+    };
+    if (loop) r.limit.maxAreaM2 = areaM2 * ratio;
+    else r.limit.maxIcA = (currentA * ratio) / 2;
+  }
+
+  // Numbers that overflow or vanish are reported, not shown.
+  const lim = r.limit;
+  const sizes = [freeVm, fieldVm, lambda, r.tenthM, r.nearM, loop ? r.sideM : icA,
+    ...(lim ? [lim.fieldVm, lim.maxCurrentA, loop ? lim.maxAreaM2 : lim.maxIcA] : [])];
+  const levels = [r.freeDb, r.levelDb, ...(lim ? [lim.levelDb, lim.marginDb] : [])];
+  if (!sizes.every(positive) || !levels.every(Number.isFinite)) return { ok: false, errors: ['em_rRange'] };
+
+  r.warnings = [];
+  if (r.limit && !r.limit.pass) r.warnings.push(loop ? 'em_rOverLoop' : 'em_rOverCable');
+  if (!r.short) r.warnings.push(loop ? 'em_rLoopBig' : 'em_rLong');
+  if (!r.farField) r.warnings.push('em_rNear');
+  if (known && !at) r.warnings.push('em_rNoLimit');
   return r;
 }

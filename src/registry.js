@@ -66,7 +66,7 @@ export const TOOLS = [
     load: () => import('./pages/linkbudget.js') },
   { id: 'matching', cat: 'rf', icon: 'smith', keywords: 'empedans eşleştirme impedance matching l network π pi t smith chart abak lc rf anten antenna',
     load: () => import('./pages/matching.js') },
-  { id: 'emc', cat: 'rf', icon: 'shield', keywords: 'emc emi dikiş via stitching aralık slot yarık rezonans resonance lc filtre filter ferrit ferrite boncuk bead λ/20',
+  { id: 'emc', cat: 'rf', icon: 'shield', keywords: 'emc emi dikiş via stitching aralık slot yarık rezonans resonance lc filtre filter ferrit ferrite boncuk bead λ/20 yayılan emisyon radiated emission alan şiddeti field strength ortak mod common mode akım kıskacı current clamp döngü loop kablo cable fcc part 15 cispr 32 en 55032 sınıf class dbµv/m',
     load: () => import('./pages/emc.js') },
   { id: 'powertree', cat: 'power', icon: 'tree', keywords: 'güç ağacı power tree bütçe budget ray rail regülatör regulator ldo buck boost verim efficiency kayıp loss tüketim',
     load: () => import('./pages/powertree.js') },

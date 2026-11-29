@@ -184,7 +184,7 @@ ESD akımının ideal yolu, devrenin içinden geçmeden şasiye ve oradan topra�
 - Plastik kutulu ürünlerde kıvılcım boşluklardan ve birleşim yerlerinden girer: hassas devreleri bu açıklıklardan uzak tutun, butonlarda yalıtkan kapak kullanın, dokunulabilen metal parçaları ya toprağa bağlayın ya da tamamen yalıtın.
 - Pilli ve toprağa bağlı olmayan cihazlar da ESD görür; deşarj akımı cihazın kendi kapasitesine akar. TVS yine gereklidir.
 
-Yerleşimin geri kalanı için [[lesson:grounding-emc|topraklama ve EMC dersine]] bakın.
+Yerleşimin geri kalanı için [[lesson:grounding-emc|topraklama ve dönüş yolu dersine]] bakın.
 
 ## EFT ve surge için ne değişir?
 
@@ -344,7 +344,7 @@ The ideal path for ESD current is to chassis and on to earth, without passing th
 - In plastic enclosures the spark enters through gaps and seams: keep sensitive circuits away from these openings, use insulating caps on buttons, and either ground touchable metal parts or insulate them completely.
 - Battery-powered, ungrounded devices see ESD too; the discharge current flows into the device’s own capacitance. A TVS is still needed.
 
-For the rest of the layout see the [[lesson:grounding-emc|grounding and EMC lesson]].
+For the rest of the layout see the [[lesson:grounding-emc|grounding and return paths lesson]].
 
 ## What changes for EFT and surge?
 

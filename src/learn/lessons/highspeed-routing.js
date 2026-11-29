@@ -269,7 +269,7 @@ Değerler arayüz aracından alınmıştır; kaynakları parantez içindedir.
 
 ## Sırada ne var?
 
-Kablo tarafındaki gürültü ve şasi bağlantısı için [[lesson:grounding-emc|topraklama ve EMC]] dersine bakın; sıradaki ders [[lesson:rf-antennas|RF ve antenler]].
+Kablo tarafındaki gürültü ve şasi bağlantısı için [[lesson:emc|EMC]] dersine bakın; sıradaki ders [[lesson:rf-antennas|RF ve antenler]].
 `,
     en: `
 ## Why it matters
@@ -415,7 +415,7 @@ The values come from the interfaces tool; their sources are in brackets.
 
 ## What next?
 
-For noise on the cable side and the chassis connection see [[lesson:grounding-emc|grounding and EMC]]; the next lesson is [[lesson:rf-antennas|RF and antennas]].
+For noise on the cable side and the chassis connection see the [[lesson:emc|EMC]] lesson; the next lesson is [[lesson:rf-antennas|RF and antennas]].
 `,
   },
 };

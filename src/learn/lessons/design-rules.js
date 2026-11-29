@@ -215,7 +215,7 @@ Bakır dökümün (zone) kendi kuralları vardır:
 - **Açıklık:** döküm, katmanındaki her netle komşudur; ona izden biraz fazlasını verin (örnekte 0,3 mm). Empedans kontrollü bir ize yaklaşan döküm empedansı da düşürür: uzak tutun ya da hattı eş düzlemli (coplanar) yapı olarak hesaplayın.
 - **En küçük genişlik:** dar boğazlar ve ince bakır şeritleri aşındırmada kalkıp başka yere yapışabilir; en az varsayılan iz genişliğini verin.
 - **Termal rölyef:** lehimlenen padler döküme kollarla (spoke) bağlanır ki ısınabilsinler. Kollar birlikte pinin akımını taşımalıdır: 0,3 mm’lik dört kol 1,2 mm bakır eder, 2 A’lik hatta yeter. Vialar doğrudan bağlanır; lehimlenmezler.
-- **Adalar:** hiçbir yere bağlı kalmayan bakırı araca sildirin ([[lesson:grounding-emc|topraklama ve EMC]]).
+- **Adalar:** hiçbir yere bağlı kalmayan bakırı araca sildirin ([[lesson:grounding-emc|topraklama ve dönüş yolu]]).
 - **Öncelik:** iki döküm üst üste gelirse önceliği yüksek olan önce dolar: küçük 5 V dökümü, çevresindeki GND dökümünden önce.
 
 ## Maske, pasta ve serigrafi
@@ -395,7 +395,7 @@ A copper pour (zone) has rules of its own:
 - **Clearance:** a pour is the neighbour of every net on its layer; give it a little more than a trace (0.3 mm in the example). Close to an impedance-controlled trace it also lowers the impedance: keep it away or calculate a coplanar line.
 - **Minimum width:** narrow necks and thin copper slivers can lift during etching and stick elsewhere; use at least the default trace width.
 - **Thermal relief:** soldered pads connect to the pour through spokes so that they can heat up. Together the spokes must carry the pin’s current: four 0.3 mm spokes are 1.2 mm of copper, enough for the 2 A rail. Vias connect directly; they are not soldered.
-- **Islands:** let the tool remove copper that ends up connected to nothing ([[lesson:grounding-emc|grounding and EMC]]).
+- **Islands:** let the tool remove copper that ends up connected to nothing ([[lesson:grounding-emc|grounding and return paths]]).
 - **Priority:** where two pours overlap, the higher priority fills first: the small 5 V pour before the GND pour around it.
 
 ## Mask, paste and silkscreen

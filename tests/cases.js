@@ -40,10 +40,11 @@ import { cases as embresistor } from './cases/embresistor.js';
 import { cases as units } from './cases/units.js';
 import { cases as mechanical } from './cases/mechanical.js';
 import { cases as diffvia } from './cases/diffvia.js';
+import { cases as emcrad } from './cases/emcrad.js';
 
 export const cases = [
   ...pcb, ...si, ...power, ...circuit, ...extra,
   ...matching, ...interfaces, ...stackup, ...circuit2, ...power2,
   ...diagrams, ...integrity, ...search, ...math, ...tolerance, ...powertree, ...arith, ...thermalvia, ...dcdrop,
-  ...termination, ...protection, ...stencil, ...holdup, ...linkbudget, ...xtalgm, ...nextsteps, ...sweep, ...fabnotes, ...report, ...panel, ...cable, ...kicadrules, ...origin, ...landpattern, ...spacing, ...embresistor, ...units, ...mechanical, ...diffvia,
+  ...termination, ...protection, ...stencil, ...holdup, ...linkbudget, ...xtalgm, ...nextsteps, ...sweep, ...fabnotes, ...report, ...panel, ...cable, ...kicadrules, ...origin, ...landpattern, ...spacing, ...embresistor, ...units, ...mechanical, ...diffvia, ...emcrad,
 ];

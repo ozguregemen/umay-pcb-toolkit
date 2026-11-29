@@ -301,7 +301,7 @@ Tablo, şönt hesaplayıcısındaki hata bütçesiyle aynıdır. Hesaplayıcı A
 - **Gürültüden uzak durun:** sensör izini kısa tutun; anahtarlamalı regülatörün SW düğümünden, bobinden, saat ve PWM hatlarından uzak geçirin ([[lesson:power-layout|güç kaynağı yerleşimi]]).
 - **Dönüş yolu:** analog izi kesintisiz bir toprak düzleminin üzerinden götürün. Sensörün toprağı büyük akımlarla yol paylaşmasın: 5 mΩ’luk ortak bir bakırdan geçen 1 A, ölçüme 5 mV (6 LSB) ekler.
 - **Kondansatörler pinde:** filtre kondansatörünü ADC pininin dibine koyun; VREF+ ve VDDA’yı da pinde dekuple edin ([[lesson:pdn|güç dağıtımı]]).
-- **Toprağı bölmeyin, yerleşimle ayırın:** tek ve kesintisiz bir düzlem kullanın, analog bölümü kartın sakin bir köşesine koyun ([[lesson:grounding-emc|topraklama ve EMC]]). Megaohm mertebesindeki düğümlerde kaçak akıma karşı koruma halkası (guard ring) düşünün.
+- **Toprağı bölmeyin, yerleşimle ayırın:** tek ve kesintisiz bir düzlem kullanın, analog bölümü kartın sakin bir köşesine koyun ([[lesson:grounding-emc|topraklama ve dönüş yolu]]). Megaohm mertebesindeki düğümlerde kaçak akıma karşı koruma halkası (guard ring) düşünün.
 - **Kelvin izleri:** şönt pedlerinin iç kenarından çıkan iki izi yan yana, bir çift olarak yükseltece götürün; akım taşıyan bakırı akıma göre boyutlandırın ([[lesson:trace-current|akım taşıyan izler]]).
 - **Isı:** NTC’yi ölçmek istediğiniz noktaya koyun; regülatör ve şönt gibi ısınan parçalardan uzak tutun ([[lesson:thermal|termal tasarım]]).
 
@@ -488,7 +488,7 @@ The table matches the error budget in the shunt calculator. The calculator does 
 - **Stay away from noise:** keep the sensor trace short and route it away from the SW node and inductor of a switching regulator and from clock and PWM lines (see [[lesson:power-layout|power supply layout]]).
 - **Return path:** route the analog trace over an unbroken ground plane. Do not let the sensor ground share a path with large currents: 1 A through 5 mΩ of shared copper adds 5 mV (6 LSB) to the measurement.
 - **Capacitors at the pins:** put the filter capacitor right at the ADC pin, and decouple VREF+ and VDDA at their pins too (see [[lesson:pdn|power distribution]]).
-- **Do not split the ground; partition by placement:** use one unbroken plane and put the analog section in a quiet corner of the board (see [[lesson:grounding-emc|grounding and EMC]]). For nodes in the megaohm range, consider a guard ring against leakage.
+- **Do not split the ground; partition by placement:** use one unbroken plane and put the analog section in a quiet corner of the board (see [[lesson:grounding-emc|grounding and return paths]]). For nodes in the megaohm range, consider a guard ring against leakage.
 - **Kelvin traces:** route the two traces from the inner edges of the shunt pads side by side, as a pair, to the amplifier; size the current-carrying copper for the current (see [[lesson:trace-current|current-carrying traces]]).
 - **Heat:** place the NTC at the point you want to measure and keep it away from parts that get hot, such as the regulator and the shunt (see [[lesson:thermal|thermal design]]).
 
