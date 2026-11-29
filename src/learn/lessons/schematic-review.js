@@ -131,7 +131,7 @@ Kristalin iki yük kondansatörü eşitse değerleri C1 = C2 = 2 · (CL − Cs) 
 ## 7. tur: koruma ve test noktaları
 
 - Dış dünyaya açılan her hatta ESD koruması, güç girişinde ters polarite ve aşırı akım koruması var mı ([[lesson:esd-protection|ESD ve koruma]])?
-- Röle bobini gibi endüktif yüklerde serbest geçiş (flyback) diyotu var mı?
+- Röle bobini gibi endüktif yüklerde serbest geçiş (flyback) diyotu var mı ([[lesson:driving-loads|yük sürmek]])?
 - Her rayda ve önemli sinyallerde (reset, saat, SW düğümü) test noktası, osiloskop toprağı için birden fazla GND noktası, bir debug konnektörü (SWD/JTAG) ve bir UART konsolu var mı?
 - Rayları ayırmak ve akım ölçmek için 0 Ω köprüler veya şönt yerleri bırakıldı mı ([[lesson:bring-up|kartın ilk çalıştırılması]])?
 
@@ -286,7 +286,7 @@ With two equal load capacitors, a crystal needs C1 = C2 = 2 · (CL − Cs). Cs i
 ## Pass 7: protection and test points
 
 - Does every line exposed to the outside world have ESD protection, and the power input reverse-polarity and overcurrent protection (see [[lesson:esd-protection|ESD and protection]])?
-- Do inductive loads such as relay coils have a flyback diode?
+- Do inductive loads such as relay coils have a flyback diode ([[lesson:driving-loads|driving loads]])?
 - Are there test points on every rail and key signal (reset, clocks, SW node), several GND points for scope grounds, a debug connector (SWD/JTAG) and a UART console?
 - Are 0 Ω links or shunt footprints left to separate rails and measure current (see [[lesson:bring-up|board bring-up]])?
 

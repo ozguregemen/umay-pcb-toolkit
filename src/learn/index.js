@@ -24,6 +24,7 @@ export const LESSONS = [
   { id: 'design-rules', part: 'basics', minutes: 13, tools: ['trace', 'spacing', 'impedance', 'via', 'stackup', 'interfaces', 'kicadrules', 'mechanical'] },
   { id: 'placement-routing', part: 'basics', minutes: 14, tools: ['trace', 'via', 'fanout', 'crosstalk', 'stackup'] },
   { id: 'circuit-basics', part: 'basics', minutes: 12, tools: ['ohm', 'divider', 'led', 'rc', 'eseries', 'colorcode', 'combine', 'timer555'] },
+  { id: 'driving-loads', part: 'basics', minutes: 16, tools: ['switch', 'mosfet', 'thermal', 'inrush', 'protection'] },
   { id: 'analog-chain', part: 'basics', minutes: 16, tools: ['adc', 'ntc', 'shunt', 'opamp', 'divider', 'rc'] },
   { id: 'impedance', part: 'signal', minutes: 12, tools: ['impedance', 'signal', 'reflection', 'interfaces'] },
   { id: 'signal-integrity', part: 'signal', minutes: 12, tools: ['signal', 'crosstalk', 'reflection', 'termination', 'interfaces'] },
