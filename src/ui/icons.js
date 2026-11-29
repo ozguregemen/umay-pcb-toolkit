@@ -10,6 +10,7 @@ const P = {
   trace: '<path d="M3 17h5l3-10h10"/><path d="M3 21h18" opacity=".4"/>',
   spacing: '<path d="M4 4v16M20 4v16M8 12h8M8 12l3-3M8 12l3 3M16 12l-3-3M16 12l-3 3"/>',
   via: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/>',
+  viapair: '<circle cx="7.5" cy="12" r="4.5"/><circle cx="16.5" cy="12" r="4.5"/><circle cx="7.5" cy="12" r="1.3"/><circle cx="16.5" cy="12" r="1.3"/>',
   pad: '<rect x="4" y="4" width="16" height="16" rx="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 4v4.5"/>',
   fuse: '<rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 12c2-3 3 3 5 0s3 3 5 0"/>',
   book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 7h6M9 11h6"/>',

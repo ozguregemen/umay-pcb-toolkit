@@ -18,7 +18,7 @@ for (const tool of TOOLS) {
 
 /** Calculators that explain their main formula. */
 const EXPECTED = [
-  'trace', 'via', 'fusing', 'impedance', 'crosstalk', 'termination', 'signal', 'stencil', 'landpattern', 'embresistor', 'linkbudget', 'antenna', 'xtalgm',
+  'trace', 'via', 'fusing', 'impedance', 'crosstalk', 'termination', 'signal', 'stencil', 'landpattern', 'embresistor', 'diffvia', 'linkbudget', 'antenna', 'xtalgm',
   'dcdc', 'thermal', 'thermalvia', 'pdn', 'holdup', 'divider', 'rc', 'led', 'i2c', 'ntc', 'shunt', 'adc',
 ];
 

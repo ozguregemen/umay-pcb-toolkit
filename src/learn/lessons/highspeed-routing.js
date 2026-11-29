@@ -154,7 +154,7 @@ Via sinyali başka bir katmana taşır; dönüş akımı da aynı yerde düzlem 
 - **İki via birlikte ve simetrik:** yan yana ve iki izde de aynı noktada. Kaydırılmış vialar çifti ayırır ve uzunluk farkı ekler.
 - **Her sinyal viasının yanına bir dönüş viası.** İki katmanın referansı da topraksa (L2’nin üzerindeki L1; L3’teki bir toprak dökümüne bakan L4) sinyal viasının yanındaki GND viası iki düzlemi birleştirir. TI bu viayı 200 mil (≈ 5 mm) içinde ister; ne kadar yakınsa o kadar iyidir.
 - **Topraktan güç düzlemine:** dört katmanlı kartta L4, L3’teki güç düzlemine bakar. GND viası GND ile 3,3 V’u birleştiremez; dönüş akımı için viaların yanına, iki düzlem arasına bir dikiş kondansatörü gerekir (araçtaki AMD DDR kılavuzu: 300 mil içinde 0,1 µF). Daha iyisi L1’de kalmaktır.
-- **Antipad:** vianın düzlemlerdeki boşluğu dar kalırsa via kapasitif bir çukur olur; TI hızlı çiftlerde yaklaşık 30 mil verir.
+- **Antipad:** vianın düzlemlerdeki boşluğu dar kalırsa via kapasitif bir çukur olur; TI hızlı çiftlerde yaklaşık 30 mil verir ([[calc:diffvia?ex=own&d=0.25&d_u=mm&s=1&s_u=mm&a=0.76&a_u=mm|0,76 mm açıklıkla via çiftinin empedansı]]).
 - **Stub (saplama):** L1’den L4’e giden via gövdesinin tamamını kullanır; stub kalmaz. Stub, sinyal daha kalın bir yığında iç katmandan ayrıldığında oluşur. Altı katmanlı, 1,6 mm’lik bir kartta L3’ten ayrılan sinyal yaklaşık 1,2 mm stub bırakır; bu parça FR-4’te 30 GHz civarında çeyrek dalga rezonansına girer. USB 2.0 ve Ethernet için bu çok uzaktadır; 5–10 Gbit/s’lik çiftlerde TI stub’ı 15 mil’in (0,38 mm) altında tutar, uzunsa geri deldirir (back-drill).
 
 [[calc:via?d=0.3&d_u=mm&L=1.6&stub=1.2&stub_u=mm&er=4.3|1,2 mm’lik via stub’ı]]
@@ -300,7 +300,7 @@ A via takes the signal to another layer; its return current has to change planes
 - **Both vias together and symmetric:** side by side, at the same point of both traces. Staggered vias split the pair and add a length mismatch.
 - **A return via next to each signal via.** If both layers refer to ground (L1 above L2; L4 facing a ground pour on L3), a GND via beside the signal via joins the two planes. TI wants it within 200 mil (≈ 5 mm); the closer the better.
 - **From ground to a power plane:** on the four-layer board L4 faces the power plane on L3. A GND via cannot join GND and 3.3 V; the return current needs a stitching capacitor between the two planes next to the vias (AMD’s DDR guideline in the tool: 0.1 µF within 300 mil). Better still, stay on L1.
-- **Antipad:** a tight clearance in the planes makes the via a capacitive dip; TI gives about 30 mil for fast pairs.
+- **Antipad:** a tight clearance in the planes makes the via a capacitive dip; TI gives about 30 mil for fast pairs ([[calc:diffvia?ex=own&d=0.25&d_u=mm&s=1&s_u=mm&a=0.76&a_u=mm|impedance of the via pair with a 0.76 mm opening]]).
 - **Stubs:** a via used from L1 to L4 uses its whole barrel, so no stub remains. A stub appears when the signal leaves on an inner layer of a thicker stack. On a six-layer, 1.6 mm board a signal that leaves on L3 keeps about 1.2 mm of stub, a quarter-wave resonator near 30 GHz in FR-4. That is far away for USB 2.0 and Ethernet; on 5–10 Gbit/s pairs TI keeps stubs below 15 mil (0.38 mm) and back-drills longer ones.
 
 [[calc:via?d=0.3&d_u=mm&L=1.6&stub=1.2&stub_u=mm&er=4.3|A 1.2 mm via stub]]

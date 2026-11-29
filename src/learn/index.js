@@ -27,7 +27,7 @@ export const LESSONS = [
   { id: 'analog-chain', part: 'basics', minutes: 16, tools: ['adc', 'ntc', 'shunt', 'opamp', 'divider', 'rc'] },
   { id: 'impedance', part: 'signal', minutes: 12, tools: ['impedance', 'signal', 'reflection', 'interfaces'] },
   { id: 'signal-integrity', part: 'signal', minutes: 12, tools: ['signal', 'crosstalk', 'reflection', 'termination', 'interfaces'] },
-  { id: 'highspeed-routing', part: 'signal', minutes: 13, tools: ['interfaces', 'impedance', 'termination', 'signal', 'crosstalk', 'via'] },
+  { id: 'highspeed-routing', part: 'signal', minutes: 13, tools: ['interfaces', 'impedance', 'termination', 'signal', 'crosstalk', 'via', 'diffvia'] },
   { id: 'rf-antennas', part: 'signal', minutes: 12, tools: ['antenna', 'inductor', 'matching', 'linkbudget', 'impedance', 'reflection', 'attenuator'] },
   { id: 'pdn', part: 'power', minutes: 12, tools: ['pdn', 'dcdc', 'holdup'] },
   { id: 'thermal', part: 'power', minutes: 10, tools: ['thermal', 'thermalvia', 'via', 'trace'] },

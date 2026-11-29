@@ -52,6 +52,8 @@ export const TOOLS = [
     load: () => import('./pages/termination.js') },
   { id: 'crosstalk', cat: 'si', icon: 'crosstalk', keywords: 'crosstalk karışma next fext 3w coupling kuplaj',
     load: () => import('./pages/crosstalk.js') },
+  { id: 'diffvia', cat: 'si', icon: 'viapair', keywords: 'diferansiyel via differential via via çifti via pair antipad anti-pad düzlem açıklığı plane opening clearance etkin dk dkeff anizotropi anisotropy saplama stub back-drill geri delme twin-rod simonovich backplane',
+    load: () => import('./pages/diffvia.js') },
   { id: 'reflection', cat: 'rf', icon: 'reflect', keywords: 'reflection yansıma vswr return loss geri dönüş kaybı gamma mismatch uyumsuzluk',
     load: () => import('./pages/reflection.js') },
   { id: 'attenuator', cat: 'rf', icon: 'attenuator', keywords: 'attenuator zayıflatıcı pad pi t bridged köprülü rf db',

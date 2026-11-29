@@ -35,6 +35,15 @@ export const NEXT = {
   via: [
     { to: 'fusing', why: 'next_via_fusing', q: (r, v, u) => ({ k: 'via', d: mm(v.d, u.d), d_u: 'mm', p: v.p, p_u: u.p }) },
     { to: 'trace', why: 'next_via_trace', q: (r, v, u) => ({ mode: 'width', I: amp(v.I, u.I), I_u: finite(v.I) ? 'A' : undefined }) },
+    // The same drill and laminate as one via of a differential pair.
+    { to: 'diffvia', why: 'next_via_diffvia', q: (r, v, u) => ({ ex: 'own', d: mm(v.d, u.d), d_u: 'mm', er: v.er }) },
+  ],
+  diffvia: [
+    // The pair as a load on the line that feeds it: how much of the signal comes back.
+    { to: 'reflection', why: 'next_diffvia_reflection',
+      q: (r, v) => (finite(r.zDiffOhm, v.zt) ? { mode: 'load', z0: v.zt, r: Number(r.zDiffOhm.toPrecision(4)), x: 0 } : null) },
+    { to: 'via', why: 'next_diffvia_via',
+      q: (r, v, u) => ({ d: mm(v.d, u.d), d_u: 'mm', er: v.er, stub: mm(v.stub, u.stub), stub_u: finite(v.stub) ? 'mm' : undefined }) },
   ],
   impedance: [
     // A single-ended line can be terminated with the page's own Z0 and delay.

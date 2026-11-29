@@ -38,6 +38,7 @@ Bu belge, Umay PCB Toolkit'i yaygın PCB ve elektronik hesaplayıcılarıyla kar
 | Kenardan kuplajlı dışındaki diferansiyeller (broadside) | ✗ | ✓ | ✗ | ✓ |
 | Via: DC, termal, L/C, adım yanıtı | ✓ | ✓ | ✓ | ✓ |
 | Via saplama (stub) rezonansı | ✓ **yeni** | ◐ (diferansiyel via) | ✗ | ✓ |
+| Diferansiyel via empedansı (Simonovich yöntemi) | ✓ **yeni** (düzlemsiz üst sınırla birlikte; üç açıklık biçimi) | ✓ (aynı denklemler) | ✗ | ✓ (alan çözücü) |
 | Pad ve halka (IPC-2221/2222/6012) | ✓ | ✓ | ◐ | ◐ |
 | Pad arası iz geçişi (BGA) | ✓ **yeni** | ✓ | ✗ | ✗ |
 | SMD pad boyutu (IPC-7351 yöntemi: Z, G, X) | ✓ **yeni** (çip, gull-wing, QFN/DFN) | ◐ (yalnız BGA land çapı) | ✗ | — (incelenmedi) |
@@ -76,6 +77,7 @@ Bu belge, Umay PCB Toolkit'i yaygın PCB ve elektronik hesaplayıcılarıyla kar
 - **Saturn:** birim uzunluk L ve C, via rezonans frekansı → eklendi.
 - **Saturn:** kristal yük kondansatörleri ve PPM, seri/paralel R-L-C, spiral bobin, Pi/T zayıflatıcı, pad arası iz geçişi → ayrı hesaplayıcılar olarak eklendi.
 - **Saturn:** gömülü direnç, mekanik tablolar (matkap ve vida) ve dikdörtgen ↔ kutupsal dönüşüm → eklendi. Gömülü dirençte toleransların direnci ne kadar oynattığı ve güç yoğunluğu; vidada kartın üstüne oturan baş, pul ya da somunun çapı ve çevresindeki yasak bölge de hesaplanır.
+- **Saturn:** diferansiyel via empedansı → eklendi. Yöntem Saturn'ün kullandığı Simonovich denklemleridir; makaledeki örnekte iki araç aynı sonucu verir (via başına 31,78 Ω, etkin Dk 6,75). Umay ayrıca yöntemin geçerlilik sınırını ve az düzlemli kartların yaklaştığı üst sınırı gösterir.
 - **KiCad:** koaksiyel ve iki telli hat, köprülü T zayıflatıcı, renk kodu → eklendi.
 - **Sierra / Polar / Rogers:** bakır pürüzlülüğünün iletken kaybına etkisi (Hammerstad modeli), via saplama rezonansı, yansıma hesaplayıcısı → eklendi.
 - **Digi-Key / mbedded.ninja:** 555 zamanlayıcı, SMD direnç kodları, buck/boost güç katı → eklendi.
@@ -84,9 +86,9 @@ Bu belge, Umay PCB Toolkit'i yaygın PCB ve elektronik hesaplayıcılarıyla kar
 ## Umay'ın öne çıktığı yerler
 
 - **Öğrenme yolu:** incelenen araçların hiçbirinde sıralı ders, rehberli örnek ve "kendini sına" soruları yok. Umay'da 27 ders var; her ders örnek değerlerle hesaplayıcıyı açar ve dersteki sayılar hesaplayıcıyla doğrulanmıştır.
-- **Sonraki adım ve grafik:** bir sonucun altındaki kartlar, o değerin genellikle götürüldüğü hesaplayıcıyı değerler dolu olarak açar (iz genişliği → eritme akımı, DC-DC → MOSFET kayıpları, ani akım → sigorta darbe kontrolü). 23 hesaplayıcıda bir sonucun tek bir girdiyle nasıl değiştiği grafik olarak çizilir. İncelenen araçlarda hesaplar birbirinden bağımsız sayfalardır.
+- **Sonraki adım ve grafik:** bir sonucun altındaki kartlar, o değerin genellikle götürüldüğü hesaplayıcıyı değerler dolu olarak açar (iz genişliği → eritme akımı, DC-DC → MOSFET kayıpları, ani akım → sigorta darbe kontrolü). 24 hesaplayıcıda bir sonucun tek bir girdiyle nasıl değiştiği grafik olarak çizilir. İncelenen araçlarda hesaplar birbirinden bağımsız sayfalardır.
 - **Üretim notu oluşturucu:** Gerber dosyalarının söylemediklerini sorar ve üretim çizimine girecek numaralı notları İngilizce ya da Türkçe yazar; incelenen hesaplayıcılarda karşılığı yoktur.
-- **Formülün kaynağı:** 25 hesaplayıcıda, hesap adımlarının altında "Bu formül nereden geliyor?" kutusu ana formülün dayandığı yasayı ya da ölçümü, ona götüren adımı ve geçerlilik sınırını verir. İncelenen araçlar formülü en fazla adıyla anar.
+- **Formülün kaynağı:** 26 hesaplayıcıda, hesap adımlarının altında "Bu formül nereden geliyor?" kutusu ana formülün dayandığı yasayı ya da ölçümü, ona götüren adımı ve geçerlilik sınırını verir. İncelenen araçlar formülü en fazla adıyla anar.
 - **Hesap adımları:** bütün hesaplayıcılar sonucun hemen altında hesabı adım adım gösterir: simgelerle formül, aynı formül girilen sayılarla ve çıkan değer. İncelenen araçların hiçbiri sayıları formüle yerleştirip göstermez; kullanıcı sonucu elle doğrulayabilir.
 - **Tolerans ve bütçe araçları:** empedans tolerans analizi (her parametrenin payı, en kötü durum, RSS) ve güç ağacı (her regülatörün akımı, kaybı, sıcaklığı) tek formülden öte tasarım kararı verir; Saturn'de karşılığı yoktur. Aynı türden iki araç daha: sonlandırma ve zamanlama bütçesi (sonlandırma değerleri, alıcıdaki seviyeler, kurulum ve tutma payı) ile koruma elemanı seçimi (TVS, sigorta, PTC ve ters kutup korumasının veri sayfası değerleriyle çapraz kontrolü).
 - **Şeffaflık:** IPC-2152 yöntemi ve tüm formüller açık; Saturn'ün IPC-2152 yöntemi belgelenmemiştir ve kullanıcılar sonuçları sorgulamaktadır.
@@ -103,7 +105,7 @@ Bu belge, Umay PCB Toolkit'i yaygın PCB ve elektronik hesaplayıcılarıyla kar
 | Alan çözücü, lehim maskesi etkisi, broadside ve dual stripline | Kapalı form denklemler güvenilir değil; 2B sayısal çözüm gerekir |
 | IEC 60664-1 / IEC 62368-1 creepage ve clearance | Ücretli standart tabloları; doğrulanmış kaynak gerekir |
 | Kablo akım taşıma kapasitesi (AWG ampacity) | Değerler kurulum koşuluna göre değişir, ortak bir standart yok |
-| Diferansiyel via empedansı, S-parametre / Touchstone çıktısı | Sayısal modelleme gerektirir |
+| Dönüş vialarının ve padlerin via empedansına etkisi, S-parametre / Touchstone çıktısı | Sayısal modelleme gerektirir; diferansiyel via aracı bunları bilerek dışarıda bırakır |
 | Galvanik korozyon tablosu | Faydalı ama daha düşük öncelikli |
 | Malzeme kütüphanesi (Dk/Df frekansa göre) | Üretici verileri lisans ve doğrulama ister; şimdilik hazır değer çipleri var |
 | BGA land çapı (top çapından) | Saturn'de var; Umay yalnızca pratik kuralı not olarak verir. Doğrulanmış tablo gerekir |
