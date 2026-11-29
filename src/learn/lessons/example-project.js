@@ -234,7 +234,7 @@ Her karar aynı kalıpla verilir: **soru → hesaplayıcı → sonuç → şemay
 **5. Hesabı kısa, unutulması kolay kararlar:**
 
 - **LED:** kırmızı LED için (3,3 − 2,0) V / 2 mA = 650 Ω → 680 Ω ([[lesson:circuit-basics|devre temelleri]]).
-- **RS-485:** 120 Ω’luk sonlandırma yalnızca hattın iki ucunda bulunur; bu yüzden jumper’la takılır. Dirençteki gerilim sürücünün beslemesini aşamaz: 3,3 V’ta 91 mW, hatta 5 V’luk bir düğüm varsa en çok 0,21 W. 0603 (0,1 W) yetmez; 1206 (0,25 W) kullanın. Konnektöre, RS-485’in −7 … +12 V’luk ortak mod aralığına uygun çift yönlü bir TVS; boştaki hattın seviyesi için arıza emniyetli (fail-safe) bir alıcı-verici ya da kutuplama dirençleri.
+- **RS-485:** 120 Ω’luk sonlandırma yalnızca hattın iki ucunda bulunur; bu yüzden jumper’la takılır. Dirençteki gerilim sürücünün beslemesini aşamaz: 3,3 V’ta 91 mW, hatta 5 V’luk bir düğüm varsa en çok 0,21 W. 0603 (0,1 W) yetmez; 1206 (0,25 W) kullanın. Konnektöre, RS-485’in −7 … +12 V’luk ortak mod aralığına uygun çift yönlü bir TVS; boştaki hattın seviyesi için arıza emniyetli (fail-safe) bir alıcı-verici ya da kutuplama dirençleri ([[lesson:field-buses|saha veri yolları]]).
 - **Dekuplaj:** tipik olarak her VDD pinine 100 nF, raya bir 4,7 µF ([[lesson:pdn|güç dağıtımı]]).
 - **Reset, SWD, test noktaları:** reset düğmesi, dirençle belirlenmiş boot pini, SWD konnektörü (SWDIO, SWCLK, NRST, 3V3, GND) ve 5 V, 3V3, GND, SDA, SCL test noktaları şimdi şemaya girer; sonradan yer kalmaz ([[lesson:assembly-test|montaj ve test için tasarım]]).
 
@@ -422,7 +422,7 @@ Into the schematic: an LDO in SOT-223 with a dropout of at most 0.3 V. In the wo
 **5. Short calculations that are easy to forget:**
 
 - **LED:** for a red LED, (3.3 − 2.0) V / 2 mA = 650 Ω → 680 Ω ([[lesson:circuit-basics|circuit basics]]).
-- **RS-485:** the 120 Ω termination belongs only at the two bus ends, so a jumper fits it. The voltage across it cannot exceed the driver supply: 91 mW at 3.3 V, and at most 0.21 W if a 5 V node is on the bus. A 0603 (0.1 W) is not enough; use a 1206 (0.25 W). At the connector, a bidirectional TVS for the −7 … +12 V common-mode range of RS-485; for the idle bus, a fail-safe transceiver or bias resistors.
+- **RS-485:** the 120 Ω termination belongs only at the two bus ends, so a jumper fits it. The voltage across it cannot exceed the driver supply: 91 mW at 3.3 V, and at most 0.21 W if a 5 V node is on the bus. A 0603 (0.1 W) is not enough; use a 1206 (0.25 W). At the connector, a bidirectional TVS for the −7 … +12 V common-mode range of RS-485; for the idle bus, a fail-safe transceiver or bias resistors ([[lesson:field-buses|field buses]]).
 - **Decoupling:** typically 100 nF at every VDD pin and one 4.7 µF on the rail ([[lesson:pdn|power distribution]]).
 - **Reset, SWD, test points:** the reset button, a boot pin defined by a resistor, the SWD header (SWDIO, SWCLK, NRST, 3V3, GND) and test points for 5 V, 3V3, GND, SDA and SCL go into the schematic now; later there is no room ([[lesson:assembly-test|design for assembly and test]]).
 

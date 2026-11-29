@@ -269,7 +269,7 @@ Değerler arayüz aracından alınmıştır; kaynakları parantez içindedir.
 
 ## Sırada ne var?
 
-Kablo tarafındaki gürültü ve şasi bağlantısı için [[lesson:emc|EMC]] dersine bakın; sıradaki ders [[lesson:rf-antennas|RF ve antenler]].
+Kablo tarafındaki gürültü ve şasi bağlantısı için [[lesson:emc|EMC]] dersine bakın. Sıradaki ders, yavaş ama metrelerce uzayan hatları anlatır: [[lesson:field-buses|saha veri yolları (CAN, RS-485 ve I²C)]].
 `,
     en: `
 ## Why it matters
@@ -415,7 +415,7 @@ The values come from the interfaces tool; their sources are in brackets.
 
 ## What next?
 
-For noise on the cable side and the chassis connection see the [[lesson:emc|EMC]] lesson; the next lesson is [[lesson:rf-antennas|RF and antennas]].
+For noise on the cable side and the chassis connection see the [[lesson:emc|EMC]] lesson. The next lesson covers the buses that are slow but run for metres: [[lesson:field-buses|field buses (CAN, RS-485 and I²C)]].
 `,
   },
 };
