@@ -34,6 +34,7 @@ export const LESSONS = [
   { id: 'pdn', part: 'power', minutes: 12, tools: ['pdn', 'dcdc', 'holdup'] },
   { id: 'thermal', part: 'power', minutes: 10, tools: ['thermal', 'thermalvia', 'via', 'trace'] },
   { id: 'power-layout', part: 'power', minutes: 12, tools: ['dcdc', 'mosfet', 'snubber', 'pdn', 'thermal', 'thermalvia', 'dcdrop'] },
+  { id: 'low-power', part: 'power', minutes: 16, tools: ['battery', 'holdup', 'powertree', 'divider', 'protection', 'shunt'] },
   { id: 'grounding-emc', part: 'power', minutes: 8, tools: ['emc', 'stackup'] },
   { id: 'emi', part: 'power', minutes: 16, tools: ['emc', 'signal', 'crosstalk'] },
   { id: 'emc', part: 'power', minutes: 17, tools: ['emc', 'rc'] },

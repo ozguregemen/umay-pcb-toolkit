@@ -131,7 +131,7 @@ Kural basittir: **her adımda neyi beklediğinizi önceden yazın, sonra ölçü
 
 ## Pilli cihazlarda uyku akımı
 
-Pil ömrünü çoğu zaman uyku akımı belirler. Mikroamper ölçerken multimetrenin yük gerilimi (burden voltage) ve kademe değiştirme anındaki kesinti cihazı resetleyebilir; özel bir akım ölçüm aleti veya şönt ve yükselteç kullanın. Ölçtüğünüz uyku ve aktif akımlarla ömrü yeniden hesaplayın.
+Pil ömrünü çoğu zaman uyku akımı belirler. Mikroamper ölçerken multimetrenin yük gerilimi (burden voltage) ve kademe değiştirme anındaki kesinti cihazı resetleyebilir; özel bir akım ölçüm aleti veya şönt ve yükselteç kullanın. Ölçtüğünüz uyku ve aktif akımlarla ömrü yeniden hesaplayın; bütçenin nasıl kurulduğu ve kaçakların nerede arandığı [[lesson:low-power|pilli ve düşük güçlü tasarım]] dersindedir.
 
 [[calc:battery|Pil ömrü hesaplayıcısı]]
 
@@ -271,7 +271,7 @@ Example: the 3.3 V rail reads 3 Ω to GND. If that were a resistor, at 3.3 V it 
 
 ## Sleep current in battery-powered devices
 
-Battery life is often set by the sleep current. When measuring microamps, the multimeter’s burden voltage and the dropout while it switches ranges can reset the device; use a dedicated current-measurement tool or a shunt and amplifier. Recalculate the battery life with the sleep and active currents you measured.
+Battery life is often set by the sleep current. When measuring microamps, the multimeter’s burden voltage and the dropout while it switches ranges can reset the device; use a dedicated current-measurement tool or a shunt and amplifier. Recalculate the battery life with the sleep and active currents you measured; how the budget is built and where to look for leaks is in the [[lesson:low-power|battery-powered and low-power design]] lesson.
 
 [[calc:battery|Battery life calculator]]
 
