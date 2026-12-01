@@ -41,6 +41,7 @@ export const LESSONS = [
   { id: 'esd-protection', part: 'power', minutes: 10, tools: ['protection', 'spacing', 'trace', 'fusing', 'inrush'] },
   { id: 'schematic-review', part: 'process', minutes: 12, tools: ['divider', 'i2c', 'switch', 'led', 'crystal', 'xtalgm'] },
   { id: 'dfm', part: 'process', minutes: 10, tools: ['ipcref', 'padstack', 'spacing', 'stackup', 'fabnotes', 'panel'] },
+  { id: 'mechanical-integration', part: 'process', minutes: 15, tools: ['mechanical', 'thermal', 'spacing'] },
   { id: 'assembly-test', part: 'process', minutes: 13, tools: ['stencil', 'panel', 'padstack', 'ipcref'] },
   { id: 'measurement', part: 'process', minutes: 15, tools: ['signal', 'rc', 'divider', 'shunt'] },
   { id: 'bring-up', part: 'process', minutes: 12, tools: ['shunt', 'battery', 'inrush', 'ohm'] },

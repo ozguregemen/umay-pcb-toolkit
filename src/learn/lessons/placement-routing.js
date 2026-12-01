@@ -241,7 +241,7 @@ Sayılar yaygın alışkanlıklardır; **montajcınızın kuralları her zaman �
 - **Izgara (grid):** parçaları bir ızgaraya oturtun (ör. 0,5 mm; küçük pasiflerde 0,25 mm) ve sıra hâlinde hizalayın; aralarında düzgün iz kanalları kalır.
 - **Yön:** kutuplu parçaları ve 1 numaralı pinleri bir ya da iki yönde tutun; ters dizilen parça hemen göze çarpar.
 - **Boşluk:** courtyard’lar (parça çevresindeki yerleşim sınırı) üst üste binmesin; konnektörlerin ve QFN/BGA’ların çevresinde havya ve sıcak hava için yer bırakın.
-- **Seramik kondansatörler** kart esneyince çatlar: V-kesim çizgilerinden, kopma köprülerinden ve vida deliklerinden uzak tutun ya da uzun kenarını kırılma çizgisine paralel koyun.
+- **Seramik kondansatörler** kart esneyince çatlar: V-kesim çizgilerinden, kopma köprülerinden ve vida deliklerinden uzak tutun ya da uzun kenarını kırılma çizgisine paralel koyun ([[lesson:mechanical-integration|mekanik entegrasyon]]).
 - **Tek yüz:** parçalar bir yüze sığıyorsa öyle bırakın; tek yüzlü dizgi daha ucuzdur.
 - **Fiducial ve test noktaları:** yerlerini şimdi ayırın, sonra yer kalmaz.
 
@@ -412,7 +412,7 @@ The numbers are common habits; **your assembler’s rules always win.**
 - **Grid:** snap the parts to a grid (e.g. 0.5 mm; 0.25 mm for small passives) and align them in rows; regular routing channels remain between them.
 - **Orientation:** keep polarised parts and pin 1 marks in one or two orientations; a reversed part stands out at once.
 - **Room:** courtyards (the placement boundary around a part) must not overlap; leave room for a soldering iron and hot air around connectors and QFN/BGA parts.
-- **Ceramic capacitors** crack when the board flexes: keep them away from V-score lines, break-off tabs and screw holes, or put their long side parallel to the break line.
+- **Ceramic capacitors** crack when the board flexes: keep them away from V-score lines, break-off tabs and screw holes, or put their long side parallel to the break line ([[lesson:mechanical-integration|mechanical integration]]).
 - **One side:** if the parts fit on one side, leave them there; single-sided assembly is cheaper.
 - **Fiducials and test points:** reserve their places now; later there is no room.
 
