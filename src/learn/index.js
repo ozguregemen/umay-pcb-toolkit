@@ -42,6 +42,7 @@ export const LESSONS = [
   { id: 'schematic-review', part: 'process', minutes: 12, tools: ['divider', 'i2c', 'switch', 'led', 'crystal', 'xtalgm'] },
   { id: 'dfm', part: 'process', minutes: 10, tools: ['ipcref', 'padstack', 'spacing', 'stackup', 'fabnotes', 'panel'] },
   { id: 'assembly-test', part: 'process', minutes: 13, tools: ['stencil', 'panel', 'padstack', 'ipcref'] },
+  { id: 'measurement', part: 'process', minutes: 15, tools: ['signal', 'rc', 'divider', 'shunt'] },
   { id: 'bring-up', part: 'process', minutes: 12, tools: ['shunt', 'battery', 'inrush', 'ohm'] },
   { id: 'example-project', part: 'process', minutes: 15, tools: ['powertree', 'protection', 'thermal', 'i2c', 'crystal', 'stackup', 'impedance', 'trace', 'interfaces'] },
   { id: 'advanced-topics', part: 'process', minutes: 13, tools: ['fanout', 'via', 'stackup', 'spacing'] },

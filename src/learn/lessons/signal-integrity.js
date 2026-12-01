@@ -67,7 +67,7 @@ AC sonlandırmada C’yi, R·C zaman sabiti hattın gidiş-dönüş gecikmesinin
 - Geri çınlama (ring-back) giriş eşiğini yeniden geçebilir; tek bir saat kenarı iki kez sayılır.
 - Hızlı çınlama ışıma yapar: EMI.
 
-> [!NOTE] Probla kısa bir toprak yayı kullanarak ölçün. Uzun toprak kablosu, temiz bir sinyali çınlıyormuş gibi gösterecek kadar endüktans ekler.
+> [!NOTE] Probla kısa bir toprak yayı kullanarak ölçün. Uzun toprak kablosu, temiz bir sinyali çınlıyormuş gibi gösterecek kadar endüktans ekler ([[lesson:measurement|doğru ölçmek]]).
 
 ## Karışma (crosstalk)
 
@@ -222,7 +222,7 @@ Ringing comes from uncorrected reflections and from the L-C resonance of package
 - Ring-back can cross the input threshold again, so one clock edge counts twice.
 - Fast ringing radiates: EMI.
 
-> [!NOTE] Measure with a short ground spring on the probe. A long ground lead adds enough inductance to make a clean signal look like it rings.
+> [!NOTE] Measure with a short ground spring on the probe. A long ground lead adds enough inductance to make a clean signal look like it rings ([[lesson:measurement|measuring correctly]]).
 
 ## Crosstalk
 

@@ -105,7 +105,7 @@ Kural basittir: **her adımda neyi beklediğinizi önceden yazın, sonra ölçü
 ## Raylar tek tek
 
 - Her rayın gerilimini **yükün yanında** ölçün, yalnızca regülatörün çıkışında değil; toleransla karşılaştırın.
-- **Dalgalanmayı** osiloskopla ölçün: 20 MHz bant sınırı açık, AC kuplaj, prob ucu ve kısa toprak yayı doğrudan çıkış kondansatörünün uçlarında. Uzun toprak kablosu anahtarlama gürültüsünü olduğundan çok büyük gösterir.
+- **Dalgalanmayı** osiloskopla ölçün: 20 MHz bant sınırı açık, AC kuplaj, prob ucu ve kısa toprak yayı doğrudan çıkış kondansatörünün uçlarında. Uzun toprak kablosu anahtarlama gürültüsünü olduğundan çok büyük gösterir ([[lesson:measurement|doğru ölçmek]]).
 - Anahtarlamalı regülatörlerde SW düğümüne bakın: çınlamanın genliği ve frekansı ([[lesson:power-layout|güç kaynağı yerleşimi]]).
 - **Açılış ve sıralama:** rayların yükselişini birden çok kanalla aynı anda yakalayın, ilk raya tetikleyin. Yükseliş monoton mu, sıra ve süreler veri sayfasına uygun mu, PG sinyalleri doğru mu?
 - Mümkünse elektronik yük veya güç dirençleriyle tam yükte regülasyonu ve sıcaklığı kontrol edin.
@@ -245,7 +245,7 @@ Example: the 3.3 V rail reads 3 Ω to GND. If that were a resistor, at 3.3 V it 
 ## Rails one by one
 
 - Measure each rail **at the load**, not only at the regulator output, and compare with its tolerance.
-- Measure **ripple** with the oscilloscope: 20 MHz bandwidth limit on, AC coupling, probe tip and short ground spring right across the output capacitor. A long ground lead makes switching noise look much bigger than it is.
+- Measure **ripple** with the oscilloscope: 20 MHz bandwidth limit on, AC coupling, probe tip and short ground spring right across the output capacitor. A long ground lead makes switching noise look much bigger than it is ([[lesson:measurement|measuring correctly]]).
 - On switching regulators look at the SW node: ringing amplitude and frequency (see [[lesson:power-layout|power supply layout]]).
 - **Start-up and sequencing:** capture the rails rising on several channels at once, triggering on the first. Are the ramps monotonic, are the order and timing per the datasheet, are the PG signals right?
 - If you can, check regulation and temperature at full load with an electronic load or power resistors.
