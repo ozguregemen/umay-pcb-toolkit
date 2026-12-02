@@ -110,4 +110,19 @@ export const NEXT = {
       return finite(c) ? { mode: 'plug', sup: 'dc', v: v.v1, c } : null;
     } },
   ],
+  hysteresis: [
+    // Design: the exact value of the first resistor that was calculated, as one or two parts of the same series.
+    { to: 'eseries', why: 'next_hysteresis_eseries', q: (r) => {
+      const k = r.exact && ['rf', 'r1', 'r2'].find((x) => x !== r.chosen && finite(r.exact[x]));
+      return k ? { x: r.exact[k], ser: r.series } : null;
+    } },
+    // Inverting circuit: R1 and R2 as a plain divider from the reference (the threshold without feedback).
+    // Non-inverting circuit without R2: the reference the − input needs, made from the output's supply.
+    { to: 'divider', why: 'next_hysteresis_divider', q: (r) => {
+      const n = r.net;
+      if (r.mode === 'inv') return { mode: 'analyse', vin: n.vref, r1: n.r1, r2: n.r2 };
+      if (r.mode === 'noninv' && n.r2 === null && finite(n.vth, n.vHi) && n.vth < n.vHi) return { mode: 'design', vin: n.vHi, vout: n.vth };
+      return null;
+    } },
+  ],
 };

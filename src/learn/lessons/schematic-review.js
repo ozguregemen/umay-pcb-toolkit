@@ -73,7 +73,7 @@ export default {
 - **Sıralama (sequencing):** işlemciler, FPGA’lar ve bazı ADC’ler rayların belirli bir sırayla ve belirli bir hızla gelmesini ister. EN ve PG (power good) zinciri buna uygun mu?
 - **Geri besleme yoluyla beslenme (back-powering):** beslemesi kapalı bir entegrenin giriş pinini başka bir entegre sürerse akım koruma diyotlarından onun besleme rayına akar; entegre yarı çalışır veya kilitlenir. Farklı zamanlarda açılan bölümler arasındaki her sinyali kontrol edin.
 - **Dekuplaj:** her besleme pininde veri sayfasının istediği kondansatör var mı? VDDA gibi analog beslemelerde ferrit ve ek kondansatör, VCAP gibi iç regülatör pinlerinde veri sayfasının istediği değer ve ESR ([[lesson:pdn|güç dağıtımı]]).
-- **EN pinleri** boşta değil; düşük gerilim kilitleme (UVLO) bölücüleri hesaplandı.
+- **EN pinleri** boşta değil; düşük gerilim kilitleme (UVLO) bölücüleri hesaplandı ([[calc:hysteresis?mode=uvlo|UVLO bölücüsü]]).
 
 [[calc:divider?mode=fb&vref=0.8&vout=5&rtol=1|FB bölücüsü: 0,8 V referanstan 5 V, %1 dirençler]]
 
@@ -228,7 +228,7 @@ A good review is not a random look at the schematic. You make **one pass per top
 - **Sequencing:** processors, FPGAs and some ADCs need their rails in a given order and at a given ramp rate. Does the EN and PG (power good) chain do that?
 - **Back-powering:** if one IC drives an input of another IC whose supply is off, current flows through the clamp diodes into that IC’s rail; it half-works or latches up. Check every signal between sections that power up at different times.
 - **Decoupling:** does every supply pin have the capacitor the datasheet asks for? Analog supplies such as VDDA need a ferrite and an extra capacitor; internal-regulator pins such as VCAP need the value and ESR the datasheet specifies (see [[lesson:pdn|power distribution]]).
-- **EN pins** are not floating; undervoltage-lockout (UVLO) dividers are calculated.
+- **EN pins** are not floating; undervoltage-lockout (UVLO) dividers are calculated ([[calc:hysteresis?mode=uvlo|UVLO divider]]).
 
 [[calc:divider?mode=fb&vref=0.8&vout=5&rtol=1|FB divider: 5 V from a 0.8 V reference, 1 % resistors]]
 

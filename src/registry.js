@@ -120,6 +120,8 @@ export const TOOLS = [
     load: () => import('./pages/switch.js') },
   { id: 'opamp', cat: 'analog', icon: 'opamp', keywords: 'op-amp opamp işlemsel kuvvetlendirici amplifier kazanç gain eviren evirmeyen inverting non-inverting filtre filter sallen-key aktif active butterworth',
     load: () => import('./pages/opamp.js') },
+  { id: 'hysteresis', cat: 'analog', icon: 'hysteresis', keywords: 'histerezis hysteresis karşılaştırıcı comparator schmitt trigger eşik threshold eviren evirmeyen inverting non-inverting geri besleme feedback açık dren open-drain open-collector pull-up uvlo düşük gerilim kilitleme undervoltage lockout enable en pini bölücü divider supervisor gerilim gözetleyici reset',
+    load: () => import('./pages/hysteresis.js') },
   { id: 'ntc', cat: 'analog', icon: 'ntc', keywords: 'ntc termistör thermistor sıcaklık temperature beta steinhart-hart bölücü divider adc',
     load: () => import('./pages/ntc.js') },
   { id: 'shunt', cat: 'analog', icon: 'shunt', keywords: 'şönt shunt akım ölçüm current sense direnç resistor kelvin güç power amplifier ina',

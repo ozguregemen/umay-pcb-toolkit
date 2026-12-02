@@ -70,6 +70,7 @@ const P = {
   tvs: '<path d="M12 3v5M12 16v5M7 8h10l-5 8zM6 18l1-2h10l1-2"/>',
   stencil: '<rect x="3" y="5" width="18" height="14" rx="2"/><rect x="6.5" y="8.5" width="4" height="3"/><rect x="13.5" y="8.5" width="4" height="3"/><circle cx="8.5" cy="15" r="1.3"/><circle cx="12" cy="15" r="1.3"/><circle cx="15.5" cy="15" r="1.3"/>',
   holdup: '<path d="M3 7h9c5 0 6 6 9 10"/><path d="M3 20h18" opacity=".4"/><path d="M12 3v8" stroke-dasharray="1.5 1.5"/><path d="M5.5 13v4M8.5 13v4M3.5 15h2M8.5 15h2"/>',
+  hysteresis: '<path d="M3 17h12V7h6M9 17V7h6"/><path d="M13.5 12.5 15 11l1.5 1.5M7.5 11.5 9 13l1.5-1.5"/><path d="M3 21h18" opacity=".4"/>',
   radio: '<path d="M5 21V9M19 21V13"/><circle cx="5" cy="7" r="1.5"/><circle cx="19" cy="11" r="1.5"/><path d="M8.5 5.5a4 4 0 0 1 0 4.5M11.5 3.5a8 8 0 0 1 0 8.5M15.5 9.5a3 3 0 0 0 0 3"/>',
   osc: '<path d="M4 5v8l7-4z"/><path d="M11 9h9v6M4 9H2v6"/><rect x="8" y="13" width="8" height="4" rx="1"/><path d="M2 15h6M16 15h4M5 15v4M19 15v4M3.5 19h3M17.5 19h3"/>',
   notes: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11h7M9 14h7M9 17h4"/>',

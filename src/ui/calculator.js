@@ -421,7 +421,7 @@ export function mountCalculator(root, page, params) {
         fe.hidden = !visible;
         if (typeof f.label === 'function') {
           const lab = fe.querySelector('label, .label');
-          if (lab) lab.firstChild.textContent = labelOf(f, v);
+          if (lab) lab.firstChild.textContent = labelOf(f, v) + (f.optional ? ' ' : ''); // keeps the space before the "optional" badge
         }
         if (f.type !== 'number') continue;
         const input = fe.querySelector('input');

@@ -191,6 +191,18 @@ export const cases = [
     // Hold-up: the chosen standard capacitor (1500 µF) in farads.
     eq(run('holdup').inrush, '#/inrush?mode=plug&sup=dc&v=12&c=0.0015');
     eq(run('holdup', { solve: 'time' }).inrush, '#/inrush?mode=plug&sup=dc&v=12&c=0.001');
+    // Hysteresis: the exact feedback resistor (575 kΩ) with the series in use; R1 and R2 as a divider from the reference.
+    eq(run('hysteresis').eseries, '#/eseries?x=575000&ser=E96');
+    eq(run('hysteresis', { ser: 'E24' }).eseries, '#/eseries?x=575000&ser=E24');
+    eq(run('hysteresis').divider, '#/divider?mode=analyse&vin=5&r1=100000&r2=100000');
+    eq(run('hysteresis', { solve: 'analyze' }).eseries, undefined, 'nothing was calculated to round');
+    eq(run('hysteresis', { solve: 'analyze', r1: '82k' }).divider, '#/divider?mode=analyse&vin=5&r1=82000&r2=100000');
+    // … the non-inverting circuit without R2 needs its reference (2.5 V here) made from the supply; a UVLO divider has no such link.
+    eq(run('hysteresis', { mode: 'noninv' }).eseries, '#/eseries?x=46080&ser=E96');
+    eq(run('hysteresis', { mode: 'noninv' }).divider, '#/divider?mode=design&vin=5&vout=2.5');
+    eq(run('hysteresis', { mode: 'noninv', ref: 'fixed' }).divider, undefined);
+    eq(run('hysteresis', { mode: 'uvlo' }).divider, undefined);
+    eq(run('hysteresis', { mode: 'uvlo', ut: 'ihys' }).eseries, '#/eseries?x=514706&ser=E96');
     // Crystal ↔ oscillator margin keep the load capacitance and the frequency with its unit.
     eq(run('crystal').xtalgm, '#/xtalgm?cl=12.5&cs=3&f=32.768&f_u=kHz');
     eq(run('xtalgm').crystal, '#/crystal?mode=caps&cl=10&cs=5&f=8&f_u=MHz');

@@ -19,7 +19,7 @@ for (const tool of TOOLS) {
 /** Calculators that explain their main formula. */
 const EXPECTED = [
   'trace', 'via', 'fusing', 'impedance', 'crosstalk', 'termination', 'signal', 'stencil', 'landpattern', 'embresistor', 'diffvia', 'linkbudget', 'antenna', 'xtalgm',
-  'dcdc', 'thermal', 'thermalvia', 'pdn', 'holdup', 'divider', 'rc', 'led', 'i2c', 'ntc', 'shunt', 'adc',
+  'dcdc', 'thermal', 'thermalvia', 'pdn', 'holdup', 'divider', 'rc', 'led', 'i2c', 'ntc', 'shunt', 'adc', 'hysteresis',
 ];
 
 const fieldsOf = (page) => (page.sections ?? []).flatMap((s) => s.fields);
