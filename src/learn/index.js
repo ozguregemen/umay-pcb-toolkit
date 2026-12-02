@@ -32,6 +32,7 @@ export const LESSONS = [
   { id: 'highspeed-routing', part: 'signal', minutes: 13, tools: ['interfaces', 'impedance', 'termination', 'signal', 'crosstalk', 'via', 'diffvia'] },
   { id: 'field-buses', part: 'signal', minutes: 15, tools: ['interfaces', 'i2c', 'termination', 'reflection', 'signal', 'protection'] },
   { id: 'rf-antennas', part: 'signal', minutes: 12, tools: ['antenna', 'inductor', 'matching', 'linkbudget', 'impedance', 'reflection', 'attenuator'] },
+  { id: 'power-architecture', part: 'power', minutes: 16, tools: ['powertree', 'dcdc', 'thermal', 'inrush', 'protection', 'holdup'] },
   { id: 'pdn', part: 'power', minutes: 12, tools: ['pdn', 'dcdc', 'holdup'] },
   { id: 'thermal', part: 'power', minutes: 10, tools: ['thermal', 'thermalvia', 'via', 'trace'] },
   { id: 'power-layout', part: 'power', minutes: 12, tools: ['dcdc', 'mosfet', 'snubber', 'pdn', 'thermal', 'thermalvia', 'dcdrop'] },

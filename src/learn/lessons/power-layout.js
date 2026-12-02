@@ -213,7 +213,7 @@ Boost’ta bobin girişte olduğu için giriş akımı süreklidir; darbeli akı
 LDO anahtarlama yapmaz, dolayısıyla sıcak döngüsü yoktur; ama iki konuya dikkat edin:
 
 - Giriş ve çıkış kondansatörlerini pinlerin yanına koyun ve kararlılık için veri sayfasının istediği kapasite ve ESR aralığına uyun.
-- Gücün tamamı ısıya döner: P = (Vin − Vout) · I. 12 V’tan 3,3 V’a 0,3 A’de bu **2,61 W** eder; θJA = 60 K/W’lık bir kılıfta 40 °C ortamda bağlantı sıcaklığı **196,6 °C** olur, yani imkânsızdır. Önce bir buck ile düşürün veya doğrudan buck kullanın.
+- Gücün tamamı ısıya döner: P = (Vin − Vout) · I. 12 V’tan 3,3 V’a 0,3 A’de bu **2,61 W** eder; θJA = 60 K/W’lık bir kılıfta 40 °C ortamda bağlantı sıcaklığı **196,6 °C** olur, yani imkânsızdır. Önce bir buck ile düşürün veya doğrudan buck kullanın; hangi raya hangi regülatörün uyduğu [[lesson:power-architecture|güç mimarisi]] dersindedir.
 
 [[calc:thermal?ps=ldo&vin=12&vout=3.3&io=0.3&ja=60&ta=40|12 V → 3,3 V LDO, 0,3 A]]
 
@@ -377,7 +377,7 @@ In a boost the inductor sits at the input, so the input current is continuous an
 An LDO does not switch, so it has no hot loop, but watch two things:
 
 - Place the input and output capacitors next to the pins and meet the capacitance and ESR range the datasheet requires for stability.
-- All of the dropped power becomes heat: P = (Vin − Vout) · I. From 12 V to 3.3 V at 0.3 A that is **2.61 W**; in a package with θJA = 60 K/W at 40 °C ambient the junction reaches **196.6 °C**, which is impossible. Step down with a buck first, or use a buck directly.
+- All of the dropped power becomes heat: P = (Vin − Vout) · I. From 12 V to 3.3 V at 0.3 A that is **2.61 W**; in a package with θJA = 60 K/W at 40 °C ambient the junction reaches **196.6 °C**, which is impossible. Step down with a buck first, or use a buck directly; which regulator suits which rail is the subject of the [[lesson:power-architecture|power architecture]] lesson.
 
 [[calc:thermal?ps=ldo&vin=12&vout=3.3&io=0.3&ja=60&ta=40|12 V → 3.3 V LDO at 0.3 A]]
 

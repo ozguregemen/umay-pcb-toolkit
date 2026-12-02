@@ -215,7 +215,7 @@ P-MOSFET’te yön sık karıştırılır: **dren girişe, kaynak yüke** bağla
 - **PTC (kendini sıfırlayan sigorta):** aşırı akımda ısınıp direnci yükselir, akım kesilince soğuyup geri döner. Tutma akımı (Ihold) ve açma akımı (Itrip, tipik olarak Ihold’un yaklaşık iki katı) vardır; açması saniyeler sürebilir ve ortam sıcaklığıyla değişir.
 - **eFuse veya akım sınırlı yük anahtarı:** mikrosaniyeler içinde ve ayarlanabilir bir sınırla keser; çoğu aşırı gerilim, ters akım ve yumuşak başlatma (dV/dt) koruması da sağlar.
 
-Koruma devreye girene kadar arıza akımını taşıyan iz, via ve konnektörler dayanmalıdır: sigortanın açma süresince izin erimeyeceğini kontrol edin.
+Koruma devreye girene kadar arıza akımını taşıyan iz, via ve konnektörler dayanmalıdır: sigortanın açma süresince izin erimeyeceğini kontrol edin. Sigortanın, ters polarite elemanının ve TVS’nin giriş zincirindeki sırası ile ani akımın bunlara etkisi [[lesson:power-architecture|güç mimarisi]] dersindedir.
 
 [[calc:protection?mode=fuse|Sigorta seçimi ve I²t]] [[calc:protection?mode=ptc|PTC seçimi]] [[calc:inrush|Ani akım ve yumuşak başlatma]] [[calc:fusing|İz ve via eritme akımı]] [[calc:trace|İz genişliği]]
 
@@ -375,7 +375,7 @@ The orientation of the P-MOSFET is often mixed up: **drain to the input, source 
 - **PTC (resettable fuse):** heats up and raises its resistance on overcurrent, then cools down and recovers when the current is removed. It has a hold current (Ihold) and a trip current (Itrip, typically about twice Ihold); tripping can take seconds and depends on ambient temperature.
 - **eFuse or current-limited load switch:** cuts off within microseconds at an adjustable limit; most also provide overvoltage, reverse-current and soft-start (dV/dt) protection.
 
-The traces, vias and connectors carrying the fault current must survive until the protection acts: check that the trace does not fuse during the fuse’s clearing time.
+The traces, vias and connectors carrying the fault current must survive until the protection acts: check that the trace does not fuse during the fuse’s clearing time. The order of the fuse, the reverse-polarity element and the TVS in the input chain, and what inrush does to them, are covered in the [[lesson:power-architecture|power architecture]] lesson.
 
 [[calc:protection?mode=fuse|Fuse selection and I²t]] [[calc:protection?mode=ptc|PTC selection]] [[calc:inrush|Inrush and soft-start]] [[calc:fusing|Trace and via fusing current]] [[calc:trace|Trace width]]
 

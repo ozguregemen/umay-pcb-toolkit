@@ -186,7 +186,7 @@ Kart, USB’den beslenen ve ölçümlerini RS-485 üzerinden gönderen bir ortam
 
 ## Blok şeması ve güç bütçesi
 
-Şematikten önce blokları ve aralarındaki rayları çizin, sonra her yükün akımını veri sayfasından alıp toplayın. Buradaki değerler tipiktir; kendi parçalarınızınkini kullanın.
+Şematikten önce blokları ve aralarındaki rayları çizin, sonra her yükün akımını veri sayfasından alıp toplayın. Buradaki değerler tipiktir; kendi parçalarınızınkini kullanın. Çok raylı bir kartta ağacın nasıl kurulduğunu [[lesson:power-architecture|güç mimarisi]] dersi anlatır.
 
 [[fig:blocks]]
 
@@ -374,7 +374,7 @@ The board is a USB-powered environmental sensor node that reports over RS-485:
 
 ## Block diagram and power budget
 
-Before the schematic, draw the blocks and their rails, then add up the load currents from the datasheets. The values here are typical; use those of your own parts.
+Before the schematic, draw the blocks and their rails, then add up the load currents from the datasheets. The values here are typical; use those of your own parts. The [[lesson:power-architecture|power architecture]] lesson shows how the tree is built on a board with several rails.
 
 [[fig:blocks]]
 

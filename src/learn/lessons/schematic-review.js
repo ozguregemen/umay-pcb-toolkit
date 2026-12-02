@@ -61,7 +61,7 @@ export default {
 ## Hazırlık
 
 - Güncel veri sayfalarını ve **errata** belgelerini, referans tasarımları ve uygulama notlarını toplayın.
-- Bir **güç ağacı** çıkarın: her ray, gerilimi, toleransı, onu kimin beslediği ve kimin ne kadar akım çektiği.
+- Bir **güç ağacı** çıkarın: her ray, gerilimi, toleransı, onu kimin beslediği ve kimin ne kadar akım çektiği ([[lesson:power-architecture|güç mimarisi]] dersi bunu adım adım kurar).
 - Bir arayüz listesi yapın: her konnektör, her haberleşme hattı ve gerilim seviyeleri.
 - Şemanın PDF’ini alın ve kontrol ettiğiniz her pini, her parçayı işaretleyin (ekranda vurgulayıcıyla veya kâğıtta). İşaretlenmemiş bir pin, kontrol edilmemiş bir pindir.
 
@@ -216,7 +216,7 @@ A good review is not a random look at the schematic. You make **one pass per top
 ## Preparation
 
 - Collect the current datasheets and **errata**, reference designs and application notes.
-- Draw a **power tree**: every rail, its voltage and tolerance, what feeds it, and who draws how much current.
+- Draw a **power tree**: every rail, its voltage and tolerance, what feeds it, and who draws how much current (the [[lesson:power-architecture|power architecture]] lesson builds one step by step).
 - Make an interface list: every connector, every communication line, and their voltage levels.
 - Print the schematic to PDF and mark every pin and part you check (with a highlighter on screen or on paper). An unmarked pin is an unchecked pin.
 
