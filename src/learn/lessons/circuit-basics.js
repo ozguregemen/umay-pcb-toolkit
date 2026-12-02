@@ -105,7 +105,7 @@ Seri bir direnç ve toprağa bağlı bir kondansatör, yüksek frekansları bast
 
 τ = **1 ms**, fc ≈ **159 Hz** çıkar. %10’dan %90’a yükselme yaklaşık 2,2 ms, %99’a ulaşma yaklaşık 4,6 ms sürer. Bu yüzden "yaklaşık 5τ sonra oturmuş" deriz. Bu tür filtreler buton sıçramasını bastırmak, PWM’i düzeltmek ve ADC girişinden gürültüyü uzak tutmak için kullanılır.
 
-Filtreyi süren kaynağın iç direnci (örneğin bir bölücünün çıkış direnci) R’ye eklenir. Seramik kondansatörlerin toleransı geniştir ve X7R gibi sınıf II malzemelerde kapasite DC gerilim altında belirgin biçimde azalır; kritik filtrelerde bunu hesaba katın.
+Filtreyi süren kaynağın iç direnci (örneğin bir bölücünün çıkış direnci) R’ye eklenir. Seramik kondansatörlerin toleransı geniştir ve X7R gibi sınıf II malzemelerde kapasite DC gerilim altında belirgin biçimde azalır; kritik filtrelerde bunu hesaba katın ([[lesson:passives|pasif bileşenlerin gerçek davranışı]]).
 
 Zaman sabiti yalnızca filtrelerde karşınıza çıkmaz: 555 zamanlayıcı, süreyi bir RC’nin dolmasıyla ölçer. Aynı 10 kΩ ve 100 nF ile tek atımlı (monostable) devrenin darbesi 1,1 · R · C = **1,1 ms** sürer.
 
@@ -263,7 +263,7 @@ Example: R = 10 kΩ, C = 100 nF.
 
 τ = **1 ms** and fc ≈ **159 Hz**. The 10 % to 90 % rise takes about 2.2 ms, reaching 99 % about 4.6 ms; hence the saying "settled after about 5τ". Such filters debounce buttons, smooth PWM and keep noise out of ADC inputs.
 
-The internal resistance of whatever drives the filter (for example a divider’s output resistance) adds to R. Ceramic capacitors have wide tolerances, and in class II dielectrics such as X7R the capacitance drops noticeably under DC bias; account for this in critical filters.
+The internal resistance of whatever drives the filter (for example a divider’s output resistance) adds to R. Ceramic capacitors have wide tolerances, and in class II dielectrics such as X7R the capacitance drops noticeably under DC bias; account for this in critical filters ([[lesson:passives|passive components as they really are]]).
 
 The time constant is not only about filters: a 555 timer measures time by charging an RC. With the same 10 kΩ and 100 nF, the pulse of a one-shot (monostable) circuit lasts 1.1 · R · C = **1.1 ms**.
 

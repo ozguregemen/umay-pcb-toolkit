@@ -272,7 +272,7 @@ Mikrovia bu düğümü çözer: padin içine oturur, bir katman iner ve iz iç k
 
 ## Parça seçimi ve değer düşürme
 
-Şemadaki değer, devredeki değer değildir: veri sayfasının ilk sayfasındaki sayı tek bir koşulda ölçülmüştür.
+Şemadaki değer, devredeki değer değildir: veri sayfasının ilk sayfasındaki sayı tek bir koşulda ölçülmüştür. Parça parça ayrıntısı [[lesson:passives|pasif bileşenlerin gerçek davranışı]] dersindedir.
 
 **Seramik kondansatörler.** X5R ve X7R gibi sınıf 2 dielektrikler, üzerlerindeki DC gerilim (DC bias) arttıkça kapasite kaybeder. Aynı değerde ve anma geriliminde kılıf küçüldükçe kayıp büyür; anma geriliminin yarısında kapasitenin yarısından fazlası gitmiş olabilir. "X7R" kodu yalnızca sıcaklık davranışını söyler; gerilim etkisi için üreticinin DC bias eğrisine bakılır. Buna tolerans, sıcaklık ve yaşlanma eklenir. C0G/NP0 gibi sınıf 1 dielektrikler bu etkileri neredeyse hiç göstermez, ama büyük değerlerde bulunmaz.
 
@@ -415,7 +415,7 @@ A **flex board** is built on a thin polyimide film instead of FR-4; **rigid-flex
 
 ## Component selection and derating
 
-The value on the schematic is not the value in the circuit: the number on the first page of the datasheet was measured under one condition.
+The value on the schematic is not the value in the circuit: the number on the first page of the datasheet was measured under one condition. The lesson on [[lesson:passives|passive components as they really are]] goes through it part by part.
 
 **Ceramic capacitors.** Class 2 dielectrics such as X5R and X7R lose capacitance as the DC voltage across them (the DC bias) rises. For the same value and rated voltage, the smaller the package the larger the loss; at half the rated voltage more than half of the capacitance may be gone. The code "X7R" only describes the behaviour over temperature; the effect of voltage is in the manufacturer’s DC bias curve. Tolerance, temperature and ageing come on top. Class 1 dielectrics (C0G/NP0) hardly show these effects, but exist only in small values.
 
