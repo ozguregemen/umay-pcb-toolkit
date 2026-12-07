@@ -456,7 +456,7 @@ Yanlış olanda pin önce besleme viasına bağlanmış, kondansatör ince bir y
 
 Kristal uzağa konmuş: izler uzun ve eşit değil, altlarından hızlı bir sinyal geçiyor, yük kondansatörlerinin toprağı uzun bir izle geri dönüyor. Osilatör düğümleri yüksek empedanslıdır; uzun izler kaçak kapasite ekleyip frekansı kaydırır ve komşu sinyalden gürültü toplar. Kristali ve iki kondansatörü osilatör pinlerinin dibine koyun, izleri kısa tutun, kondansatörlerin toprağını hemen orada bağlayın. Altlarındaki toprak kesintisiz olsun ve bu bölgeden başka iz geçmesin.
 
-**Ders:** [[lesson:placement-routing|Yerleşim ve yönlendirme stratejisi]] · [[calc:crystal|Kristal ve yük kondansatörleri]] [[calc:xtalgm|Osilatör kazanç payı]]
+**Ders:** [[lesson:clock-sources|Saat kaynakları: kristal, osilatör ve doğruluk]] · [[lesson:placement-routing|Yerleşim ve yönlendirme stratejisi]] · [[calc:crystal|Kristal ve yük kondansatörleri]] [[calc:xtalgm|Osilatör kazanç payı]]
 
 ## 4 · Sıcak döngüsü büyük anahtarlamalı regülatör
 
@@ -551,7 +551,7 @@ The trace runs across a slot in the ground plane. The return current wants to fl
 
 The crystal is far away: its traces are long and unequal, a fast signal passes under them and the load capacitors’ ground returns through a long trace. The oscillator nodes are high-impedance; long traces add stray capacitance that pulls the frequency, and they pick up noise from the neighbouring signal. Put the crystal and both capacitors right at the oscillator pins, keep the traces short and connect the capacitors’ ground right there. Keep the ground under them unbroken and route nothing else through this area.
 
-**Lesson:** [[lesson:placement-routing|Placement and routing strategy]] · [[calc:crystal|Crystal and load capacitors]] [[calc:xtalgm|Oscillator gain margin]]
+**Lesson:** [[lesson:clock-sources|Clock sources: crystals, oscillators and accuracy]] · [[lesson:placement-routing|Placement and routing strategy]] · [[calc:crystal|Crystal and load capacitors]] [[calc:xtalgm|Oscillator gain margin]]
 
 ## 4 · Switching regulator with a large hot loop
 

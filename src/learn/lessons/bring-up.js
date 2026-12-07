@@ -114,7 +114,7 @@ Kural basittir: **her adımda neyi beklediğinizi önceden yazın, sonra ölçü
 
 - Reset hattı raylar oturduktan sonra yükseliyor mu? Gözetleyici (supervisor) eşikleri doğru mu, reset salınım yapıyor mu?
 - **Kristal:** 10× pasif probun ucu yaklaşık 10 pF kapasite ekler; kristal pinine dokununca frekans kayabilir, osilatör durabilir bile. Mümkünse saati mikrodenetleyicinin bir saat çıkış pininden (ör. MCO) ölçün.
-- 32,768 kHz RTC kristali gibi düşük güçlü osilatörler problamaya daha da hassastır; saati yazılımla bir çıkışa yönlendirip ölçün.
+- 32,768 kHz RTC kristali gibi düşük güçlü osilatörler problamaya daha da hassastır; saati yazılımla bir çıkışa yönlendirip ölçün. Osilatörün neden bu kadar hassas olduğu [[lesson:clock-sources|saat kaynakları]] dersindedir.
 
 ## Programlama ve debug arayüzü
 
@@ -254,7 +254,7 @@ Example: the 3.3 V rail reads 3 Ω to GND. If that were a resistor, at 3.3 V it 
 
 - Does the reset line rise after the rails settle? Are the supervisor thresholds right; does reset oscillate?
 - **Crystal:** the tip of a 10× passive probe adds about 10 pF; touching a crystal pin can pull the frequency or even stop the oscillator. Measure the clock on a clock output pin of the microcontroller (e.g. MCO) if you can.
-- Low-power oscillators such as a 32.768 kHz RTC crystal are even more sensitive to probing; route the clock to an output in firmware and measure there.
+- Low-power oscillators such as a 32.768 kHz RTC crystal are even more sensitive to probing; route the clock to an output in firmware and measure there. Why an oscillator is this sensitive is explained in the lesson on [[lesson:clock-sources|clock sources]].
 
 ## Programming and debug interface
 

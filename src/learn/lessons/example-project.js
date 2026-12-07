@@ -227,7 +227,7 @@ Her karar aynı kalıpla verilir: **soru → hesaplayıcı → sonuç → şemay
 
 [[calc:i2c?mode=fm&vdd=3.3&n=2&pinc=10&len=4&len_u=cm&cpl=1&cx=5&rpu=4700|I²C pull-up aralığı]]
 
-**4. Kristalin yük kondansatörleri?** 8 MHz’lik kristalin yük kapasitansı CL = 10 pF, kaçak kapasitans yaklaşık 3 pF ise C1 = C2 = 2 · (10 − 3) = 14 pF; en yakın standart değer 15 pF’tır (etkin yük 10,5 pF).
+**4. Kristalin yük kondansatörleri?** 8 MHz’lik kristalin yük kapasitansı CL = 10 pF, kaçak kapasitans yaklaşık 3 pF ise C1 = C2 = 2 · (10 − 3) = 14 pF; en yakın standart değer 15 pF’tır (etkin yük 10,5 pF). Ayrıntısı [[lesson:clock-sources|saat kaynakları]] dersindedir.
 
 [[calc:crystal?cl=10&cs=3|Yük kondansatörleri]]
 
@@ -415,7 +415,7 @@ Into the schematic: an LDO in SOT-223 with a dropout of at most 0.3 V. In the wo
 
 [[calc:i2c?mode=fm&vdd=3.3&n=2&pinc=10&len=4&len_u=cm&cpl=1&cx=5&rpu=4700|I²C pull-up range]]
 
-**4. Which load capacitors for the crystal?** With CL = 10 pF for the 8 MHz crystal and about 3 pF of stray capacitance, C1 = C2 = 2 · (10 − 3) = 14 pF; the nearest standard value is 15 pF (effective load 10.5 pF).
+**4. Which load capacitors for the crystal?** With CL = 10 pF for the 8 MHz crystal and about 3 pF of stray capacitance, C1 = C2 = 2 · (10 − 3) = 14 pF; the nearest standard value is 15 pF (effective load 10.5 pF). The details are in the lesson on [[lesson:clock-sources|clock sources]].
 
 [[calc:crystal?cl=10&cs=3|Load capacitors]]
 
