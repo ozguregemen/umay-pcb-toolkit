@@ -129,4 +129,9 @@ export const NEXT = {
     // The clock that makes the baud rate: what its tolerance is in hertz. A tolerance that was entered travels in ppm.
     { to: 'crystal', why: 'next_uart_crystal', q: (r, v, u) => ({ mode: 'ppm', f: v.f, f_u: u.f, ppm: r.t1 > 0 ? r.t1 * 1e6 : undefined }) },
   ],
+  canbit: [
+    // The clock behind the bit timing: what a tolerance is in hertz at its frequency. The tolerance of the node travels
+    // in ppm if one was entered; otherwise the tolerance the chosen configuration allows. No configuration, no link.
+    { to: 'crystal', why: 'next_canbit_crystal', q: (r, v, u) => (r.best ? { mode: 'ppm', f: v.f, f_u: u.f, ppm: (r.tol > 0 ? r.tol : r.best.usable) * 1e6 } : null) },
+  ],
 };

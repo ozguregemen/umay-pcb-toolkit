@@ -254,6 +254,10 @@ Arası için pratik kural **uzunluk (m) × hız (bit/s) ≤ 10⁷**’dir. TI’
 
 **CAN neden daha kısa?** Aynı 100 kbit/s’de RS-485 eğrisi 1200 m’ye, CAN 500 m’ye izin verir. RS-485’te bir anda tek düğüm konuşur. CAN’de öncelik çözümleme ve onay, düğümlerin **aynı bitin içinde** birbirini görmesini ister: bit süresi, en uzak iki düğüm arasındaki gidiş-dönüş gecikmesini ve düğümlerin giriş-çıkış gecikmelerini kapsamalıdır. Bükümlü çiftte tipik gecikme 5 ns/m’dir: 40 m tek yönde 40 · 5 = 200 ns, gidiş-dönüş 400 ns eder; 1 Mbit/s’de bit 1000 ns sürer ve kalanı alıcı-vericilerin, denetleyicilerin gecikmesine ve örnekleme noktasına gider.
 
+**Bit zamanlaması.** Denetleyici her biti eşit zaman kuantumlarına böler. İlk kuantum eşzamanlama içindir; sonrakilerin bir bölümü bu gecikmeyi karşılar (yayılma dilimi), kalanı örnekleme noktasının iki yanındaki faz dilimlerine gider. Düğümlerin saatleri arasındaki farkı faz dilimleri karşılar. Hat uzadıkça yayılma dilimi büyür, faz dilimleri küçülür ve saatlere tanınan tolerans daralır. Örnek: 500 kbit/s, 100 m, düğüm başına 150 ns gecikme (örnek değer) ve 16 MHz saat. Gidiş-dönüş 2 · (100 · 5 + 150) = 1300 ns eder: 2000 ns’lik bitin %65’i. Yayılma dilimi ile ilk faz dilimini tek sayı olarak alan bir denetleyicide hesaplayıcı biti 16 kuantuma böler, 11’ini yayılmaya ayırır, örnekleme noktasını %87,5’e koyar ve her düğümün saatine ±%0,49 tolerans bırakır. Bir kristal bunu rahatça sağlar; ±%0,5 doğruluğu olan ve ±%0,5 daha kayan bir seramik rezonatör sağlamaz ([[lesson:clock-sources|saat kaynakları]]). Aynı saatle 125 kbit/s ve 40 m’de sınır ±%1,49’a genişler ve o rezonatörün ±%1’i bunun içinde kalır.
+
+[[calc:canbit?f=16&f_u=MHz&rate=500&rate_u=kbps&len=100&seg=sum|CAN bit zamanlaması: 500 kbit/s, 100 m]] [[calc:canbit?f=16&f_u=MHz&rate=125&rate_u=kbps&len=40|125 kbit/s, 40 m]]
+
 **CAN FD** yalnızca veri bölümünü hızlandırır: öncelik çözümlemeden sonra hatta tek verici kalır ve gidiş-dönüş koşulu aranmaz. Veri fazı 5 Mbit/s’ye, basit ağlarda 8 Mbit/s’ye çıkar (ISO 11898-2:2016); hat uzunluğunu yine klasik hızda kalan öncelik çözümleme belirler.
 
 ## Boştaki hat ve arıza emniyeti
@@ -352,6 +356,7 @@ Hata sayacı artık sıfırda; düzeltmelerin hiçbiri yazılımda değildi.
 - Tek hat: ana kablo düğümden düğüme gidiyor; saplamalar alıcı-vericinin kenar hızına göre kısa.
 - Yalnızca iki uçta 120 Ω; her kartta seçenek olarak var; besleme kapalıyken 60 Ω ölçüldü.
 - Hız ve uzunluk denetlendi (RS-485: m × bit/s ≤ 10⁷; CAN: Mbit/s × m ≤ 50).
+- CAN bit zamanlaması hesaplandı: yayılma süresi yayılma dilimine sığıyor, her düğümün saati izin verilen toleransın içinde.
 - RS-485’te tek bir kutuplama ağı var ve birim yük bütçesine katıldı.
 - Toprak farkı düşünüldü: tek referans; gerekiyorsa yalıtılmış alıcı-verici ve besleme.
 - Konnektörde ortak mod aralığını kapsayan TVS; çift kısa ve birlikte.
@@ -441,6 +446,10 @@ In between, the rule of thumb is **length (m) × rate (bit/s) ≤ 10⁷**. In TI
 **CAN (classic).** ISO 11898 and TI SLLA270: 40 m at 1 Mbit/s, 100 m at 500 kbit/s, 500 m at 100 kbit/s, 1000 m at 50 kbit/s. A conservative rule for buses longer than 100 m: rate (Mbit/s) × length (m) ≤ 50 (0.5 · 100, 0.1 · 500 and 0.05 · 1000 agree with it).
 
 **Why is CAN shorter?** At the same 100 kbit/s the RS-485 curve allows 1200 m and CAN 500 m. On RS-485 one node talks at a time. On CAN, arbitration and acknowledgement need the nodes to see each other **within the same bit**: the bit time has to cover the delay down and back between the two most distant nodes plus the delays into and out of the nodes. A twisted pair has a typical delay of 5 ns/m: 40 m is 40 · 5 = 200 ns one way and 400 ns down and back; at 1 Mbit/s a bit lasts 1000 ns, and the rest goes to the delays of the transceivers and controllers and to the sample point.
+
+**Bit timing.** The controller divides every bit into equal time quanta. The first quantum is for synchronisation; of the others, some cover this delay (the propagation segment) and the rest go to the phase segments on either side of the sample point. The phase segments absorb the difference between the clocks of the nodes. As the bus gets longer, the propagation segment grows, the phase segments shrink and the tolerance left for the clocks narrows. Example: 500 kbit/s, 100 m, a delay of 150 ns per node (an example value) and a 16 MHz clock. Down and back takes 2 · (100 · 5 + 150) = 1300 ns: 65 % of the 2000 ns bit. For a controller that takes the propagation segment and the first phase segment as one number, the calculator divides the bit into 16 quanta, gives 11 of them to propagation, puts the sample point at 87.5 % and leaves a tolerance of ±0.49 % for the clock of every node. A crystal meets that easily; a ceramic resonator that is accurate to ±0.5 % and drifts a further ±0.5 % does not ([[lesson:clock-sources|clock sources]]). With the same clock at 125 kbit/s and 40 m the limit widens to ±1.49 %, and the ±1 % of that resonator fits inside it.
+
+[[calc:canbit?f=16&f_u=MHz&rate=500&rate_u=kbps&len=100&seg=sum|CAN bit timing: 500 kbit/s over 100 m]] [[calc:canbit?f=16&f_u=MHz&rate=125&rate_u=kbps&len=40|125 kbit/s over 40 m]]
 
 **CAN FD** speeds up only the data part of the frame: after arbitration a single transmitter is left and the down-and-back condition no longer applies. The data phase goes up to 5 Mbit/s, 8 Mbit/s in simple networks (ISO 11898-2:2016); the bus length is still set by arbitration, which stays at the classic rate.
 
@@ -540,6 +549,7 @@ The error counter now stays at zero; none of the fixes was in the software.
 - One line: the trunk runs from node to node; stubs are short for the edge rate of the transceiver.
 - 120 Ω at the two ends only; present as an option on every board; 60 Ω measured with the power off.
 - Rate and length checked (RS-485: m × bit/s ≤ 10⁷; CAN: Mbit/s × m ≤ 50).
+- CAN bit timing calculated: the propagation time fits into the propagation segment and the clock of every node is within the tolerance allowed.
 - RS-485 has one bias network, and it is counted in the unit-load budget.
 - The ground difference has been considered: one reference; an isolated transceiver and supply where needed.
 - A TVS at the connector that covers the common-mode range; the pair short and together.

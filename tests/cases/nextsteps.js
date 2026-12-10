@@ -208,6 +208,17 @@ export const cases = [
     eq(run('uart', { tol: 50, tol_u: 'ppm' }).crystal, '#/crystal?mode=ppm&f=16&f_u=MHz&ppm=50');
     eq(run('uart', { f: 1843.2, f_u: 'kHz', baud: 9600, tol: 2 }).crystal, '#/crystal?mode=ppm&f=1843.2&f_u=kHz&ppm=20000');
     eq(run('uart', { oth: 2 }).crystal, '#/crystal?mode=ppm&f=16&f_u=MHz', 'the error of the other end is not this clock’s tolerance');
+    // CAN bit timing: the clock frequency with its unit, and a tolerance in ppm: the one the chosen configuration allows
+    // (3/202 = 1.4851 % at the defaults), or the tolerance of the node when one was entered, whatever its unit here.
+    eq(run('canbit').crystal, '#/crystal?mode=ppm&f=8&f_u=MHz&ppm=14851.5');
+    eq(run('canbit', { tol: 100, tol_u: 'ppm' }).crystal, '#/crystal?mode=ppm&f=8&f_u=MHz&ppm=100');
+    eq(run('canbit', { f: 10000, f_u: 'kHz', len: 40, tol: 0.5 }).crystal, '#/crystal?mode=ppm&f=10000&f_u=kHz&ppm=5000');
+    eq(run('canbit', { f: 10, len: 40 }).crystal, '#/crystal?mode=ppm&f=10&f_u=MHz&ppm=15873', '4/252 = 1.5873 %');
+    eq(run('canbit', { f: 4, rate: 1, rate_u: 'Mbps' }).crystal, undefined, 'no configuration, no tolerance to take along');
+    // … the limited 4/252 where the two conditions would give more, and the result under the other segment limits.
+    eq(run('canbit', { f: 12, len: 30 }).crystal, '#/crystal?mode=ppm&f=12&f_u=MHz&ppm=15873', 'the upper limit, not the 16556 ppm of condition I');
+    eq(run('canbit', { f: 16, rate: 500, len: 100, seg: 'sum' }).crystal, '#/crystal?mode=ppm&f=16&f_u=MHz&ppm=4854.37', '2/412 = 0.4854 %');
+    eq(run('canbit', { f: 16, rate: 500, len: 100 }).crystal, undefined, 'with separate fields there is no configuration');
     // Crystal ↔ oscillator margin keep the load capacitance and the frequency with its unit.
     eq(run('crystal').xtalgm, '#/xtalgm?cl=12.5&cs=3&f=32.768&f_u=kHz');
     eq(run('xtalgm').crystal, '#/crystal?mode=caps&cl=10&cs=5&f=8&f_u=MHz');

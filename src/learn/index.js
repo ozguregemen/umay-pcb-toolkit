@@ -31,7 +31,7 @@ export const LESSONS = [
   { id: 'impedance', part: 'signal', minutes: 12, tools: ['impedance', 'signal', 'reflection', 'interfaces'] },
   { id: 'signal-integrity', part: 'signal', minutes: 12, tools: ['signal', 'crosstalk', 'reflection', 'termination', 'interfaces'] },
   { id: 'highspeed-routing', part: 'signal', minutes: 13, tools: ['interfaces', 'impedance', 'termination', 'signal', 'crosstalk', 'via', 'diffvia'] },
-  { id: 'field-buses', part: 'signal', minutes: 15, tools: ['interfaces', 'i2c', 'termination', 'reflection', 'signal', 'protection'] },
+  { id: 'field-buses', part: 'signal', minutes: 16, tools: ['interfaces', 'i2c', 'termination', 'reflection', 'signal', 'protection', 'canbit'] },
   { id: 'rf-antennas', part: 'signal', minutes: 12, tools: ['antenna', 'inductor', 'matching', 'linkbudget', 'impedance', 'reflection', 'attenuator'] },
   { id: 'power-architecture', part: 'power', minutes: 16, tools: ['powertree', 'dcdc', 'thermal', 'inrush', 'protection', 'holdup', 'hysteresis'] },
   { id: 'pdn', part: 'power', minutes: 12, tools: ['pdn', 'dcdc', 'holdup'] },

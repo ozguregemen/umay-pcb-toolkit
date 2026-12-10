@@ -43,10 +43,11 @@ import { cases as diffvia } from './cases/diffvia.js';
 import { cases as emcrad } from './cases/emcrad.js';
 import { cases as hysteresis } from './cases/hysteresis.js';
 import { cases as uart } from './cases/uart.js';
+import { cases as canbit } from './cases/canbit.js';
 
 export const cases = [
   ...pcb, ...si, ...power, ...circuit, ...extra,
   ...matching, ...interfaces, ...stackup, ...circuit2, ...power2,
   ...diagrams, ...integrity, ...search, ...math, ...tolerance, ...powertree, ...arith, ...thermalvia, ...dcdrop,
-  ...termination, ...protection, ...stencil, ...holdup, ...linkbudget, ...xtalgm, ...nextsteps, ...sweep, ...fabnotes, ...report, ...panel, ...cable, ...kicadrules, ...origin, ...landpattern, ...spacing, ...embresistor, ...units, ...mechanical, ...diffvia, ...emcrad, ...hysteresis, ...uart,
+  ...termination, ...protection, ...stencil, ...holdup, ...linkbudget, ...xtalgm, ...nextsteps, ...sweep, ...fabnotes, ...report, ...panel, ...cable, ...kicadrules, ...origin, ...landpattern, ...spacing, ...embresistor, ...units, ...mechanical, ...diffvia, ...emcrad, ...hysteresis, ...uart, ...canbit,
 ];
