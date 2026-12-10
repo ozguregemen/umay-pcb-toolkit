@@ -116,6 +116,8 @@ export const TOOLS = [
     load: () => import('./pages/xtalgm.js') },
   { id: 'i2c', cat: 'analog', icon: 'i2c', keywords: 'i2c i²c pull-up direnç bus kapasitans capacitance rise time yükselme süresi smbus',
     load: () => import('./pages/i2c.js') },
+  { id: 'uart', cat: 'analog', icon: 'uart', keywords: 'uart usart baud hızı baud rate seri port serial rs-232 rs-485 bölücü divider divisor ubrr u2x kesirli bölücü fractional baud hatası baud error hata bütçesi error budget saat toleransı clock tolerance 9600 115200 çift hız double speed 16550 eşlik parity çerçeve frame alıcı receiver',
+    load: () => import('./pages/uart.js') },
   { id: 'switch', cat: 'analog', icon: 'transistor', keywords: 'bjt mosfet transistör transistor anahtar switch baz direnci base resistor gate sürme driver doyma saturation low-side',
     load: () => import('./pages/switch.js') },
   { id: 'opamp', cat: 'analog', icon: 'opamp', keywords: 'op-amp opamp işlemsel kuvvetlendirici amplifier kazanç gain eviren evirmeyen inverting non-inverting filtre filter sallen-key aktif active butterworth',

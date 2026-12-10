@@ -203,6 +203,11 @@ export const cases = [
     eq(run('hysteresis', { mode: 'noninv', ref: 'fixed' }).divider, undefined);
     eq(run('hysteresis', { mode: 'uvlo' }).divider, undefined);
     eq(run('hysteresis', { mode: 'uvlo', ut: 'ihys' }).eseries, '#/eseries?x=514706&ser=E96');
+    // UART: the clock frequency with its unit opens the ppm ↔ Hz page; a clock tolerance that was entered travels in ppm, whatever its unit here.
+    eq(run('uart').crystal, '#/crystal?mode=ppm&f=16&f_u=MHz');
+    eq(run('uart', { tol: 50, tol_u: 'ppm' }).crystal, '#/crystal?mode=ppm&f=16&f_u=MHz&ppm=50');
+    eq(run('uart', { f: 1843.2, f_u: 'kHz', baud: 9600, tol: 2 }).crystal, '#/crystal?mode=ppm&f=1843.2&f_u=kHz&ppm=20000');
+    eq(run('uart', { oth: 2 }).crystal, '#/crystal?mode=ppm&f=16&f_u=MHz', 'the error of the other end is not this clock’s tolerance');
     // Crystal ↔ oscillator margin keep the load capacitance and the frequency with its unit.
     eq(run('crystal').xtalgm, '#/xtalgm?cl=12.5&cs=3&f=32.768&f_u=kHz');
     eq(run('xtalgm').crystal, '#/crystal?mode=caps&cl=10&cs=5&f=8&f_u=MHz');

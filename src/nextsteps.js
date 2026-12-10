@@ -125,4 +125,8 @@ export const NEXT = {
       return null;
     } },
   ],
+  uart: [
+    // The clock that makes the baud rate: what its tolerance is in hertz. A tolerance that was entered travels in ppm.
+    { to: 'crystal', why: 'next_uart_crystal', q: (r, v, u) => ({ mode: 'ppm', f: v.f, f_u: u.f, ppm: r.t1 > 0 ? r.t1 * 1e6 : undefined }) },
+  ],
 };

@@ -27,7 +27,7 @@ export const LESSONS = [
   { id: 'passives', part: 'basics', minutes: 16, tools: ['rc', 'divider', 'ohm', 'eseries', 'dcdc'] },
   { id: 'driving-loads', part: 'basics', minutes: 16, tools: ['switch', 'mosfet', 'thermal', 'inrush', 'protection'] },
   { id: 'analog-chain', part: 'basics', minutes: 16, tools: ['adc', 'ntc', 'shunt', 'opamp', 'divider', 'rc'] },
-  { id: 'clock-sources', part: 'basics', minutes: 15, tools: ['crystal', 'xtalgm'] },
+  { id: 'clock-sources', part: 'basics', minutes: 15, tools: ['crystal', 'xtalgm', 'uart'] },
   { id: 'impedance', part: 'signal', minutes: 12, tools: ['impedance', 'signal', 'reflection', 'interfaces'] },
   { id: 'signal-integrity', part: 'signal', minutes: 12, tools: ['signal', 'crosstalk', 'reflection', 'termination', 'interfaces'] },
   { id: 'highspeed-routing', part: 'signal', minutes: 13, tools: ['interfaces', 'impedance', 'termination', 'signal', 'crosstalk', 'via', 'diffvia'] },
