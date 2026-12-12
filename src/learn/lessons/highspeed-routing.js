@@ -203,6 +203,7 @@ Kablo, karta ESD darbesi ve ortak mod gürültüsü getirir; parçaların sıras
 - **AC kondansatörleri:** yalnızca TX çiftinde, 75–265 nF (tipik 220 nF), 0402. RX çiftininkiler kablonun öbür ucunda, vericinin kartındadır.
 - **Polarite:** SuperSpeed alıcısı, bağlantı eğitimi sırasında P ile N’nin yer değiştirdiğini algılar ve düzeltir; bir çaprazlamadan kurtulmak için bir SuperSpeed çiftinin P ve N’si değiştirilebilir (denetleyicinin kılavuzuna bakın). D+ ile D− asla değiştirilmez.
 - **Ayrı tutun:** USB 2.0 çifti ile SuperSpeed çiftleri arasında 5 iz genişliği bırakın (TI); D+/D−’yi onların arasından geçirmeyin.
+- **USB-C soketi:** soketteki iki D+/D− çiftinin birleştirilmesi, SuperSpeed çiftlerinin fişin yönüne göre seçilmesi ve CC pinleri [[lesson:usb-c|USB-C]] dersindedir.
 
 ## Ethernet
 
@@ -349,6 +350,7 @@ A cable brings ESD pulses and common-mode noise onto the board, so the order of 
 - **AC capacitors:** on the TX pair only, 75–265 nF (220 nF typical), 0402. Those of the RX pair are on the transmitter’s board at the other end of the cable.
 - **Polarity:** a SuperSpeed receiver detects and corrects swapped P and N during link training, so P and N of one SuperSpeed pair may be swapped to avoid a crossing (check the controller’s guide). D+ and D− must never be swapped.
 - **Keep them apart:** leave 5 trace widths (TI) between the USB 2.0 pair and the SuperSpeed pairs, and do not route D+/D− between them.
+- **A USB-C receptacle:** joining its two D+/D− pairs, selecting the SuperSpeed pairs by the orientation of the plug, and the CC pins are covered in the [[lesson:usb-c|USB-C]] lesson.
 
 ## Ethernet
 

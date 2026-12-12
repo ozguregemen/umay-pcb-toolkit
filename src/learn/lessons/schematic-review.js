@@ -125,7 +125,7 @@ Kristalin iki yük kondansatörü eşitse değerleri C1 = C2 = 2 · (CL − Cs) 
 
 - Pin sırasını karşı taraftaki kablonun, modülün veya kartın belgesiyle tek tek karşılaştırın. 1 numaralı pinin yerine ve **ayna** tuzağına dikkat edin: konnektör çizimleri çoğu zaman eşleşme yüzünden (mating side) bakıştır; kartınızın üstünden bakınca sağ ve sol yer değiştirir. Birbirine bakan iki kart arasındaki konnektörlerde pin sırası aynalanır.
 - UART’ta TX ve RX çaprazlanır; net isimlerini hangi cihazın bakış açısına göre verdiğinizi açıkça yazın (ör. MCU_TX → konnektörde RX).
-- USB-C’de akım çeken (sink) bir cihazda **her CC pinine ayrı** bir 5,1 kΩ pull-down gerekir; tek bir direnci iki CC pinine ortak bağlamak bazı kablo ve şarj cihazlarıyla algılamayı bozar.
+- USB-C’de akım çeken (sink) bir cihazda **her CC pinine ayrı** bir 5,1 kΩ pull-down gerekir; tek bir direnci iki CC pinine ortak bağlamak bazı kablo ve şarj cihazlarıyla algılamayı bozar. Nedeni, sayılarıyla [[lesson:usb-c|USB-C]] dersindedir.
 - Pin başına akım sınırı, kilit ve yön anahtarı (polarizasyon) kontrol edildi mi?
 
 ## 7. tur: koruma ve test noktaları
@@ -280,7 +280,7 @@ With two equal load capacitors, a crystal needs C1 = C2 = 2 · (CL − Cs). Cs i
 
 - Compare the pinout pin by pin with the documentation of the cable, module or board on the other side. Watch where pin 1 is and the **mirror** trap: connector drawings are often viewed from the mating side, so left and right swap when you look from the top of your board. Between two boards facing each other, the pin order is mirrored.
 - UART TX and RX cross over; state clearly from which device’s point of view the nets are named (e.g. MCU_TX → RX at the connector).
-- A USB-C sink needs **a separate** 5.1 kΩ pull-down **on each CC pin**; sharing one resistor between both CC pins breaks detection with some cables and chargers.
+- A USB-C sink needs **a separate** 5.1 kΩ pull-down **on each CC pin**; sharing one resistor between both CC pins breaks detection with some cables and chargers. The [[lesson:usb-c|USB-C]] lesson shows why, with numbers.
 - Are the current per pin, latching and keying (polarisation) checked?
 
 ## Pass 7: protection and test points

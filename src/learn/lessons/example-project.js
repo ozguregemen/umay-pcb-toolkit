@@ -208,7 +208,7 @@ Araç, tepe akımla regülatörde 0,20 W kayıp gösterir. Unutulanlar için yak
 
 Her karar aynı kalıpla verilir: **soru → hesaplayıcı → sonuç → şemaya giren.**
 
-**1. VBUS’taki sigorta hangi akımda tutmalı?** CC pinlerindeki 5,1 kΩ dirençler sayesinde kart, 3 A verebilen bir USB-C adaptörden de beslenebilir; karttaki bir kısa devrenin akımını sıfırlanabilir sigorta (PTC) sınırlar. Aday: 25 °C’de 0,35 A tutma ve 0,75 A açma akımı (1206 kılıf için tipik değerler). 60 °C’de tutma akımı 0,26 A’e iner; 0,12 A’lik yük bunun %46’sıdır. 3 A’lik arıza akımı bu sıcaklıktaki açma akımının 5,3 katıdır; normal çalışmada düşüm 0,14 V’tur.
+**1. VBUS’taki sigorta hangi akımda tutmalı?** CC pinlerindeki 5,1 kΩ dirençler sayesinde kart, 3 A verebilen bir USB-C adaptörden de beslenebilir ([[lesson:usb-c|USB-C]]); karttaki bir kısa devrenin akımını sıfırlanabilir sigorta (PTC) sınırlar. Aday: 25 °C’de 0,35 A tutma ve 0,75 A açma akımı (1206 kılıf için tipik değerler). 60 °C’de tutma akımı 0,26 A’e iner; 0,12 A’lik yük bunun %46’sıdır. 3 A’lik arıza akımı bu sıcaklıktaki açma akımının 5,3 katıdır; normal çalışmada düşüm 0,14 V’tur.
 
 [[calc:protection?mode=ptc&iop=0.12&vckt=5.5&ifl=3&ih=0.35&itr=0.75&kd=75&vm=6&im=40&r1=1.2&r1_u=ohm&pd=0.6&ta=60|VBUS’taki PTC]]
 
@@ -396,7 +396,7 @@ With the peak current the tool shows a loss of 0.20 W in the regulator. We add a
 
 Every decision follows the same pattern: **question → calculator → result → what goes into the schematic.**
 
-**1. At which current must the fuse on VBUS hold?** With the 5.1 kΩ resistors on the CC pins, the board also works on a USB-C adapter that delivers 3 A; a resettable fuse (PTC) limits the current of a short on the board. Candidate: 0.35 A hold and 0.75 A trip current at 25 °C (typical values for a 1206 part). At 60 °C the hold current drops to 0.26 A; the 0.12 A load is 46 % of that. A 3 A fault is 5.3 times the trip current at that temperature, and the drop in normal operation is 0.14 V.
+**1. At which current must the fuse on VBUS hold?** With the 5.1 kΩ resistors on the CC pins, the board also works on a USB-C adapter that delivers 3 A ([[lesson:usb-c|USB-C]]); a resettable fuse (PTC) limits the current of a short on the board. Candidate: 0.35 A hold and 0.75 A trip current at 25 °C (typical values for a 1206 part). At 60 °C the hold current drops to 0.26 A; the 0.12 A load is 46 % of that. A 3 A fault is 5.3 times the trip current at that temperature, and the drop in normal operation is 0.14 V.
 
 [[calc:protection?mode=ptc&iop=0.12&vckt=5.5&ifl=3&ih=0.35&itr=0.75&kd=75&vm=6&im=40&r1=1.2&r1_u=ohm&pd=0.6&ta=60|The PTC on VBUS]]
 

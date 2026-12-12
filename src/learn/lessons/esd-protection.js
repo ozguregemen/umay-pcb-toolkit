@@ -153,7 +153,7 @@ TVS (geçici gerilim bastırıcı) diyot normal çalışmada neredeyse hiç akı
 
 ### Örnek: USB 2.0 portu
 
-D+ ve D− için kapasitesi 1 pF civarında veya altında, VRWM’si 5 V olan çok kanallı bir ESD dizisi kullanılır; çoğu parça VBUS için de bir kanal içerir. Dizi konnektörün hemen arkasına, iki hat da padlerin üzerinden geçecek ve çiftin simetrisi bozulmayacak şekilde yerleştirilir.
+D+ ve D− için kapasitesi 1 pF civarında veya altında, VRWM’si 5 V olan çok kanallı bir ESD dizisi kullanılır; çoğu parça VBUS için de bir kanal içerir. Dizi konnektörün hemen arkasına, iki hat da padlerin üzerinden geçecek ve çiftin simetrisi bozulmayacak şekilde yerleştirilir. VBUS kanalı kullanılacaksa çalışma gerilimi VBUS’un en yüksek değerine göre denetlenir: bir USB-C portunda 5 V’luk kaynak 5,5 V’a kadar verebilir, USB PD ile gerilim daha da yükselir. Bu denetim ile CC ve SBU pinlerinin korunması [[lesson:usb-c|USB-C]] dersindedir.
 
 ## Yerleşim: konnektörde, kısa GND yolu
 
@@ -313,7 +313,7 @@ The 24 V line can reach 30 V in the field. A TVS with VRWM = 30 V is chosen (e.g
 
 ### Example: a USB 2.0 port
 
-For D+ and D−, use a multi-channel ESD array with about 1 pF or less and a 5 V VRWM; most parts include a channel for VBUS too. Place the array right behind the connector so that both lines run over its pads and the pair stays symmetric.
+For D+ and D−, use a multi-channel ESD array with about 1 pF or less and a 5 V VRWM; most parts include a channel for VBUS too. Place the array right behind the connector so that both lines run over its pads and the pair stays symmetric. If the VBUS channel is used, check its stand-off voltage against the highest value of VBUS: on a USB-C port a 5 V source may deliver up to 5.5 V, and USB PD raises the voltage further. This check and the protection of the CC and SBU pins are covered in the [[lesson:usb-c|USB-C]] lesson.
 
 ## Layout: at the connector, with a short GND path
 

@@ -42,6 +42,7 @@ export const LESSONS = [
   { id: 'emi', part: 'power', minutes: 16, tools: ['emc', 'signal', 'crosstalk'] },
   { id: 'emc', part: 'power', minutes: 17, tools: ['emc', 'rc'] },
   { id: 'esd-protection', part: 'power', minutes: 10, tools: ['protection', 'spacing', 'trace', 'fusing', 'inrush'] },
+  { id: 'usb-c', part: 'power', minutes: 18, tools: ['divider', 'combine', 'inrush', 'trace', 'dcdrop', 'protection', 'interfaces'] },
   { id: 'schematic-review', part: 'process', minutes: 12, tools: ['divider', 'i2c', 'switch', 'led', 'crystal', 'xtalgm', 'hysteresis'] },
   { id: 'dfm', part: 'process', minutes: 10, tools: ['ipcref', 'padstack', 'spacing', 'stackup', 'fabnotes', 'panel'] },
   { id: 'mechanical-integration', part: 'process', minutes: 15, tools: ['mechanical', 'thermal', 'spacing'] },
